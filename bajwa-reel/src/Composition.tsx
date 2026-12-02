@@ -15,8 +15,9 @@ import {
   TypesScene,
 } from "./scenes";
 import { Subtitle, Watermark } from "./ui";
+import { BrollScene } from "./broll";
 
-type Beat = { id: string; roman: string; dur: number };
+type Beat = { id: string; roman: string; dur: number; broll?: string };
 
 const SCENES: Record<string, React.FC> = {
   hook: HookScene,
@@ -75,7 +76,7 @@ export const Reel: React.FC = () => {
         const Scene = SCENES[b.id];
         return (
           <Sequence key={b.id} from={b.from} durationInFrames={b.len} name={b.id}>
-            <Scene />
+            {b.broll ? <BrollScene id={b.id} src={b.broll} /> : <Scene />}
             <Subtitle text={b.roman} voFrames={b.vo} />
             <Watermark />
             <Audio src={staticFile(`vo_${b.id}.mp3`)} />
