@@ -1,0 +1,65 @@
+[
+ {
+  "id": "hook",
+  "hi": "अगर आपके घर में किसी का मोतियाबिंद का ऑपरेशन होने वाला है, तो लेंस चुनने से पहले यह ज़रूर सुनिए।",
+  "roman": "Agar aapke ghar mein kisi ka motiyabind ka operation hone wala hai, to lens chunne se pehle yeh zaroor suniye.",
+  "en": "If someone at home is getting cataract surgery, listen to this before choosing the lens.",
+  "dur": 6.48
+ },
+ {
+  "id": "iol",
+  "hi": "ऑपरेशन में धुंधले लेंस को निकालकर, आँख में एक नया लेंस लगाया जाता है, जिसे आई ओ एल कहते हैं।",
+  "roman": "Operation mein dhundhle lens ko nikaalkar, aankh mein ek naya lens lagaya jaata hai, jise IOL kehte hain.",
+  "en": "The cloudy lens is removed and a new artificial lens — an IOL — is placed in the eye.",
+  "dur": 6.95
+ },
+ {
+  "id": "types",
+  "hi": "मोनोफोकल, टोरिक, मल्टीफोकल, कई तरह के लेंस आते हैं, और सबसे महंगा लेंस हमेशा सबसे सही नहीं होता।",
+  "roman": "Monofocal, toric, multifocal — kai tarah ke lens aate hain, aur sabse mehenga lens hamesha sabse sahi nahin hota.",
+  "en": "Monofocal, toric, multifocal — and the most expensive lens isn't always the right one.",
+  "dur": 8.05
+ },
+ {
+  "id": "retina",
+  "hi": "अगर रेटिना या ग्लूकोमा जैसी कोई समस्या है, तो कई बार साधारण मोनोफोकल लेंस ही बेहतर रहता है।",
+  "roman": "Agar retina ya glaucoma jaisi koi samasya hai, to kai baar saadharan monofocal lens hi behtar rehta hai.",
+  "en": "With retina problems or glaucoma, a standard monofocal lens is often the better choice.",
+  "dur": 6.66
+ },
+ {
+  "id": "toric",
+  "hi": "अगर आँख में सिलेंडर नंबर ज़्यादा है, तो टोरिक लेंस से चश्मे पर निर्भरता कम हो सकती है।",
+  "roman": "Agar aankh mein cylinder number zyada hai, to toric lens se chashme par nirbharta kam ho sakti hai.",
+  "en": "With a high cylinder number, a toric lens can reduce dependence on glasses.",
+  "dur": 5.83
+ },
+ {
+  "id": "night",
+  "hi": "और जो लोग रात में ज़्यादा गाड़ी चलाते हैं, उनके लिए ग्लेयर और हेलोज़ को भी ध्यान में रखना ज़रूरी है।",
+  "roman": "Aur jo log raat mein zyada gaadi chalaate hain, unke liye glare aur halos ko bhi dhyan mein rakhna zaroori hai.",
+  "en": "If you drive a lot at night, glare and halos must be considered too.",
+  "dur": 6.27
+ },
+ {
+  "id": "lifestyle",
+  "hi": "इसलिए लेंस, आपकी आँख की जाँच, आपके काम और आपकी दिनचर्या देखकर चुना जाना चाहिए।",
+  "roman": "Isliye lens, aapki aankh ki jaanch, aapke kaam aur aapki dincharya dekhkar chuna jaana chahiye.",
+  "en": "So the lens should be chosen based on your eye exam, your work and your daily routine.",
+  "dur": 6.11
+ },
+ {
+  "id": "right",
+  "hi": "सही लेंस वही है, जो आपकी आँखों के लिए सही हो, न कि सिर्फ़ सबसे महंगा।",
+  "roman": "Sahi lens wahi hai, jo aapki aankhon ke liye sahi ho — na ki sirf sabse mehenga.",
+  "en": "The right lens is the one right for your eyes — not just the most expensive.",
+  "dur": 5.36
+ },
+ {
+  "id": "cta",
+  "hi": "लेंस चुनने से पहले डॉक्टर से कौन से सवाल पूछने चाहिए, यह जानने के लिए कमेंट में लेंस लिखिए।",
+  "roman": "Lens chunne se pehle doctor se kaun se sawaal poochne chahiye — yeh jaanne ke liye comment mein LENS likhiye.",
+  "en": "Want the questions to ask your doctor before choosing a lens? Comment LENS.",
+  "dur": 6.45
+ }
+]

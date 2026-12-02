@@ -1,0 +1,90 @@
+import React from "react";
+import { AbsoluteFill, Audio, Composition, Sequence, interpolate, staticFile } from "remotion";
+import script from "../public/script.json";
+import { FPS, H, W, clamp } from "./theme";
+import {
+  CtaScene,
+  EndScene,
+  HookScene,
+  IolScene,
+  LifestyleScene,
+  NightScene,
+  RetinaScene,
+  RightScene,
+  ToricScene,
+  TypesScene,
+} from "./scenes";
+import { Subtitle, Watermark } from "./ui";
+
+type Beat = { id: string; roman: string; dur: number };
+
+const SCENES: Record<string, React.FC> = {
+  hook: HookScene,
+  iol: IolScene,
+  types: TypesScene,
+  retina: RetinaScene,
+  toric: ToricScene,
+  night: NightScene,
+  lifestyle: LifestyleScene,
+  right: RightScene,
+  cta: CtaScene,
+};
+
+const TAIL = 0.35; // breathing room after each line (s)
+const END = 4 * FPS;
+
+const timeline = () => {
+  let from = 0;
+  return (script as Beat[]).map((b) => {
+    const vo = Math.ceil(b.dur * FPS);
+    const len = Math.ceil((b.dur + TAIL) * FPS);
+    const item = { ...b, from, len, vo };
+    from += len;
+    return item;
+  });
+};
+
+const total = () => {
+  const t = timeline();
+  const last = t[t.length - 1];
+  return last.from + last.len + END;
+};
+
+export const MyComposition = () => (
+  <Composition
+    id="BajwaEyeReel"
+    component={Reel}
+    durationInFrames={total()}
+    fps={FPS}
+    width={W}
+    height={H}
+  />
+);
+
+export const Reel: React.FC = () => {
+  const t = timeline();
+  const endFrom = t[t.length - 1].from + t[t.length - 1].len;
+  const dur = endFrom + END;
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <Audio
+        src={staticFile("pad.mp3")}
+        volume={(f) => interpolate(f, [0, 20, dur - 30, dur], [0, 0.22, 0.22, 0], clamp)}
+      />
+      {t.map((b) => {
+        const Scene = SCENES[b.id];
+        return (
+          <Sequence key={b.id} from={b.from} durationInFrames={b.len} name={b.id}>
+            <Scene />
+            <Subtitle text={b.roman} voFrames={b.vo} />
+            <Watermark />
+            <Audio src={staticFile(`vo_${b.id}.mp3`)} />
+          </Sequence>
+        );
+      })}
+      <Sequence from={endFrom} durationInFrames={END} name="end">
+        <EndScene />
+      </Sequence>
+    </AbsoluteFill>
+  );
+};
