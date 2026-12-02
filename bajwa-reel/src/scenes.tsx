@@ -482,8 +482,8 @@ const Card: React.FC<{ i: number; title: string; sub: string; children: React.Re
   );
 };
 
-export const LifestyleScene: React.FC = () => (
-  <Shot bg="radial-gradient(circle at 50% 40%, #12305e 0%, #050b18 75%)">
+export const LifestyleScene: React.FC<{ bg?: string }> = ({ bg = "radial-gradient(circle at 50% 40%, #12305e 0%, #050b18 75%)" }) => (
+  <Shot bg={bg}>
     <div style={{ position: "absolute", top: 640, width: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: 36 }}>
       <Card i={0} title="Eye check-up" sub="Retina, pressure, cylinder">
         <path d="M -70 0 Q 0 -60 70 0 Q 0 60 -70 0 Z" fill="none" stroke={C.sky} strokeWidth={8} />

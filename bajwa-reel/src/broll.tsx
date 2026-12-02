@@ -16,19 +16,38 @@ export const BROLL_HEADLINES: Record<string, Seg[]> = {
   cta: [{ t: "Questions to ask before\nchoosing your lens?\n" }, { t: "Comment “LENS”", c: C.pinkSoft }],
 };
 
-/** Full-bleed AI b-roll clip with the reference reel's slow push-in, plus headline. */
-export const BrollScene: React.FC<{ id: string; src: string }> = ({ id, src }) => {
+/**
+ * Full-bleed AI b-roll clip with the reference reel's slow push-in, plus headline.
+ * The [start,end] segment of the clip (seconds) is time-stretched to fill the scene.
+ * (Source clips have the generator watermark removed with ffmpeg delogo.)
+ */
+export const BrollScene: React.FC<{
+  id: string;
+  src: string;
+  start?: number;
+  end?: number;
+  blur?: number;
+  headline?: boolean;
+}> = ({ id, src, start = 0, end = 5.97, blur = 0, headline = true }) => {
   const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
+  const { durationInFrames, fps } = useVideoConfig();
+  const rate = (end - start) / (durationInFrames / fps);
   return (
     <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
       <AbsoluteFill
         style={{
-          scale: interpolate(frame, [0, durationInFrames], [1.02, 1.1], clamp),
+          scale: interpolate(frame, [0, durationInFrames], [1.04, 1.12], clamp),
           opacity: interpolate(frame, [0, 6], [0, 1], clamp),
+          filter: blur ? `blur(${blur}px) brightness(0.6)` : undefined,
         }}
       >
-        <OffthreadVideo src={staticFile(src)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <OffthreadVideo
+          src={staticFile(src)}
+          muted
+          trimBefore={Math.round(start * fps)}
+          playbackRate={rate}
+          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+        />
       </AbsoluteFill>
       {/* darken top & bottom so text stays readable on any footage */}
       <AbsoluteFill
@@ -39,7 +58,7 @@ export const BrollScene: React.FC<{ id: string; src: string }> = ({ id, src }) =
       />
       <Vignette />
       <Grain />
-      <Headline segs={BROLL_HEADLINES[id]} />
+      {headline ? <Headline segs={BROLL_HEADLINES[id]} /> : null}
     </AbsoluteFill>
   );
 };

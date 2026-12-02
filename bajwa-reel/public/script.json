@@ -5,7 +5,10 @@
   "roman": "Agar aapke ghar mein kisi ka motiyabind ka operation hone wala hai, to lens chunne se pehle yeh zaroor suniye.",
   "en": "If someone at home is getting cataract surgery, listen to this before choosing the lens.",
   "dur": 6.48,
-  "prompt": "Extreme macro close-up of an elderly Indian man's brown eye, a milky white cataract clouding the pupil, fine wrinkled skin and grey eyelashes, soft window light, shallow depth of field, very slow cinematic push-in, photoreal medical documentary look, no text"
+  "prompt": "Extreme macro close-up of an elderly Indian man's brown eye, a milky white cataract clouding the pupil, fine wrinkled skin and grey eyelashes, soft window light, shallow depth of field, very slow cinematic push-in, photoreal medical documentary look, no text",
+  "broll": "broll/man.mp4",
+  "brollStart": 0,
+  "brollEnd": 5.97
  },
  {
   "id": "iol",
@@ -13,7 +16,10 @@
   "roman": "Operation mein dhundhle lens ko nikaalkar, aankh mein ek naya lens lagaya jaata hai, jise IOL kehte hain.",
   "en": "The cloudy lens is removed and a new artificial lens — an IOL — is placed in the eye.",
   "dur": 6.95,
-  "prompt": "Macro shot of a clear foldable intraocular lens with two thin curved haptics held in fine surgical forceps above a patient's eye, cool blue operating-room light, gentle rack focus, slow push-in, photoreal, no text"
+  "prompt": "Macro shot of a clear foldable intraocular lens with two thin curved haptics held in fine surgical forceps above a patient's eye, cool blue operating-room light, gentle rack focus, slow push-in, photoreal, no text",
+  "broll": "broll/iol.mp4",
+  "brollStart": 0,
+  "brollEnd": 5.97
  },
  {
   "id": "types",
@@ -21,7 +27,10 @@
   "roman": "Monofocal, toric, multifocal — kai tarah ke lens aate hain, aur sabse mehenga lens hamesha sabse sahi nahin hota.",
   "en": "Monofocal, toric, multifocal — and the most expensive lens isn't always the right one.",
   "dur": 8.05,
-  "prompt": "Three different clear intraocular lenses resting on frosted glass: one plain, one with small axis dots, one with fine concentric diffractive rings, soft studio light, slow sideways dolly, macro, photoreal, no text"
+  "prompt": "Three different clear intraocular lenses resting on frosted glass: one plain, one with small axis dots, one with fine concentric diffractive rings, soft studio light, slow sideways dolly, macro, photoreal, no text",
+  "broll": "broll/types.mp4",
+  "brollStart": 0,
+  "brollEnd": 5.97
  },
  {
   "id": "retina",
@@ -29,7 +38,10 @@
   "roman": "Agar retina ya glaucoma jaisi koi samasya hai, to kai baar saadharan monofocal lens hi behtar rehta hai.",
   "en": "With retina problems or glaucoma, a standard monofocal lens is often the better choice.",
   "dur": 6.66,
-  "prompt": "Fundus camera image of a human retina, orange-red background with branching blood vessels and a bright yellow optic disc, slow zoom toward the macula, clinical, photoreal, no text"
+  "prompt": "Fundus camera image of a human retina, orange-red background with branching blood vessels and a bright yellow optic disc, slow zoom toward the macula, clinical, photoreal, no text",
+  "broll": "broll/retina.mp4",
+  "brollStart": 0,
+  "brollEnd": 5.97
  },
  {
   "id": "toric",
@@ -37,7 +49,10 @@
   "roman": "Agar aankh mein cylinder number zyada hai, to toric lens se chashme par nirbharta kam ho sakti hai.",
   "en": "With a high cylinder number, a toric lens can reduce dependence on glasses.",
   "dur": 5.83,
-  "prompt": "Ophthalmology clinic: an elderly Indian woman looks into a phoropter as the doctor adjusts the lens dial, eye chart in soft focus behind, cool clinic light, slow push-in, photoreal, no text"
+  "prompt": "Ophthalmology clinic: an elderly Indian woman looks into a phoropter as the doctor adjusts the lens dial, eye chart in soft focus behind, cool clinic light, slow push-in, photoreal, no text",
+  "broll": "broll/toric.mp4",
+  "brollStart": 0,
+  "brollEnd": 5.97
  },
  {
   "id": "night",
@@ -45,7 +60,10 @@
   "roman": "Aur jo log raat mein zyada gaadi chalaate hain, unke liye glare aur halos ko bhi dhyan mein rakhna zaroori hai.",
   "en": "If you drive a lot at night, glare and halos must be considered too.",
   "dur": 6.27,
-  "prompt": "Point of view from inside a car at night on a Punjab highway in light rain, oncoming headlights and streetlamps blooming into strong halos and starburst glare on the windshield, slow forward motion, cinematic, no text"
+  "prompt": "Point of view from inside a car at night on a Punjab highway in light rain, oncoming headlights and streetlamps blooming into strong halos and starburst glare on the windshield, slow forward motion, cinematic, no text",
+  "broll": "broll/night.mp4",
+  "brollStart": 0,
+  "brollEnd": 5.97
  },
  {
   "id": "lifestyle",
@@ -53,7 +71,11 @@
   "roman": "Isliye lens, aapki aankh ki jaanch, aapke kaam aur aapki dincharya dekhkar chuna jaana chahiye.",
   "en": "So the lens should be chosen based on your eye exam, your work and your daily routine.",
   "dur": 6.11,
-  "prompt": "Elderly Indian Sikh grandfather in a white kurta reading a newspaper by a sunny window at home, then smiling as he looks up, warm natural light, slow push-in, photoreal, no text"
+  "prompt": "Elderly Indian Sikh grandfather in a white kurta reading a newspaper by a sunny window at home, then smiling as he looks up, warm natural light, slow push-in, photoreal, no text",
+  "broll": "broll/man.mp4",
+  "brollStart": 0,
+  "brollEnd": 2.4,
+  "brollMode": "backdrop"
  },
  {
   "id": "right",
@@ -61,7 +83,10 @@
   "roman": "Sahi lens wahi hai, jo aapki aankhon ke liye sahi ho — na ki sirf sabse mehenga.",
   "en": "The right lens is the one right for your eyes — not just the most expensive.",
   "dur": 5.36,
-  "prompt": "Close-up of a smiling elderly Indian man's clear bright brown eye, crisp sharp iris detail, warm light, gentle crow's-feet, very slow push-in, photoreal, no text"
+  "prompt": "Close-up of a smiling elderly Indian man's clear bright brown eye, crisp sharp iris detail, warm light, gentle crow's-feet, very slow push-in, photoreal, no text",
+  "broll": "broll/man.mp4",
+  "brollStart": 3.0,
+  "brollEnd": 5.97
  },
  {
   "id": "cta",
@@ -69,6 +94,9 @@
   "roman": "Lens chunne se pehle doctor se kaun se sawaal poochne chahiye — yeh jaanne ke liye comment mein LENS likhiye.",
   "en": "Want the questions to ask your doctor before choosing a lens? Comment LENS.",
   "dur": 6.45,
-  "prompt": "A glowing clear intraocular lens slowly rotating in mid-air against a deep navy background with soft pink rim light and floating dust particles, macro, cinematic, no text"
+  "prompt": "A glowing clear intraocular lens slowly rotating in mid-air against a deep navy background with soft pink rim light and floating dust particles, macro, cinematic, no text",
+  "broll": "broll/cta.mp4",
+  "brollStart": 0,
+  "brollEnd": 5.97
  }
 ]

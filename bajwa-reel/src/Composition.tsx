@@ -17,7 +17,7 @@ import {
 import { Subtitle, Watermark } from "./ui";
 import { BrollScene } from "./broll";
 
-type Beat = { id: string; roman: string; dur: number; broll?: string };
+type Beat = { id: string; roman: string; dur: number; broll?: string; brollStart?: number; brollEnd?: number; brollMode?: "full" | "backdrop" };
 
 const SCENES: Record<string, React.FC> = {
   hook: HookScene,
@@ -76,7 +76,16 @@ export const Reel: React.FC = () => {
         const Scene = SCENES[b.id];
         return (
           <Sequence key={b.id} from={b.from} durationInFrames={b.len} name={b.id}>
-            {b.broll ? <BrollScene id={b.id} src={b.broll} /> : <Scene />}
+            {b.broll && b.brollMode === "backdrop" ? (
+              <>
+                <BrollScene id={b.id} src={b.broll} start={b.brollStart} end={b.brollEnd} blur={14} headline={false} />
+                <LifestyleScene bg="transparent" />
+              </>
+            ) : b.broll ? (
+              <BrollScene id={b.id} src={b.broll} start={b.brollStart} end={b.brollEnd} />
+            ) : (
+              <Scene />
+            )}
             <Subtitle text={b.roman} voFrames={b.vo} />
             <Watermark />
             <Audio src={staticFile(`vo_${b.id}.mp3`)} />
