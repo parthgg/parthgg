@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, OffthreadVideo, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { C, clamp } from "./theme";
+import { C, SHOW_TEXT, clamp } from "./theme";
 import { Grain, Headline, Seg, Vignette } from "./ui";
 
 /** On-screen headline per beat, used when the scene is AI b-roll footage. */
@@ -53,12 +53,14 @@ export const BrollScene: React.FC<{
       <AbsoluteFill
         style={{
           background:
-            "linear-gradient(180deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 62%, rgba(0,0,0,0.7) 100%)",
+            SHOW_TEXT
+              ? "linear-gradient(180deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 62%, rgba(0,0,0,0.7) 100%)"
+              : "linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,0.45) 100%)",
         }}
       />
       <Vignette />
       <Grain />
-      {headline ? <Headline segs={BROLL_HEADLINES[id]} /> : null}
+      {headline && SHOW_TEXT ? <Headline segs={BROLL_HEADLINES[id]} /> : null}
     </AbsoluteFill>
   );
 };

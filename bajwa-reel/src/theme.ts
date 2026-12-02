@@ -22,3 +22,6 @@ export const clamp = {
   extrapolateLeft: "clamp",
   extrapolateRight: "clamp",
 } as const;
+
+/** On-screen headlines & subtitles. Off: footage plays clean, like the reference reel. */
+export const SHOW_TEXT = false;

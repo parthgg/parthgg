@@ -9,7 +9,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { C, FONT, clamp } from "./theme";
+import { C, FONT, SHOW_TEXT, clamp } from "./theme";
 import { Dust, Headline, Shot } from "./ui";
 
 const ease = Easing.bezier(0.16, 1, 0.3, 1);
@@ -501,7 +501,7 @@ export const LifestyleScene: React.FC<{ bg?: string }> = ({ bg = "radial-gradien
         <line x1={14} y1={0} x2={56} y2={-14} stroke={C.amber} strokeWidth={8} />
       </Card>
     </div>
-    <Headline segs={[{ t: "Your lens should match\n" }, { t: "your eyes & your life", c: C.sky }]} />
+    {SHOW_TEXT ? <Headline segs={[{ t: "Your lens should match\n" }, { t: "your eyes & your life", c: C.sky }]} /> : null}
   </Shot>
 );
 

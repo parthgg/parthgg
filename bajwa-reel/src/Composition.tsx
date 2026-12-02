@@ -15,6 +15,7 @@ import {
   TypesScene,
 } from "./scenes";
 import { Subtitle, Watermark } from "./ui";
+import { SHOW_TEXT } from "./theme";
 import { BrollScene } from "./broll";
 
 type Beat = { id: string; roman: string; dur: number; broll?: string; brollStart?: number; brollEnd?: number; brollMode?: "full" | "backdrop" };
@@ -31,7 +32,7 @@ const SCENES: Record<string, React.FC> = {
   cta: CtaScene,
 };
 
-const TAIL = 0.35; // breathing room after each line (s)
+const TAIL = 0.25; // breathing room after each line (s)
 const END = 4 * FPS;
 
 const timeline = () => {
@@ -86,7 +87,7 @@ export const Reel: React.FC = () => {
             ) : (
               <Scene />
             )}
-            <Subtitle text={b.roman} voFrames={b.vo} />
+            {SHOW_TEXT ? <Subtitle text={b.roman} voFrames={b.vo} /> : null}
             <Watermark />
             <Audio src={staticFile(`vo_${b.id}.mp3`)} />
           </Sequence>
