@@ -1,10 +1,9 @@
 import React from "react";
-import { AbsoluteFill, Audio, Composition, Sequence, interpolate, staticFile } from "remotion";
+import { AbsoluteFill, Audio, Composition, OffthreadVideo, Sequence, interpolate, staticFile } from "remotion";
 import script from "../public/script.json";
 import { FPS, H, W, clamp } from "./theme";
 import {
   CtaScene,
-  EndScene,
   HookScene,
   IolScene,
   LifestyleScene,
@@ -33,7 +32,7 @@ const SCENES: Record<string, React.FC> = {
 };
 
 const TAIL = 0.25; // breathing room after each line (s)
-const END = 4 * FPS;
+const END = 145; // outro.mp4: brand outro from the Bajwa gynae reel (3.3s + 1.5s hold)
 
 const timeline = () => {
   let from = 0;
@@ -94,7 +93,7 @@ export const Reel: React.FC = () => {
         );
       })}
       <Sequence from={endFrom} durationInFrames={END} name="end">
-        <EndScene />
+        <OffthreadVideo src={staticFile("outro.mp4")} muted style={{ width: "100%", height: "100%" }} />
       </Sequence>
     </AbsoluteFill>
   );
