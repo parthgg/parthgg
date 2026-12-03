@@ -3,7 +3,7 @@ import { Easing, continueRender, delayRender, interpolate, staticFile, useCurren
 import { C, clamp } from "./theme";
 
 // Baloo Paaji 2 ExtraBold (SIL OFL), bundled locally so renders need no network.
-const fontFamily = "Baloo Paaji 2";
+export const fontFamily = "Baloo Paaji 2";
 const fontHandle = delayRender("Loading Baloo Paaji 2");
 Promise.all(
   [
