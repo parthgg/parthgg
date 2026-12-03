@@ -25,3 +25,6 @@ export const clamp = {
 
 /** On-screen headlines & subtitles. Off: footage plays clean, like the reference reel. */
 export const SHOW_TEXT = false;
+
+/** Punjabi (Gurmukhi) captions timed to the voiceover. */
+export const SHOW_CAPTIONS = true;

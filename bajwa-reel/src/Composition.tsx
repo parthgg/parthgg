@@ -14,7 +14,8 @@ import {
   TypesScene,
 } from "./scenes";
 import { Subtitle, Watermark } from "./ui";
-import { SHOW_TEXT } from "./theme";
+import { SHOW_CAPTIONS, SHOW_TEXT } from "./theme";
+import { Caption, PunjabiCaptions } from "./captions";
 import { BrollScene } from "./broll";
 
 /** A b-roll cut inside one voice line: starts `at` seconds into the line, plays clip seconds [start,end]. */
@@ -28,6 +29,7 @@ type Beat = {
   brollEnd?: number;
   brollMode?: "full" | "backdrop";
   shots?: Shot[];
+  captions?: Caption[];
 };
 
 const SCENES: Record<string, React.FC> = {
@@ -108,6 +110,7 @@ export const Reel: React.FC = () => {
               <Scene />
             )}
             {SHOW_TEXT ? <Subtitle text={b.roman} voFrames={b.vo} /> : null}
+            {SHOW_CAPTIONS && b.captions ? <PunjabiCaptions captions={b.captions} /> : null}
             <Watermark />
             <Audio src={staticFile(`vo_${b.id}.mp3`)} />
           </Sequence>
