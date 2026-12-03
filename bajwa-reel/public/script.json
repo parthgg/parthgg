@@ -6,10 +6,21 @@
   "en": "If someone at home is getting cataract surgery, listen to this before choosing the lens.",
   "dur": 6.16,
   "prompt": "Extreme macro close-up of an elderly Indian man's brown eye, a milky white cataract clouding the pupil, fine wrinkled skin and grey eyelashes, soft window light, shallow depth of field, very slow cinematic push-in, photoreal medical documentary look, no text",
-  "broll": "broll/man.mp4",
-  "brollStart": 0,
-  "brollEnd": 5.97,
-  "pa": "ਜੇ ਤੁਹਾਡੇ ਘਰ ਵਿੱਚ ਕਿਸੇ ਦਾ ਮੋਤੀਏ ਦਾ ਆਪ੍ਰੇਸ਼ਨ ਹੋਣ ਵਾਲਾ ਹੈ, ਤਾਂ ਲੈਂਜ਼ ਚੁਣਨ ਤੋਂ ਪਹਿਲਾਂ... ਇਹ ਜ਼ਰੂਰ ਸੁਣੋ।"
+  "pa": "ਜੇ ਤੁਹਾਡੇ ਘਰ ਵਿੱਚ ਕਿਸੇ ਦਾ ਮੋਤੀਏ ਦਾ ਆਪ੍ਰੇਸ਼ਨ ਹੋਣ ਵਾਲਾ ਹੈ, ਤਾਂ ਲੈਂਜ਼ ਚੁਣਨ ਤੋਂ ਪਹਿਲਾਂ... ਇਹ ਜ਼ਰੂਰ ਸੁਣੋ।",
+  "shots": [
+   {
+    "src": "broll/man.mp4",
+    "at": 0,
+    "start": 0,
+    "end": 3.0
+   },
+   {
+    "src": "broll/cataract.mp4",
+    "at": 3.5,
+    "start": 0.5,
+    "end": 3.8
+   }
+  ]
  },
  {
   "id": "iol",
@@ -18,10 +29,21 @@
   "en": "The cloudy lens is removed and a new artificial lens — an IOL — is placed in the eye.",
   "dur": 6.79,
   "prompt": "Macro shot of a clear foldable intraocular lens with two thin curved haptics held in fine surgical forceps above a patient's eye, cool blue operating-room light, gentle rack focus, slow push-in, photoreal, no text",
-  "broll": "broll/iol.mp4",
-  "brollStart": 0,
-  "brollEnd": 5.97,
-  "pa": "ਆਪ੍ਰੇਸ਼ਨ ਵਿੱਚ ਧੁੰਦਲੇ ਲੈਂਜ਼ ਨੂੰ ਕੱਢ ਕੇ, ਅੱਖ ਵਿੱਚ ਇੱਕ ਨਵਾਂ ਲੈਂਜ਼ ਪਾਇਆ ਜਾਂਦਾ ਹੈ, ਜਿਸ ਨੂੰ ਆਈ-ਓ-ਐੱਲ ਕਹਿੰਦੇ ਹਨ।"
+  "pa": "ਆਪ੍ਰੇਸ਼ਨ ਵਿੱਚ ਧੁੰਦਲੇ ਲੈਂਜ਼ ਨੂੰ ਕੱਢ ਕੇ, ਅੱਖ ਵਿੱਚ ਇੱਕ ਨਵਾਂ ਲੈਂਜ਼ ਪਾਇਆ ਜਾਂਦਾ ਹੈ, ਜਿਸ ਨੂੰ ਆਈ-ਓ-ਐੱਲ ਕਹਿੰਦੇ ਹਨ।",
+  "shots": [
+   {
+    "src": "broll/phaco.mp4",
+    "at": 0,
+    "start": 2.6,
+    "end": 5.0
+   },
+   {
+    "src": "broll/unfold.mp4",
+    "at": 2.33,
+    "start": 0.6,
+    "end": 5.97
+   }
+  ]
  },
  {
   "id": "types",
@@ -78,11 +100,15 @@
   "en": "So the lens should be chosen based on your eye exam, your work and your daily routine.",
   "dur": 7.18,
   "prompt": "Elderly Indian Sikh grandfather in a white kurta reading a newspaper by a sunny window at home, then smiling as he looks up, warm natural light, slow push-in, photoreal, no text",
-  "broll": "broll/man.mp4",
-  "brollStart": 0,
-  "brollEnd": 2.4,
-  "brollMode": "backdrop",
-  "pa": "ਇਸ ਲਈ ਲੈਂਜ਼... ਤੁਹਾਡੀ ਅੱਖ ਦੀ ਜਾਂਚ, ਤੁਹਾਡੇ ਕੰਮ, ਤੇ ਤੁਹਾਡੀ ਰੋਜ਼ਾਨਾ ਜ਼ਿੰਦਗੀ ਦੇਖ ਕੇ ਚੁਣਿਆ ਜਾਣਾ ਚਾਹੀਦਾ ਹੈ।"
+  "pa": "ਇਸ ਲਈ ਲੈਂਜ਼... ਤੁਹਾਡੀ ਅੱਖ ਦੀ ਜਾਂਚ, ਤੁਹਾਡੇ ਕੰਮ, ਤੇ ਤੁਹਾਡੀ ਰੋਜ਼ਾਨਾ ਜ਼ਿੰਦਗੀ ਦੇਖ ਕੇ ਚੁਣਿਆ ਜਾਣਾ ਚਾਹੀਦਾ ਹੈ।",
+  "shots": [
+   {
+    "src": "broll/surgeon.mp4",
+    "at": 0,
+    "start": 0,
+    "end": 5.97
+   }
+  ]
  },
  {
   "id": "right",
@@ -91,10 +117,15 @@
   "en": "The right lens is the one right for your eyes — not just the most expensive.",
   "dur": 5.2,
   "prompt": "Close-up of a smiling elderly Indian man's clear bright brown eye, crisp sharp iris detail, warm light, gentle crow's-feet, very slow push-in, photoreal, no text",
-  "broll": "broll/man.mp4",
-  "brollStart": 3.0,
-  "brollEnd": 5.97,
-  "pa": "ਸਹੀ ਲੈਂਜ਼ ਉਹੀ ਹੈ, ਜੋ ਤੁਹਾਡੀਆਂ ਅੱਖਾਂ ਲਈ ਸਹੀ ਹੋਵੇ... ਨਾ ਕਿ ਸਿਰਫ਼ ਸਭ ਤੋਂ ਮਹਿੰਗਾ।"
+  "pa": "ਸਹੀ ਲੈਂਜ਼ ਉਹੀ ਹੈ, ਜੋ ਤੁਹਾਡੀਆਂ ਅੱਖਾਂ ਲਈ ਸਹੀ ਹੋਵੇ... ਨਾ ਕਿ ਸਿਰਫ਼ ਸਭ ਤੋਂ ਮਹਿੰਗਾ।",
+  "shots": [
+   {
+    "src": "broll/shield.mp4",
+    "at": 0,
+    "start": 0,
+    "end": 5.97
+   }
+  ]
  },
  {
   "id": "cta",

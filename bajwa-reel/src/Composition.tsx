@@ -17,7 +17,18 @@ import { Subtitle, Watermark } from "./ui";
 import { SHOW_TEXT } from "./theme";
 import { BrollScene } from "./broll";
 
-type Beat = { id: string; roman: string; dur: number; broll?: string; brollStart?: number; brollEnd?: number; brollMode?: "full" | "backdrop" };
+/** A b-roll cut inside one voice line: starts `at` seconds into the line, plays clip seconds [start,end]. */
+type Shot = { src: string; at: number; start: number; end: number };
+type Beat = {
+  id: string;
+  roman: string;
+  dur: number;
+  broll?: string;
+  brollStart?: number;
+  brollEnd?: number;
+  brollMode?: "full" | "backdrop";
+  shots?: Shot[];
+};
 
 const SCENES: Record<string, React.FC> = {
   hook: HookScene,
@@ -76,7 +87,17 @@ export const Reel: React.FC = () => {
         const Scene = SCENES[b.id];
         return (
           <Sequence key={b.id} from={b.from} durationInFrames={b.len} name={b.id}>
-            {b.broll && b.brollMode === "backdrop" ? (
+            {b.shots ? (
+              b.shots.map((s, i) => {
+                const from = Math.round(s.at * FPS);
+                const next = i + 1 < b.shots!.length ? Math.round(b.shots![i + 1].at * FPS) : b.len;
+                return (
+                  <Sequence key={s.src + i} from={from} durationInFrames={next - from} name={`${b.id}-${i + 1}`}>
+                    <BrollScene id={b.id} src={s.src} start={s.start} end={s.end} />
+                  </Sequence>
+                );
+              })
+            ) : b.broll && b.brollMode === "backdrop" ? (
               <>
                 <BrollScene id={b.id} src={b.broll} start={b.brollStart} end={b.brollEnd} blur={14} headline={false} />
                 <LifestyleScene bg="transparent" />
