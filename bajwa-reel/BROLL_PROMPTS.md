@@ -111,3 +111,54 @@ VO: *"…yeh jaanne ke liye comment mein LENS likhiye."*
 - 1080p: 4.48 credits/s → 9 × 8 s ≈ **323 credits**
 - 720p: 3.36 credits/s → 9 × 8 s ≈ **242 credits**
 - Keyframe images cost extra. Budget about 20% for retakes.
+
+---
+
+# Round 2: surgery & story shots (A–E)
+
+Same workflow and global style as above: make the keyframe image first, then animate it image-to-video. Settings: 9:16, 1080p, 5 s, sound off. For the surgery shots (B, C), add this to the global negative prompt:
+
+> blood, gore, red fluid, needle stabbing the eye, scalpel cutting, large incision, open wound, bloodshot eye, swollen eyelid, distorted iris, double pupil, misshapen eyeball, cartoon, CGI look
+
+## A · Cataract eye: line 1, second half ("…ਲੈਂਜ਼ ਚੁਣਨ ਤੋਂ ਪਹਿਲਾਂ… ਇਹ ਜ਼ਰੂਰ ਸੁਣੋ")
+
+**Image prompt**
+> Extreme macro close-up of the right eye of Mr. Singh, a 68-year-old Punjabi Sikh man with a navy turban edge just visible at the top of frame. Warm brown iris with detailed crypts and fibres; the pupil filled by a dense, pearly, milky-white mature cataract that looks hazy and opaque, clearly cloudy. Grey lower lashes, fine wrinkles and crow's-feet, a few silver eyebrow hairs. A soft window catchlight at upper left sits on the cornea, but the light scatters dully inside the cloudy lens. Shallow depth of field: the iris is razor sharp and the skin falls off softly. Muted warm skin tones with a cool teal shadow grade. Quiet, slightly melancholic. 100mm macro, f/4, photoreal medical documentary still, 9:16.
+
+**Video prompt**
+> Very slow, smooth push-in toward the cloudy pupil. At about 2 seconds the man blinks once, slowly and naturally, eyelids closing fully and reopening. Tiny involuntary eye movements; the catchlight shimmers faintly. Camera otherwise locked, no shake. Calm, contemplative pace.
+
+## B · Phaco surgery, removing the cloudy lens: line 2 ("ਧੁੰਦਲੇ ਲੈਂਜ਼ ਨੂੰ ਕੱਢ ਕੇ")
+
+**Image prompt**
+> View straight down through an ophthalmic operating microscope during modern cataract surgery. The eye fills the frame, held open by a thin stainless-steel wire eyelid speculum, with a sterile blue drape around it. The iris is dilated wide; inside the pupil sits the cloudy, milky-white cataract lens. A slim titanium phacoemulsification probe with a silicone sleeve enters from the right through a tiny 2 mm clear-corneal incision at the edge of the cornea; a fine second instrument (chopper) enters from the left. Bright, even coaxial microscope light gives the characteristic warm orange "red reflex" glow behind the lens. The cornea is perfectly clear and glossy. Clean sterile field, no blood, highly realistic surgical footage look, crisp focus, 9:16.
+
+**Video prompt**
+> The probe tip gently moves inside the pupil and the cloudy white lens material breaks into small soft fragments that are smoothly drawn into the probe tip. Over 5 seconds the pupil progressively changes from milky white to a clear, glowing orange-red reflex. Instruments move slowly and precisely, in small controlled motions. Camera completely steady with a very slight slow zoom. No blood, no sudden movements.
+
+## C · New lens unfolding inside the eye: line 2 ("ਨਵਾਂ ਲੈਂਜ਼ ਪਾਇਆ ਜਾਂਦਾ ਹੈ… ਆਈ-ਓ-ਐੱਲ")
+
+**Image prompt**
+> Operating-microscope view through a wide, clear, dilated pupil with a glowing orange-red reflex. The fine tip of a slim transparent lens injector cartridge rests at the clear-corneal incision on the right edge of the cornea. Emerging from it, a folded, crystal-clear acrylic intraocular lens has two thin curved C-shaped haptic arms just starting to spread. Light refracts through the folded optic, creating soft rainbow edges. The iris is warm brown and sharply detailed, the cornea glossy. Clean, sterile, no blood, soft blue-white microscope light mixed with the warm reflex. Photoreal surgical macro, 9:16.
+
+**Video prompt**
+> The folded lens slowly glides into the pupil and gracefully unfolds like a flower opening: the optic flattens into a perfect clear circle and the two haptic arms unfurl and settle, centring the lens behind the pupil. The light through the optic sharpens into a clean bright reflex. Slow, smooth, satisfying motion. Camera locked with a gentle slow push-in. No blood, no fast movement.
+
+## D · Surgeon in the operating theatre: line 7 ("ਤੁਹਾਡੀ ਅੱਖ ਦੀ ਜਾਂਚ…")
+
+**Image prompt**
+> A modern ophthalmic operating theatre in Punjab. An Indian eye surgeon in his early 30s, with a neat dark beard visible around the edges of a light-blue surgical mask, wearing navy scrubs and a navy surgical cap, sits at a ceiling-mounted operating microscope with both eyes to the eyepieces. Beside him, a phacoemulsification machine's touchscreen glows with soft teal and white readouts; a scrub nurse in green is softly out of focus in the background. Cool teal ambient light with a warm key light on his face, dust-free and immaculate. Low angle from beside the monitor, shallow depth of field, cinematic, photoreal, 9:16.
+
+**Video prompt**
+> Slow dolly-in from behind the phaco machine toward the surgeon. He makes small, precise adjustments to the microscope focus knob with gloved fingers, then lifts his eyes from the eyepieces for a moment, calm and focused, and looks back in. The monitor readouts flicker subtly. Smooth, steady camera, no shake, quiet confident mood.
+
+## E · Patch-removal reveal: line 8 ("ਸਹੀ ਲੈਂਜ਼ ਉਹੀ ਹੈ…")
+
+**Image prompt**
+> A bright, clean post-operative room at an eye hospital. Mr. Singh (68, Punjabi Sikh, navy-blue turban, full white beard, white cotton kurta) sits on the edge of a clinic chair. A female nurse in a light-blue uniform gently lifts a clear plastic protective eye shield away from his right eye; his adult daughter in a soft peach salwar kameez stands beside him, hand on his shoulder, watching hopefully. Warm daylight through a window, soft background bokeh, natural skin texture. Medium close-up favouring his face, photoreal, 9:16.
+
+**Video prompt**
+> The nurse fully removes the eye shield. Mr. Singh blinks twice slowly, looks around the room as his eyes adjust, then turns to his daughter and breaks into a wide, emotional smile; she smiles back with teary eyes. Slow push-in toward his face. Natural, gentle movement, warm and uplifting.
+
+## Mr. Singh consistency
+For A and E, upload the Mr. Singh portrait (the first frame of the existing hook clip) as the character/face reference. That way it's the same man who appears in the hook.
