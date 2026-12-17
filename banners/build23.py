@@ -4,18 +4,22 @@ exec(src[:src.index("o={}")])
 def tile3(i):
     f=PARTNERS[i][0]
     if f.startswith('Aminobae'):
-        inner=f'<div style="background:#000;border-radius:8px;padding:8px 12px;display:flex"><img src="assets/{f}.png" style="height:52px"></div>'
+        inner=f'<div style="background:#000;border-radius:8px;padding:6px 10px;display:flex"><img src="assets/{f}.png" style="height:38px"></div>'
     else:
-        inner=f'<img src="assets/{f}.png" style="max-width:78%;max-height:80%;object-fit:contain">'
-    return f'<div style="width:200px;height:160px;background:var(--cream);border-radius:14px;display:flex;align-items:center;justify-content:center">{inner}</div>'
+        inner=f'<img src="assets/{f}.png" style="max-width:72%;max-height:70%;object-fit:contain">'
+    return f'<div style="width:160px;height:120px;background:var(--cream);border-radius:14px;display:flex;align-items:center;justify-content:center">{inner}</div>'
 def pillar12(ids,art):
     tiles=''.join(tile3(i) for i in ids)
     return f"""{BG}{pawsvg(20,1010,150,-15,.06)}{pawsvg(90,560,120,18,.05)}
 <div style="position:absolute;left:0;right:0;top:34px;text-align:center;font-weight:800;font-size:16px;letter-spacing:.34em;color:var(--lime);padding-left:.34em">OUR PARTNERS</div>
-<div style="position:absolute;left:20px;top:78px;display:flex;flex-direction:column;gap:28px">{tiles}</div>
-<img src="assets/{art}" style="position:absolute;left:50px;top:1010px;width:140px">
+<div style="position:absolute;left:40px;top:100px;display:flex;flex-direction:column;gap:56px">{tiles}</div>
+<img src="assets/{art}" style="position:absolute;left:60px;top:985px;width:120px">
 <div style="position:absolute;left:0;right:0;bottom:18px;text-align:center;font-weight:800;font-size:14px;letter-spacing:.2em;color:var(--cream);padding-left:.2em">@RUN.FUREVER</div>"""
 pL=pillar12([0,1,2,3,4],'line_dog_lime.svg');pR=pillar12([8,5,6,7,9],'line_cat_cream.svg')
+header=f'''{BG}{pawsvg(520,-20,110,12,.06)}{pawsvg(1020,120,100,-14,.06)}
+<div style="position:absolute;left:60px;top:55px;width:170px;height:130px;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center"><img src="assets/FureverYouthFoundation-original-transparent.png" style="height:110px"></div>
+<img src="assets/RunFurever-3D-wordmark-transparent.png" style="position:absolute;left:50%;top:50%;height:150px;transform:translate(-50%,-50%)">
+<div class="an" style="position:absolute;right:70px;top:62px;text-align:right;font-size:52px;line-height:1.0;color:var(--lime)"><span class="it">Your run.</span><br><span class="it">Their life.</span></div>'''
 o={}
 o['14A-Gate-Header-12x2ft']=doc(144,24,header,title='Gate Header')
 o['14B-Gate-Pillar-Left-2x10ft']=doc(24,120,pL,title='Pillar L')
