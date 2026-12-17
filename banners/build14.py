@@ -1,6 +1,6 @@
 import os,json
 exec("\n".join(open("build.py").read().split("\n")[:48]))
-amb=[("Harjit Singh","harjit-singh"),("Karandeep Singh","karandeep-singh"),("Smile Deep","smile-deep"),("Surender Verma","surender-verma"),("Pankaj Singh","pankaj-singh"),("Shailendra","shailendra"),("Reshma Rani","reshma-rani"),("The Chandigarh Guy","the-chandigarh-guy"),("Jarnail Singh","jarnail-singh"),("Sujeet","sujeet"),("Akash Kumar Singh","akash-kumar-singh"),("Ashish","ashish")]
+amb=[("Harjit Singh","harjit-singh"),("Karandeep Singh","karandeep-singh"),("Smiledeep","smile-deep"),("Surender Verma","surender-verma"),("Pankaj Singh","pankaj-singh"),("Shailendra Pokhriyal","shailendra"),("Reshma Rani","reshma-rani"),("That Chandigarh Guy","the-chandigarh-guy"),("Jarnail Singh","jarnail-singh"),("Sujeet","sujeet"),("Akash Kumar Singh","akash-kumar-singh"),("Ashish Kumar","ashish")]
 sil='<svg viewBox="0 0 100 100" style="width:60%;height:60%;opacity:.35"><circle cx="50" cy="36" r="17" fill="#0b3a26"/><path d="M14 100 C14 66 30 58 50 58 C70 58 86 66 86 100Z" fill="#0b3a26"/></svg>'
 cards=''
 for idx,(n,s) in enumerate(amb):
