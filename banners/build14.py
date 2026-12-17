@@ -1,12 +1,12 @@
 import os,json
 exec("\n".join(open("build.py").read().split("\n")[:48]))
-amb=[("Harjit Singh","harjit-singh"),("Karandeep Singh","karandeep-singh"),("Smile Deep","smile-deep"),("Surender Verma","surender-verma"),("Pankaj Singh","pankaj-singh"),("Shailendra","shailendra"),("Reshma Rani","reshma-rani"),("The Chandigarh Guy","the-chandigarh-guy"),("Jarnail Singh","jarnail-singh"),("Sujeet","sujeet"),("Akash Kumar Singh","akash-kumar-singh")]
+amb=[("Harjit Singh","harjit-singh"),("Karandeep Singh","karandeep-singh"),("Smile Deep","smile-deep"),("Surender Verma","surender-verma"),("Pankaj Singh","pankaj-singh"),("Shailendra","shailendra"),("Reshma Rani","reshma-rani"),("The Chandigarh Guy","the-chandigarh-guy"),("Jarnail Singh","jarnail-singh"),("Sujeet","sujeet"),("Akash Kumar Singh","akash-kumar-singh"),("Ashish","ashish")]
 sil='<svg viewBox="0 0 100 100" style="width:60%;height:60%;opacity:.35"><circle cx="50" cy="36" r="17" fill="#0b3a26"/><path d="M14 100 C14 66 30 58 50 58 C70 58 86 66 86 100Z" fill="#0b3a26"/></svg>'
 cards=''
 for idx,(n,s) in enumerate(amb):
     has=os.path.exists(f'assets/amb/{s}.jpg')
     ph=f'<img src="assets/amb/{s}.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 25%">' if has else sil
-    col='span 2' if idx<6 else f'{2+2*(idx-6)} / span 2'
+    col='span 2' if idx<6 else f'{1+2*(idx-6)} / span 2'
     cards+=f'''<div style="grid-column:{col};display:flex;flex-direction:column;align-items:stretch">
  <div style="height:140px;border-radius:18px;border:4px solid var(--lime);background:var(--cream);overflow:hidden;box-shadow:0 0 0 3px var(--deep);display:flex;align-items:center;justify-content:center">{ph}</div>
  <div style="margin:12px -9px 0;background:var(--deep);border-radius:12px;padding:12px 6px 11px;text-align:center">
