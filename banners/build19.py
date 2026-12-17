@@ -11,7 +11,7 @@ for n,(i,lab) in enumerate(order):
     cells+=f'''<div style="border:1.5px solid #0b3a26;margin:0 -1.5px -1.5px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px">
  <div style="height:70px;display:flex;align-items:center;justify-content:center">{img}</div>
  <div style="font-weight:800;font-size:9px;letter-spacing:.2em;padding-left:.2em;color:#0b3a26;white-space:nowrap">{lab}</div></div>'''
-lanyard='''<div style="position:absolute;left:650px;top:74px;width:420px;height:52px;background:#C8F31D;transform:rotate(44deg);display:flex;align-items:center;justify-content:center;box-shadow:0 5px 12px rgba(0,0,0,.18)">
+lanyard='''<div style="position:absolute;left:650px;top:74px;width:420px;height:52px;background:#C8F31D;transform:rotate(44deg);display:flex;align-items:center;justify-content:center">
  <div style="font-weight:900;font-size:21px;letter-spacing:.06em;color:#0b3a26;font-style:italic;white-space:nowrap">« RUN FUREVER »</div></div>
 <svg style="position:absolute;left:880px;top:196px" width="60" height="70" viewBox="0 0 60 70"><g fill="none" stroke="#8d9396" stroke-width="5" stroke-linecap="round"><rect x="14" y="14" width="30" height="46" rx="15" transform="rotate(-44 29 37)"/></g></svg>'''
 body=f"""
