@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset=utf-8><title>Finisher Wall</title><style>
+@font-face{font-family:Anton;src:url(fonts/Anton.ttf)}
+@font-face{font-family:Mont;font-weight:500;src:url(fonts/mont2.ttf)}
+@font-face{font-family:Mont;font-weight:800;src:url(fonts/mont4.ttf)}
+@font-face{font-family:Mont;font-weight:900;src:url(fonts/mont5.ttf)}
+@font-face{font-family:Lilita;src:url(fonts/lilita.ttf)}
+
+:root{--ink:#0b3a26;--lime:#C8F31D;--cream:#F2E9D2;--deep:#06241a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--ink)}
+.art{position:relative;overflow:hidden;background:var(--ink);font-family:Mont;color:var(--cream)}
+.an{font-family:Anton;text-transform:uppercase}
+.it{display:inline-block;transform:skewX(-9deg)}
+.lime{color:var(--lime)}
+.tile{width:100%;height:100%;background:var(--cream);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tile img{max-width:82%;max-height:78%;object-fit:contain}
+.chip{background:#000;border-radius:7px;padding:6px 10px;display:flex}
+.chip img{max-width:100%!important;max-height:100%!important}
+
+html,body{margin:0;width:960px;height:960px}
+.art{width:960px;height:960px}
+</style></head><body><div class=art>
+<div style="position:absolute;inset:0;background:#013b1d"></div>
+<img src="assets/finisher_art_3x.jpg" style="position:absolute;left:0;top:0;width:960px;height:960px;object-fit:cover;object-position:50% 50%">
+<div class="an" style="position:absolute;left:210px;width:540px;top:70px;text-align:center;font-size:150px;line-height:1;color:var(--cream);letter-spacing:.01em;text-shadow:6px 7px 0 #06241a"><span class="it">Finisher</span></div>
+<div style="position:absolute;left:210px;width:540px;top:238px;text-align:center;font-weight:800;font-size:19px;letter-spacing:.32em;color:var(--lime);padding-left:.32em">YOUR RUN. THEIR LIFE.</div>
+</div></body></html>
