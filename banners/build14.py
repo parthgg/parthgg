@@ -8,12 +8,12 @@ for idx,(n,s) in enumerate(amb):
     ph=f'<img src="assets/amb/{s}.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 25%">' if has else sil
     col='span 2' if idx<6 else f'{2+2*(idx-6)} / span 2'
     cards+=f'''<div style="grid-column:{col};display:flex;flex-direction:column;align-items:stretch">
- <div style="height:132px;border-radius:18px;border:4px solid var(--lime);background:var(--cream);overflow:hidden;display:flex;align-items:center;justify-content:center">{ph}</div>
- <div class="an" style="margin-top:7px;text-align:center;font-size:23px;line-height:1.05;letter-spacing:.01em;padding:0 2px;color:var(--cream);min-height:48px;display:flex;align-items:center;justify-content:center"><span style="font-size:{17 if len(n)>16 else 21}px;white-space:nowrap">{n}</span></div>
- <div style="text-align:center;font-weight:800;font-size:7.5px;letter-spacing:.1em;color:var(--lime);white-space:nowrap">AMBASSADOR &amp; PACER</div></div>'''
+ <div style="height:132px;border-radius:18px;border:4px solid var(--lime);background:var(--cream);overflow:hidden;box-shadow:0 0 0 3px var(--deep);display:flex;align-items:center;justify-content:center">{ph}</div>
+ <div style="margin-top:8px;background:var(--deep);border-radius:10px;padding:6px 2px 5px;text-align:center">
+  <div class="an" style="color:var(--cream);line-height:1.1;height:25px;display:flex;align-items:center;justify-content:center"><span style="font-size:{14 if len(n)>15 else 18}px;white-space:nowrap">{n}</span></div>
+  <div style="font-weight:800;font-size:7.5px;letter-spacing:.1em;color:var(--lime);white-space:nowrap">AMBASSADOR &amp; PACER</div></div></div>'''
 aw=f"""
-<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 25%,#17603f 0%,#0b3a26 62%,#06241a 100%)"></div>
-{pawsvg(30,560,160,-15,.06)}{pawsvg(800,600,150,18,.06)}
+<img src="assets/amb_bg_4x.jpg" style="position:absolute;left:0;top:0;width:960px;height:720px">
 <div style="position:absolute;left:0;right:0;top:14px;text-align:center">
  <div style="width:96px;height:78px;margin:0 auto;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center"><img src="assets/FureverYouthFoundation-original-transparent.png" style="height:68px"></div>
  <div style="font-weight:800;letter-spacing:.42em;font-size:13px;color:var(--cream);padding-left:.42em;margin-top:8px">RUN FUREVER PRESENTS</div>
