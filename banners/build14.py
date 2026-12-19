@@ -13,7 +13,7 @@ for idx,(n,s) in enumerate(amb):
   <div class="an" style="color:var(--cream);line-height:1;display:flex;align-items:center;justify-content:center;height:24px"><span style="font-size:{14 if len(n)>16 else 17}px;letter-spacing:.04em;white-space:nowrap">{n}</span></div>
   <div style="width:26px;height:2px;background:var(--lime);margin:7px auto 6px;border-radius:2px"></div>
   <div style="font-weight:800;font-size:8.5px;letter-spacing:.26em;padding-left:.26em;color:var(--lime);line-height:1">AMBASSADOR</div></div></div>'''
-aw=f"""<div style="position:absolute;left:0;top:0;width:960px;height:768px;transform:scale(.52083);transform-origin:0 0">
+aw=f"""<div style="position:absolute;left:0;top:0;width:960px;height:768px;transform:scale(.625);transform-origin:0 0">
 <img src="assets/amb_bg_4x.jpg" style="position:absolute;left:0;top:0;width:960px;height:768px;object-fit:cover;object-position:50% 100%">
 <div style="position:absolute;left:0;right:0;top:14px;text-align:center">
  <div style="width:96px;height:78px;margin:0 auto;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center"><img src="assets/FureverYouthFoundation-original-transparent.png" style="height:68px"></div>
@@ -23,7 +23,7 @@ aw=f"""<div style="position:absolute;left:0;top:0;width:960px;height:768px;trans
 <div style="position:absolute;left:40px;right:40px;top:246px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:20px">{cards}</div>
 </div>"""
 o={}
-o['03C-Ambassador-Wall-5x4ft']=doc(50,40,aw,title='Ambassador Wall')
+o['03C-Ambassador-Wall-5x4ft']=doc(60,48,aw,title='Ambassador Wall')
 m=json.load(open('meta.json'))
 for k,(h,W,H) in o.items():
     open(k+'.html','w').write(h);m[k]=[W,H]
