@@ -2,7 +2,7 @@ import json
 exec("\n".join(open("build.py").read().split("\n")[:48]))
 amb=[("Harjit Singh","harjit-singh"),("Karandeep Singh","karandeep-singh"),("Smiledeep","smile-deep"),("Surender Verma","surender-verma"),
      ("Pankaj Singh","pankaj-singh"),("Shailendra Pokhriyal","shailendra"),("Reshma Rani","reshma-rani"),("That Chandigarh Guy","the-chandigarh-guy"),
-     ("Jarnail Singh","jarnail-singh"),("Sujeet","sujeet"),("Akash Kumar Singh","akash-kumar-singh"),("Ashish Kumar","ashish")]
+     ("Jarnail Singh","jarnail-singh"),("Sujeet","sujeet"),("Akash Kumar Singh","akash-kumar-singh"),("Ashish Kumar","ashish"),("Rahul","rahul")]
 
 CSS = """
 html,body{margin:0;background:#013823}
