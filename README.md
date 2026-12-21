@@ -7,6 +7,24 @@ A self-hosted portal for event photographers. You put an event's photos and vide
 - **Each event has its own link.** Guests can only search inside that event.
 - **Selfies are never stored.** Only a face code is kept, guests can delete it themselves, and it's deleted automatically 90 days after the event (you can change this per event).
 
+## Try it on your computer (5 minutes, no Google setup)
+
+1. Install **Python 3.11 or newer** from <https://www.python.org/downloads/>. On Windows, tick "Add python.exe to PATH".
+2. Optional, needed only for videos: install **ffmpeg**. On Windows run `winget install ffmpeg`; on a Mac run `brew install ffmpeg`.
+3. Start the portal:
+   - **Windows:** double-click `start-local.bat`.
+   - **Mac/Linux:** run `bash start-local.sh`.
+
+   The first start takes a few minutes. Your browser then opens <http://localhost:8000/admin>.
+4. Log in with `admin@local.test` and password `admin`.
+5. Copy some event photos into `my-events/sample_event_folder`.
+6. In the portal, create an event and type `sample_event_folder` as the folder. Press **Scan**, then tick **Live** and save.
+7. Press **Open guest page** and try **Find my photos**:
+   - Guests get a simple test sign-in here instead of Google: type any name and email.
+   - A laptop webcam works for the selfie, or upload a photo of yourself.
+
+Use test photos you're allowed to use, such as your own photos or friends who agreed. Face data is personal data.
+
 ## How it works
 
 **You (studio admin)**

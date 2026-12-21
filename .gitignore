@@ -5,3 +5,6 @@ models/*.onnx
 data/
 .env
 .superpowers/
+my-events/
+.venv/
+*.egg-info/
