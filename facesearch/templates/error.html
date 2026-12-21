@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card narrow center">
+  <p class="eyebrow">{{ code }}</p>
+  <h1>Something's not right</h1>
+  <p class="muted">{{ message }}</p>
+  <p><a class="btn ghost" href="javascript:history.back()">Go back</a></p>
+</section>
+{% endblock %}

@@ -49,6 +49,8 @@ class LocalFolderSource:
         return p
 
     def list_files(self) -> list[SourceFile]:
+        if not self.root.is_dir():
+            raise FileNotFoundError(f"folder not found: {self.root}")
         out = []
         for p in sorted(self.root.rglob("*")):
             if p.is_file() and not p.name.startswith("."):

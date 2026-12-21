@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ ev.name }} · {{ studio_name }}{% endblock %}
+{% block home_link %}/admin{% endblock %}
+{% block content %}
+<p><a href="/admin" class="muted">← All events</a></p>
+<div class="head-row">
+  <div>
+    <h1>{{ ev.name }}</h1>
+    <p class="muted">{{ ev.event_date or "No date" }} · <span class="pill {{ 'on' if ev.published else '' }}">{{ "Live" if ev.published else "Draft — guests can't open it yet" }}</span></p>
+  </div>
+</div>
+
+{% if found %}<p class="note">Folder connected: found {{ found.photo }} photos and {{ found.video }} videos. Press <strong>Scan</strong> to index faces.</p>{% endif %}
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Scan</h2>
+    <div class="stats">
+      <div><b>{{ stats.photos or 0 }}</b><span>photos</span></div>
+      <div><b>{{ stats.videos or 0 }}</b><span>videos</span></div>
+      <div><b>{{ faces }}</b><span>faces</span></div>
+      <div><b>{{ guests }}</b><span>guests</span></div>
+    </div>
+    <div id="scan-status" data-url="/admin/events/{{ ev.id }}/status" data-busy="{{ 1 if busy else 0 }}">
+      {% if busy %}<p>Scanning… <span id="scan-progress">{% if job %}{{ job.done }} / {{ job.total }}{% endif %}</span></p>
+        <progress id="scan-bar" max="{{ job.total if job and job.total else 1 }}" value="{{ job.done if job else 0 }}"></progress>
+      {% elif job %}<p class="muted">Last scan {{ job.finished_at or job.started_at }} UTC: {{ job.status }}{% if job.log %} — {{ job.log }}{% endif %}</p>
+      {% else %}<p class="muted">Not scanned yet.</p>{% endif %}
+    </div>
+    <form method="post" action="/admin/events/{{ ev.id }}/scan">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="btn" {% if busy %}disabled{% endif %}>{{ "Re-scan for new files" if job else "Scan" }}</button>
+    </form>
+    {% if ev.faces_purged %}<p class="note">Face data was deleted. Guests can't search until you scan again.</p>{% endif %}
+    {% if errors %}
+      <details><summary>{{ stats.errors }} files couldn't be read</summary>
+        <ul class="small">{% for e in errors %}<li><b>{{ e.name }}</b>: {{ e.error }}</li>{% endfor %}</ul>
+      </details>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Share with guests</h2>
+    <p><input class="copy-field" readonly value="{{ url }}" onclick="this.select()"></p>
+    <img class="qr" src="/admin/events/{{ ev.id }}/qr.png" alt="QR code for the guest link" width="180" height="180">
+    <p><a class="btn ghost" href="/admin/events/{{ ev.id }}/qr.png" download>Download QR code</a>
+       <a class="btn ghost" href="/e/{{ ev.slug }}" target="_blank">Open guest page</a></p>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Settings</h2>
+  <form method="post" action="/admin/events/{{ ev.id }}/settings" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="grid-2">
+      <label>Event name <input name="name" value="{{ ev.name }}" required></label>
+      <label>Date <input type="date" name="event_date" value="{{ ev.event_date or '' }}"></label>
+    </div>
+    <label class="check"><input type="checkbox" name="published" {% if ev.published %}checked{% endif %}> <span><b>Live</b> — guests can open the link</span></label>
+    <label class="check"><input type="checkbox" name="browse_all" {% if ev.browse_all %}checked{% endif %}> <span><b>Browse all</b> — guests can see every photo. Turn off for private events: guests then only see their own matches, and must take a live selfie.</span></label>
+    <label class="check"><input type="checkbox" name="offer_originals" {% if ev.offer_originals %}checked{% endif %}> <span><b>Offer originals</b> — guests can also download the original camera file</span></label>
+    <div class="grid-2">
+      <label>Match strictness <span class="muted">(left = more matches, right = fewer mistakes)</span>
+        <input type="range" name="strictness" min="0" max="100" value="{{ strictness }}">
+      </label>
+      <label>Delete face data after (days from event date; empty = never)
+        <input type="number" name="retention_days" min="1" value="{{ ev.retention_days if ev.retention_days is not none else '' }}">
+      </label>
+    </div>
+    <button class="btn">Save settings</button>
+  </form>
+</section>
+
+<section class="card danger">
+  <h2>Danger zone</h2>
+  <form method="post" action="/admin/events/{{ ev.id }}/delete-faces" onsubmit="return confirm('Delete all face data for this event? Guests will need to search again after a new scan.')">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="btn ghost">Delete face data</button>
+  </form>
+  <form method="post" action="/admin/events/{{ ev.id }}/delete" onsubmit="return confirm('Delete this event entirely? Your Drive files are not touched.')">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="btn red">Delete event</button>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/admin.js" defer></script>{% endblock %}

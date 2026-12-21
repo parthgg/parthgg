@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Events · {{ studio_name }}{% endblock %}
+{% block home_link %}/admin{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <section>
+    <h1>Events</h1>
+    {% if not events %}<p class="muted">No events yet. Create your first one.</p>{% endif %}
+    <ul class="list">
+      {% for e in events %}
+      <li>
+        <a href="/admin/events/{{ e.id }}">
+          <strong>{{ e.name }}</strong>
+          <span class="muted">{{ e.event_date or "No date" }} · {{ e.n_media }} files · {{ e.n_guests }} guests</span>
+        </a>
+        <span class="pill {{ 'on' if e.published else '' }}">{{ "Live" if e.published else "Draft" }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="card">
+    <h2>New event</h2>
+    {% if error %}<p class="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="/admin/events" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Event name <input name="name" required value="{{ form.name or '' }}" placeholder="Chandigarh Marathon 2026"></label>
+      <label>Date <input type="date" name="event_date" value="{{ form.event_date or '' }}"></label>
+      <label>Google Drive folder link
+        <input name="folder" required value="{{ form.folder or '' }}" placeholder="https://drive.google.com/drive/folders/…">
+      </label>
+      <p class="hint">First share the folder (Viewer access) with
+        <code class="copy">{{ sa_email or "the service account email (set GOOGLE_SERVICE_ACCOUNT_FILE)" }}</code>.</p>
+      <button class="btn">Create event</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
