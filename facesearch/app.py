@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import logging
+import shutil
 import threading
 import time
 from contextlib import contextmanager
@@ -15,6 +16,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.formparsers import MultiPartParser
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import db
@@ -28,6 +30,9 @@ from .sources import GoogleDriveSource, LocalFolderSource, MediaSource
 
 log = logging.getLogger(__name__)
 HERE = Path(__file__).parent
+
+# Keep uploaded selfies in memory: by default Starlette spools uploads over 1 MB to a temp file.
+MultiPartParser.spool_max_size = 16 * 1024 * 1024
 
 
 def _now() -> str:
@@ -49,6 +54,10 @@ def create_app(
 ) -> FastAPI:
     app = FastAPI(title=settings.studio_name, docs_url=None, redoc_url=None, openapi_url=None)
     settings.data_dir.mkdir(parents=True, exist_ok=True)
+    tmp_dir = settings.data_dir / "tmp"  # leftovers from a crash mid-scan
+    if tmp_dir.exists():
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+    tmp_dir.mkdir(parents=True, exist_ok=True)
     init_conn = db.connect(settings.db_path)
     db.init(init_conn)
     init_conn.close()
@@ -104,8 +113,10 @@ def create_app(
                     return m.detect(bgr)
 
         try:
+            force = bool(ev["faces_purged"])
+            stats = scan_event(conn, settings, event_id, factory(ev["drive_folder_id"]), LockedModel(), progress,
+                               force=force)
             conn.execute("UPDATE events SET faces_purged=0 WHERE id=?", (event_id,))
-            stats = scan_event(conn, settings, event_id, factory(ev["drive_folder_id"]), LockedModel(), progress)
             log_text = f"{stats['done']} processed, {stats['skipped']} unchanged, {stats['removed']} removed"
             conn.execute("UPDATE scan_jobs SET status='done', finished_at=?, log=? WHERE id=?",
                          (_now(), log_text, job))

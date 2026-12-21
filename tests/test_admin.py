@@ -99,3 +99,38 @@ def test_local_source_root_setting_reads_local_folders(tmp_path):
     app = create_app(s, model=FakeFaceModel(), start_background=False)
     src = app.state.source_factory("my_event_folder01")
     assert isinstance(src, LocalFolderSource) and src.list_files() == []
+
+
+def test_rescan_after_delete_face_data_restores_faces(tmp_path):
+    app, folder = make_app(tmp_path)
+    fill_drive(folder)
+    c = TestClient(app)
+    login_admin(c)
+    eid = create_event(c)
+    scan_now(c, app, eid)
+    tok = csrf(c.get(f"/admin/events/{eid}").text)
+    c.post(f"/admin/events/{eid}/delete-faces", data={"csrf": tok})
+    scan_now(c, app, eid)
+    assert app.state.db().execute("SELECT COUNT(*) FROM faces").fetchone()[0] == 4
+
+
+def test_delete_face_data_refused_while_scanning(tmp_path):
+    app, folder = make_app(tmp_path)
+    c = TestClient(app)
+    login_admin(c)
+    eid = create_event(c)
+    tok = csrf(c.get(f"/admin/events/{eid}").text)
+    app.state.jobs.is_busy = lambda e: True
+    assert c.post(f"/admin/events/{eid}/delete-faces", data={"csrf": tok}).status_code == 409
+
+
+def test_stale_tmp_files_cleaned_on_startup(tmp_path):
+    from facesearch.app import create_app
+    from facesearch.config import Settings
+    from tests.conftest import FakeFaceModel
+
+    s = Settings(data_dir=tmp_path / "d", secret_key="k")
+    (s.data_dir / "tmp" / "old").mkdir(parents=True)
+    (s.data_dir / "tmp" / "x.zip").write_bytes(b"z")
+    create_app(s, model=FakeFaceModel(), start_background=False)
+    assert list((s.data_dir / "tmp").iterdir()) == []

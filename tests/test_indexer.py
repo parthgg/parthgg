@@ -3,7 +3,6 @@ import threading
 import time
 
 import cv2
-import numpy as np
 import pytest
 
 from facesearch import db
@@ -127,3 +126,30 @@ def test_job_queue_runs_and_refuses_duplicates():
     release.set()
     q.join(5)
     assert ran == [1, 2]
+
+
+def test_duplicate_source_ids_do_not_abort_scan(env, fake_model):
+    settings, conn, eid, folder = env
+    cv2.imwrite(str(folder / "a.png"), solid(RED, WHITE))
+    src = LocalFolderSource(folder)
+    files = src.list_files()
+
+    class Dup:
+        def list_files(self):
+            return files + files
+
+        def download(self, fid, dest):
+            src.download(fid, dest)
+
+    res = scan_event(conn, settings, eid, Dup(), fake_model)
+    assert res["done"] == 1 and res["errors"] == 0
+
+
+def test_force_rescan_reprocesses_unchanged(env, fake_model):
+    settings, conn, eid, folder = env
+    cv2.imwrite(str(folder / "a.png"), solid(RED, WHITE))
+    src = LocalFolderSource(folder)
+    scan_event(conn, settings, eid, src, fake_model)
+    conn.execute("DELETE FROM faces")
+    res = scan_event(conn, settings, eid, src, fake_model, force=True)
+    assert res["done"] == 1 and faces_for(conn, "a.png") == 1

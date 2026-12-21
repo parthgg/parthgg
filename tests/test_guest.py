@@ -213,3 +213,57 @@ def test_expired_face_data_message(site):
     app.state.db().execute("UPDATE events SET faces_purged=1 WHERE id=?", (eid,))
     c = guest(app)
     assert "no longer available" in c.get(f"/e/{slug}").text
+
+
+def test_private_event_has_no_public_cover(site):
+    app, slug, eid, set_ = site
+    set_(browse_all=None)
+    page = TestClient(app).get(f"/e/{slug}").text
+    assert "/m/" not in page
+
+
+def test_cover_full_size_not_served_to_unmatched_guest_on_private_event(site):
+    app, slug, eid, set_ = site
+    set_(browse_all=None)
+    c = guest(app, "Bob")
+    cover = _media_id(app, "alice.png")  # alphabetically first photo
+    for variant in ("thumb", "web", "full"):
+        assert c.get(f"/e/{slug}/m/{cover}/{variant}").status_code == 404
+
+
+def test_public_event_cover_served_without_login(site):
+    app, slug, *_ = site
+    page = TestClient(app).get(f"/e/{slug}").text
+    assert f"/m/{_media_id(app, 'alice.png')}/web" in page
+    assert TestClient(app).get(f"/e/{slug}/m/{_media_id(app, 'alice.png')}/web").status_code == 200
+    assert TestClient(app).get(f"/e/{slug}/m/{_media_id(app, 'alice.png')}/full").status_code == 404
+
+
+def test_selfie_search_does_not_run_on_event_loop(site):
+    import inspect
+
+    from facesearch.routes_guest import router
+
+    route = next(r for r in router.routes if getattr(r, "path", "") == "/e/{slug}/search")
+    assert not inspect.iscoroutinefunction(route.endpoint)
+
+
+def test_selfie_uploads_stay_in_memory():
+    from starlette.formparsers import MultiPartParser
+
+    from facesearch.routes_guest import MAX_SELFIE_BYTES
+    __import__("facesearch.app")  # importing the app configures the parser
+
+    assert MultiPartParser.spool_max_size >= MAX_SELFIE_BYTES
+
+
+def test_zip_download_streams_without_temp_file(site):
+    app, slug, *_ = site
+    c = guest(app)
+    consent(c, slug)
+    search(c, slug, solid(RED, WHITE))
+    r = c.get(f"/e/{slug}/me/download.zip")
+    assert r.status_code == 200 and "content-length" not in r.headers
+    assert sorted(zipfile.ZipFile(io.BytesIO(r.content)).namelist()) == ["alice.jpg", "both.jpg"]
+    tmp = app.state.settings.data_dir / "tmp"
+    assert not tmp.exists() or not any(tmp.glob("*.zip"))

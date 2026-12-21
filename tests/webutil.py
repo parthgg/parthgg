@@ -1,8 +1,6 @@
 import re
 
 import cv2
-import pytest
-from fastapi.testclient import TestClient
 
 from facesearch.app import create_app
 from facesearch.auth import hash_password

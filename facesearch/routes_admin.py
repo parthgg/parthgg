@@ -165,6 +165,8 @@ def scan(request: Request, event_id: int):
 @router.post("/admin/events/{event_id}/delete-faces", dependencies=[Depends(require_admin), Depends(check_csrf)])
 def delete_faces(request: Request, event_id: int):
     _event_or_404(request, event_id)
+    if request.app.state.jobs.is_busy(event_id):
+        raise HTTPException(409, "A scan is running for this event. Wait for it to finish, then delete.")
     conn = request.app.state.db()
     conn.execute("DELETE FROM faces WHERE media_id IN (SELECT id FROM media WHERE event_id=?)", (event_id,))
     conn.execute("DELETE FROM guest_searches WHERE event_id=?", (event_id,))

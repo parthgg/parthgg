@@ -1,9 +1,7 @@
 """Guest-facing pages: event landing, sign-in, consent, selfie search, results, browse, media."""
 from __future__ import annotations
 
-import os
 import re
-import tempfile
 import threading
 import time
 import zipfile
@@ -15,7 +13,6 @@ import cv2
 import numpy as np
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
-from starlette.background import BackgroundTask
 
 from .auth import LoginRequired, check_csrf, current_guest, upsert_guest
 from .faces import DEFAULT_THRESHOLD
@@ -126,6 +123,9 @@ def _rate_ok(request: Request, guest_id: int) -> bool:
 
 
 def _cover(request: Request, ev):
+    """Photo shown publicly on the landing page. Private events (browse_all off) have none."""
+    if not ev["browse_all"]:
+        return None
     conn = request.app.state.db()
     if ev["cover_media_id"]:
         m = conn.execute("SELECT * FROM media WHERE id=? AND event_id=? AND status='ok'",
@@ -252,7 +252,8 @@ def scan_page(request: Request, slug: str):
 
 
 @router.post("/e/{slug}/search", dependencies=[Depends(check_csrf)])
-async def search(request: Request, slug: str, selfie: UploadFile, source: str = Form("camera")):
+def search(request: Request, slug: str, selfie: UploadFile, source: str = Form("camera")):
+    # Sync on purpose: FastAPI runs it in a worker thread, so face detection never blocks other requests.
     ev = _event(request, slug)
     g = _need_guest(request)
     if not _consented(request, g["id"], ev["id"]):
@@ -261,7 +262,7 @@ async def search(request: Request, slug: str, selfie: UploadFile, source: str = 
         raise HTTPException(403, "This event needs a live selfie from your camera.")
     if not _rate_ok(request, g["id"]):
         return JSONResponse({"error": "Too many tries. Please wait a minute and try again."}, 429)
-    data = await selfie.read(MAX_SELFIE_BYTES + 1)  # kept in memory only, never written to disk
+    data = selfie.file.read(MAX_SELFIE_BYTES + 1)  # kept in memory only, never written to disk
     if len(data) > MAX_SELFIE_BYTES:
         return JSONResponse({"error": "That photo is too large. Please use a smaller one."}, 413)
     bgr = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR) if data else None
@@ -335,8 +336,7 @@ def _media_for_guest(request: Request, ev, media_id: int):
     g = current_guest(request)
     if not g:
         raise HTTPException(404)
-    cover = _cover(request, ev)
-    if not ev["browse_all"] and media_id not in _matched_ids(request, ev, g["id"]) and not (cover and cover["id"] == media_id):
+    if not ev["browse_all"] and media_id not in _matched_ids(request, ev, g["id"]):
         raise HTTPException(404)
     return m
 
@@ -376,6 +376,43 @@ def media_file(request: Request, slug: str, media_id: int, variant: str, dl: int
     return FileResponse(path, headers=headers, media_type="video/mp4" if variant == "video" else "image/jpeg")
 
 
+class _ChunkSink:
+    """Write-only file object that collects bytes for a streaming response."""
+
+    def __init__(self):
+        self.chunks: list[bytes] = []
+        self.pos = 0
+
+    def write(self, b) -> int:
+        self.chunks.append(bytes(b))
+        self.pos += len(b)
+        return len(b)
+
+    def tell(self) -> int:
+        return self.pos
+
+    def flush(self) -> None:
+        pass
+
+    def take(self) -> bytes:
+        out = b"".join(self.chunks)
+        self.chunks.clear()
+        return out
+
+
+def _zip_stream(items: list[tuple[Path, str]]):
+    """Yield a ZIP (stored, no compression: JPEG/MP4 are already compressed) without temp files."""
+    sink = _ChunkSink()
+    with zipfile.ZipFile(sink, "w", zipfile.ZIP_STORED, allowZip64=True) as z:
+        for src, name in items:
+            with open(src, "rb") as fh, z.open(name, "w", force_zip64=True) as dst:
+                while chunk := fh.read(1024 * 1024):
+                    dst.write(chunk)
+                    yield sink.take()
+            yield sink.take()
+    yield sink.take()
+
+
 @router.get("/e/{slug}/me/download.zip")
 def download_zip(request: Request, slug: str):
     ev = _event(request, slug)
@@ -384,22 +421,18 @@ def download_zip(request: Request, slug: str):
     if not res or not (res["photos"] or res["videos"]):
         raise HTTPException(404, "No photos to download yet.")
     d = event_media_dir(request.app.state.settings, ev["id"])
-    tmp_dir = request.app.state.settings.data_dir / "tmp"
-    tmp_dir.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(suffix=".zip", dir=tmp_dir)
-    os.close(fd)
     used: set[str] = set()
-    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_STORED) as z:
-        for m, suffix, ext in [(p, "_full.jpg", ".jpg") for p in res["photos"]] + \
-                              [(v["media"], ".mp4", ".mp4") for v in res["videos"]]:
-            src = d / f"{m['id']}{suffix}"
-            if not src.exists():
-                continue
-            name = _download_name(m, ext)
-            if name in used:
-                name = f"{Path(name).stem}_{m['id']}{ext}"
-            used.add(name)
-            z.write(src, name)
+    items: list[tuple[Path, str]] = []
+    for m, suffix, ext in [(p, "_full.jpg", ".jpg") for p in res["photos"]] + \
+                          [(v["media"], ".mp4", ".mp4") for v in res["videos"]]:
+        src = d / f"{m['id']}{suffix}"
+        if not src.exists():
+            continue
+        name = _download_name(m, ext)
+        if name in used:
+            name = f"{Path(name).stem}_{m['id']}{ext}"
+        used.add(name)
+        items.append((src, name))
     zname = re.sub(r"[^\w-]+", "_", ev["name"]).strip("_") or "photos"
-    return FileResponse(tmp, media_type="application/zip", filename=f"{zname}.zip",
-                        background=BackgroundTask(os.unlink, tmp))
+    return StreamingResponse(_zip_stream(items), media_type="application/zip",
+                             headers={"Content-Disposition": f'attachment; filename="{zname}.zip"'})

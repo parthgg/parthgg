@@ -58,8 +58,14 @@ def scan_event(
     source: MediaSource,
     model: FaceModel,
     progress: Callable[[dict], None] | None = None,
+    force: bool = False,
 ) -> dict:
-    files: list[SourceFile] = [f for f in source.list_files() if M.classify(f.name, f.mime)]
+    """Index new/changed files; `force` re-processes everything (e.g. after face data was deleted)."""
+    unique: dict[str, SourceFile] = {}
+    for f in source.list_files():
+        if M.classify(f.name, f.mime):
+            unique.setdefault(f.id, f)  # a Drive file can be listed under two folders
+    files = list(unique.values())
     existing = {r["source_id"]: r for r in conn.execute("SELECT * FROM media WHERE event_id=?", (event_id,))}
     current = {f.id for f in files}
     stats = {"total": len(files), "done": 0, "skipped": 0, "errors": 0, "faces": 0, "removed": 0}
@@ -73,7 +79,7 @@ def scan_event(
     todo = []
     for f in files:
         row = existing.get(f.id)
-        if row and row["modified_time"] == f.modified_time and row["status"] == "ok":
+        if not force and row and row["modified_time"] == f.modified_time and row["status"] == "ok":
             stats["skipped"] += 1
         else:
             todo.append((f, row))

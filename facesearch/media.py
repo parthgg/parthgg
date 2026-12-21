@@ -112,7 +112,7 @@ def sample_video_frames(path: Path, fps: float = 1.0) -> Iterator[tuple[float, n
     """Yield (seconds, BGR frame) at `fps` frames per second, decoded by ffmpeg."""
     w, h, _ = probe_video(path)
     proc = subprocess.Popen(
-        ["ffmpeg", "-loglevel", "error", "-i", str(path), "-vf", f"fps={fps}",
+        ["ffmpeg", "-loglevel", "error", "-i", str(path), "-vf", f"fps={fps},scale={w}:{h}",
          "-f", "rawvideo", "-pix_fmt", "bgr24", "-"],
         stdout=subprocess.PIPE,
     )

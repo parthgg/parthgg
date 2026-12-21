@@ -84,3 +84,20 @@ def test_collapse_appearances_merges_and_splits():
     apps = media.collapse_appearances(hits)
     spans = sorted((s, e, round(float(f.embedding[0]))) for s, e, f in apps)
     assert spans == [(0.0, 2.0, 1), (1.0, 1.0, 0), (10.0, 10.0, 1)]
+
+
+def test_rotated_phone_video_frames_are_upright(tmp_path):
+    base, rot = tmp_path / "b.mp4", tmp_path / "r.mp4"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=size=320x240:rate=5:duration=2",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", str(base)], check=True)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-display_rotation", "90", "-i", str(base), "-c", "copy", str(rot)],
+                   check=True)
+    frames = list(media.sample_video_frames(rot))
+    assert frames and frames[0][1].shape == (320, 240, 3)
+
+
+def test_sample_video_frames_forces_probed_size(monkeypatch, clip):
+    # If ffprobe misreports orientation (legacy rotate tags), frames must still be the size we read.
+    monkeypatch.setattr(media, "probe_video", lambda p: (100, 80, 3.0))
+    frames = list(media.sample_video_frames(clip))
+    assert len(frames) == 3 and frames[0][1].shape == (80, 100, 3)
