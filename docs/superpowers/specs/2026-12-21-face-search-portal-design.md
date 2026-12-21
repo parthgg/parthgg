@@ -1,7 +1,7 @@
 # Face Search Portal — Design
 
 Date: 2026-12-21
-Status: draft, awaiting owner approval
+Status: awaiting owner approval
 
 ## Intent
 
@@ -58,9 +58,11 @@ to a third-party platform.
 
 ## Approaches considered
 
-1. **Own server + open-source face model (InsightFace)** — chosen by the owner.
-   No per-photo fees, face data stays on the studio's server, strong accuracy on
-   crowd shots and Indian faces. Costs a small server; video indexing is slow on CPU.
+1. **Own server + open-source face model** — chosen by the owner. No per-photo
+   fees, face data stays on the studio's server. Costs a small server; video
+   indexing is slow on CPU. Model: OpenCV YuNet+SFace (free for commercial use)
+   chosen over InsightFace (more accurate, but its weights need a paid licence
+   for commercial use).
 2. **AWS Rekognition** — fastest to build, pay per image (~$1/1,000 indexed plus
    per search), video costs much more, faces go to Amazon. Rejected.
 3. **In-browser matching (face-api.js)** — every phone would have to download the
@@ -112,12 +114,10 @@ to a third-party platform.
 
 ### Face indexing
 
-- Library: behind a small `FaceModel` interface so the model can be swapped.
-  **OPEN (owner):** InsightFace `buffalo_l` (most accurate, but its pretrained
-  weights are licensed for non-commercial research only; commercial use needs a
-  paid licence from InsightFace) vs OpenCV YuNet detector + SFace embeddings
-  (MIT / Apache-2.0, free for commercial use, somewhat less accurate on small
-  faces in crowds). Both run via onnxruntime/OpenCV on CPU.
+- Library: OpenCV YuNet detector + SFace embeddings (MIT / Apache-2.0, free
+  for commercial use; owner's decision), CPU-only. Wrapped behind a small
+  `FaceModel` interface so InsightFace can be swapped in later if a commercial
+  licence is bought.
 - Photos: download from Drive, auto-rotate by EXIF, resize longest side to
   ~1600px for detection, detect faces, skip faces smaller than ~40px or low
   detection score, store each face's normalised embedding + bounding box.
@@ -149,8 +149,10 @@ to a third-party platform.
 
 ### Scale
 
-**OPEN (owner):** typical and largest event size (photos, hours of video,
-guests at once). Drives server size, scan time, and disk budget.
+Sized for events like the owner's first one: a ~500-participant marathon.
+Working assumption (Claude's): up to ~10,000 photos and ~3 hours of video per
+event, up to ~50 guests searching at once. A 4 vCPU / 8 GB VM with ~100 GB disk
+should scan that overnight; numpy brute-force matching is ample.
 
 ### Tech stack
 
