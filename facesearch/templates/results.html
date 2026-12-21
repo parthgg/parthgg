@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Your photos · {{ ev.name }}{% endblock %}
+{% block home_link %}/e/{{ ev.slug }}{% endblock %}
+{% block main_class %}wide{% endblock %}
+{% block content %}
+{% set np = res.photos|length %}{% set nv = res.videos|length %}
+<div class="results-head">
+  <div>
+    <p class="eyebrow">{{ ev.name }}</p>
+    <h1>Hi {{ (guest.name or "there").split(" ")[0] }} · {{ np }} photo{{ "" if np == 1 else "s" }}{% if nv %}, {{ nv }} video{{ "" if nv == 1 else "s" }}{% endif %} of you</h1>
+  </div>
+  <div class="actions" style="margin:0">
+    {% if np or nv %}<a class="btn" href="/e/{{ ev.slug }}/me/download.zip">Download all</a>{% endif %}
+    <a class="btn ghost" href="/e/{{ ev.slug }}/scan">Scan again</a>
+  </div>
+</div>
+
+{% if not np and not nv %}
+  <section class="card center">
+    <h2>No matches yet</h2>
+    <p class="muted">Try another selfie facing the camera in good light{% if ev.browse_all %}, or browse all photos{% endif %}. New photos may still be uploading, so check back later.</p>
+    {% if ev.browse_all %}<a class="btn ghost" href="/e/{{ ev.slug }}/browse">Browse all photos</a>{% endif %}
+  </section>
+{% endif %}
+
+{% if nv %}
+<h2>Videos</h2>
+<div class="videos">
+  {% for v in res.videos %}
+  <div class="card video-card">
+    <video controls preload="metadata" playsinline poster="/e/{{ ev.slug }}/m/{{ v.media.id }}/poster" src="/e/{{ ev.slug }}/m/{{ v.media.id }}/video"></video>
+    <p class="small muted">You appear at:</p>
+    <div class="chips">
+      {% for t in v.times %}<button class="chip" data-seek="{{ t }}">{{ "%d:%02d"|format((t // 60)|int, (t % 60)|int) }}</button>{% endfor %}
+    </div>
+    <a class="btn ghost" href="/e/{{ ev.slug }}/m/{{ v.media.id }}/video?dl=1">Download video</a>
+    {% if ev.offer_originals %}<a class="btn ghost" href="/e/{{ ev.slug }}/m/{{ v.media.id }}/original">Original file</a>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if np %}
+{% if nv %}<h2>Photos</h2>{% endif %}
+<div class="gallery" data-gallery>
+  {% for m in res.photos %}
+  <a href="/e/{{ ev.slug }}/m/{{ m.id }}/web" data-full="/e/{{ ev.slug }}/m/{{ m.id }}/full?dl=1"
+     {% if ev.offer_originals %}data-original="/e/{{ ev.slug }}/m/{{ m.id }}/original"{% endif %}>
+    <img loading="lazy" src="/e/{{ ev.slug }}/m/{{ m.id }}/thumb" alt="Photo {{ loop.index }}" width="400" height="400">
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<section class="card" style="margin-top:2rem">
+  <h2>Your face data</h2>
+  <p class="muted small">We keep only a face code (not your selfie) so you can come back to these results. Delete it any time.</p>
+  <form method="post" action="/e/{{ ev.slug }}/forget" onsubmit="return confirm('Delete your face data for this event?')">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="btn ghost">Delete my face data</button>
+  </form>
+</section>
+{% include "_lightbox.html" %}
+{% endblock %}
+{% block scripts %}<script src="/static/gallery.js" defer></script>{% endblock %}

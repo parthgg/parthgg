@@ -165,10 +165,7 @@ def create_app(
     from .routes_admin import router as admin_router
 
     app.include_router(admin_router)
-    try:
-        from .routes_guest import router as guest_router
+    from .routes_guest import router as guest_router
 
-        app.include_router(guest_router)
-    except ImportError:  # guest routes arrive in a later task
-        pass
+    app.include_router(guest_router)
     return app

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ ev.name }}{% endblock %}
+{% block home_link %}/e/{{ ev.slug }}{% endblock %}
+{% block main_class %}{% endblock %}
+{% block content %}
+<section class="hero" {% if cover %}style="background-image:url('/e/{{ ev.slug }}/m/{{ cover.id }}/{{ 'web' if cover.kind == 'photo' else 'poster' }}')"{% endif %}>
+  <div class="hero-inner">
+    <p class="eyebrow" style="color:rgba(255,255,255,.8)">{{ studio_name }} presents</p>
+    <h1>{{ ev.name }}</h1>
+    {% if ev.event_date %}<p>{{ ev.event_date }}</p>{% endif %}
+    {% if ev.faces_purged %}
+      <p class="note" style="color:var(--ink)">Face search is no longer available for this event{% if ev.browse_all %}, but you can still browse all photos{% endif %}.</p>
+    {% else %}
+      <p>Take one selfie and we'll find every photo and video you're in.</p>
+    {% endif %}
+    <div class="actions">
+      {% if not ev.faces_purged %}<a class="btn big" href="/e/{{ ev.slug }}/find">Find my photos</a>{% endif %}
+      {% if ev.browse_all %}<a class="btn big light" href="/e/{{ ev.slug }}/browse">Browse all photos</a>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

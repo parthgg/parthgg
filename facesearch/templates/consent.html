@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Before we scan · {{ ev.name }}{% endblock %}
+{% block home_link %}/e/{{ ev.slug }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <p class="eyebrow">{{ ev.name }}</p>
+  <h1>Before we scan your face</h1>
+  <ul class="small">
+    <li>We'll take one selfie and turn it into a face code (a list of numbers) to match against this event's photos and videos.</li>
+    <li>Your selfie image is <b>not stored</b>. Only the face code is kept, so you can come back without scanning again.</li>
+    <li>It's only used for <b>{{ ev.name }}</b>, never shared, and you can delete it any time from your results page.</li>
+    {% if ev.retention_days %}<li>All face data for this event is deleted automatically {{ ev.retention_days }} days after the event.</li>{% endif %}
+  </ul>
+  {% if error %}<p class="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/e/{{ ev.slug }}/consent" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="check"><input type="checkbox" name="agree" required> <span>I agree to have my face scanned to find my photos.</span></label>
+    <button class="btn big">Continue</button>
+  </form>
+</section>
+{% endblock %}

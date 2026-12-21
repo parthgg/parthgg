@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}All photos · {{ ev.name }}{% endblock %}
+{% block home_link %}/e/{{ ev.slug }}{% endblock %}
+{% block main_class %}wide{% endblock %}
+{% block content %}
+<div class="results-head">
+  <div>
+    <p class="eyebrow">{{ ev.name }}</p>
+    <h1>All photos & videos <span class="muted">({{ total }})</span></h1>
+  </div>
+  {% if not ev.faces_purged %}<a class="btn" href="/e/{{ ev.slug }}/find">Find my photos</a>{% endif %}
+</div>
+<div class="gallery" data-gallery>
+  {% for m in items %}
+    {% if m.kind == "photo" %}
+    <a href="/e/{{ ev.slug }}/m/{{ m.id }}/web" data-full="/e/{{ ev.slug }}/m/{{ m.id }}/full?dl=1"
+       {% if ev.offer_originals %}data-original="/e/{{ ev.slug }}/m/{{ m.id }}/original"{% endif %}>
+      <img loading="lazy" src="/e/{{ ev.slug }}/m/{{ m.id }}/thumb" alt="Photo" width="400" height="400">
+    </a>
+    {% else %}
+    <a href="/e/{{ ev.slug }}/m/{{ m.id }}/video" target="_blank" rel="noopener">
+      <img loading="lazy" src="/e/{{ ev.slug }}/m/{{ m.id }}/poster" alt="Video" width="400" height="400">
+      <span class="badge">▶ Video</span>
+    </a>
+    {% endif %}
+  {% endfor %}
+</div>
+{% if pages > 1 %}
+<nav class="pager">
+  {% if page > 1 %}<a class="btn ghost" href="?page={{ page - 1 }}">← Previous</a>{% endif %}
+  <span class="muted" style="align-self:center">Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a class="btn ghost" href="?page={{ page + 1 }}">Next →</a>{% endif %}
+</nav>
+{% endif %}
+{% include "_lightbox.html" %}
+{% endblock %}
+{% block scripts %}<script src="/static/gallery.js" defer></script>{% endblock %}

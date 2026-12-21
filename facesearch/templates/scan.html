@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Scan your face · {{ ev.name }}{% endblock %}
+{% block home_link %}/e/{{ ev.slug }}{% endblock %}
+{% block content %}
+<section class="center">
+  <p class="eyebrow">{{ ev.name }}</p>
+  <h1>Fit your face in the frame</h1>
+  <p class="muted">Face the camera, good light, eyes open. No sunglasses or caps.</p>
+  <div class="camera" id="camera">
+    <video id="video" playsinline autoplay muted></video>
+    <canvas id="preview" class="preview" hidden></canvas>
+    <div class="oval" aria-hidden="true"></div>
+    <div class="msg" id="msg" role="status" aria-live="polite">Starting camera…</div>
+  </div>
+  <div class="scan-actions">
+    <button class="btn big" id="snap" disabled>Take selfie</button>
+    {% if ev.browse_all %}
+    <label class="btn ghost" id="upload-label">Or upload a selfie
+      <input type="file" id="upload" accept="image/*" hidden>
+    </label>
+    {% endif %}
+    <p class="alert" id="err" hidden></p>
+  </div>
+  <form id="search-form" hidden data-action="/e/{{ ev.slug }}/search">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/camera.js" defer></script>{% endblock %}
