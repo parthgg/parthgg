@@ -44,8 +44,8 @@ class FakeFaceModel:
         h, w = bgr.shape[:2]
         faces = []
         for x0 in (0, w // 2):
-            colour = tuple(int(c) for c in bgr[0, x0])
-            emb = PEOPLE.get(colour)
+            px = bgr[2, x0 + 2].astype(int)
+            emb = next((v for c, v in PEOPLE.items() if np.abs(px - np.array(c)).max() < 40), None)
             if emb is not None:
                 faces.append(Face(box=(x0, 0, w // 2, h), score=0.99, embedding=emb.copy()))
         return faces
