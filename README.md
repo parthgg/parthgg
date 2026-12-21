@@ -58,6 +58,8 @@ Use test photos you're allowed to use, such as your own photos or friends who ag
 
 ## Setting up (about 30 minutes, one time)
 
+**Easiest way:** follow [docs/SERVER-SETUP.md](docs/SERVER-SETUP.md). After you rent a server, one command installs everything for you. The steps below explain the same setup by hand.
+
 ### 1. A server
 Any Linux cloud server with about 4 CPU cores, 8 GB of memory and 100 GB of disk works. For example DigitalOcean, Hetzner, AWS Lightsail or Hostinger VPS, for roughly ₹1,000–2,000 a month. Install Docker on it, and point a domain such as `photos.yourstudio.com` at the server's IP address.
 
