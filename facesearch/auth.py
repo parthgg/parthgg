@@ -13,12 +13,12 @@ SCRYPT = dict(n=2**14, r=8, p=1, dklen=32)
 def hash_password(password: str) -> str:
     salt = secrets.token_bytes(16)
     digest = hashlib.scrypt(password.encode(), salt=salt, **SCRYPT)
-    return f"scrypt${salt.hex()}${digest.hex()}"
+    return f"scrypt:{salt.hex()}:{digest.hex()}"
 
 
 def verify_password(password: str, stored: str) -> bool:
     try:
-        algo, salt_hex, digest_hex = stored.split("$")
+        algo, salt_hex, digest_hex = stored.split(":")
     except (ValueError, AttributeError):
         return False
     if algo != "scrypt":

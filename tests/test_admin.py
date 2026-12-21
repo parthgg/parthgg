@@ -81,3 +81,21 @@ def test_settings_update_and_delete(tmp_path):
     c.post(f"/admin/events/{eid}/delete", data={"csrf": tok})
     assert app.state.db().execute("SELECT COUNT(*) FROM events").fetchone()[0] == 0
     assert not (app.state.settings.media_dir / str(eid)).exists()
+
+
+def test_password_hash_has_no_dollar_signs():
+    # docker compose interpolates "$" in .env files, which would corrupt the hash
+    assert "$" not in hash_password("x")
+
+
+def test_local_source_root_setting_reads_local_folders(tmp_path):
+    from facesearch.app import create_app
+    from facesearch.config import Settings
+    from facesearch.sources import LocalFolderSource
+    from tests.conftest import FakeFaceModel
+
+    (tmp_path / "events" / "my_event_folder01").mkdir(parents=True)
+    s = Settings(data_dir=tmp_path / "d", secret_key="k", local_source_root=tmp_path / "events")
+    app = create_app(s, model=FakeFaceModel(), start_background=False)
+    src = app.state.source_factory("my_event_folder01")
+    assert isinstance(src, LocalFolderSource) and src.list_files() == []

@@ -23,6 +23,7 @@ class Settings:
     models_dir: Path = Path("models")
     dev_guest_login: bool = False
     studio_name: str = "Face Search"
+    local_source_root: Path | None = None  # dev/testing: read "Drive folders" from sub-folders here
 
     @property
     def db_path(self) -> Path:
@@ -50,4 +51,5 @@ class Settings:
             models_dir=Path(e.get("MODELS_DIR", "models")),
             dev_guest_login=_bool(e.get("DEV_GUEST_LOGIN")),
             studio_name=e.get("STUDIO_NAME", "Face Search"),
+            local_source_root=Path(e["LOCAL_SOURCE_ROOT"]) if e.get("LOCAL_SOURCE_ROOT") else None,
         )

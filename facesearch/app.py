@@ -24,7 +24,7 @@ from .faces import FaceModel
 from .indexer import scan_event
 from .jobs import JobQueue
 from .retention import purge_expired
-from .sources import GoogleDriveSource, MediaSource
+from .sources import GoogleDriveSource, LocalFolderSource, MediaSource
 
 log = logging.getLogger(__name__)
 HERE = Path(__file__).parent
@@ -79,7 +79,12 @@ def create_app(
         with model_lock:
             yield m
 
-    factory = source_factory or (lambda folder_id: GoogleDriveSource(folder_id, settings.service_account_file))
+    if source_factory:
+        factory = source_factory
+    elif settings.local_source_root:
+        factory = lambda folder_id: LocalFolderSource(settings.local_source_root / folder_id)  # noqa: E731
+    else:
+        factory = lambda folder_id: GoogleDriveSource(folder_id, settings.service_account_file)  # noqa: E731
 
     def run_scan(event_id: int) -> None:
         conn = db.connect(settings.db_path)
