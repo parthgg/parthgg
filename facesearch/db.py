@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS events (
   browse_all INTEGER NOT NULL DEFAULT 1,
   offer_originals INTEGER NOT NULL DEFAULT 0,
   retention_days INTEGER DEFAULT 90,
+  faces_purged INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE TABLE IF NOT EXISTS media (
