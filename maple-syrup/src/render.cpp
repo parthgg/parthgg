@@ -20,7 +20,7 @@ struct Bulb{V3 p,c;};static vector<Bulb> BU;
 static V3 ambient(V3 d){ // room: warm, dim, brighter towards the window side
   float up=d.z*.5f+.5f,bk=d.y*.5f+.5f;return V3(.36f,.27f,.20f)*(.10f+.75f*up*up)+V3(1.0f,.55f,.22f)*(.42f*bk*bk*bk);}
 static V3 fullEnv(V3 d){V3 r=ambient(d);for(auto&l:LI){float c=dot(d,l.d);r+=l.c*(.62f*sstep(l.cosA,l.cosA+(1-l.cosA)*1.0f,c));}
-  if(SHOT!=1){static const V3 card=norm(V3(-.55f,-.72f,.50f)),c2=norm(V3(.80f,-.45f,.35f));r+=V3(15,11.5f,8.f)*sstep(.965f,.990f,dot(d,card))+V3(9,6.2f,3.6f)*sstep(.975f,.993f,dot(d,c2));}
+  if(SHOT!=1){static const V3 card=norm(V3(-.55f,-.72f,.50f)),c2=norm(V3(.80f,-.45f,.35f));r+=V3(5.6f,4.0f,2.5f)*sstep(.925f,.999f,dot(d,card))+V3(3.8f,2.5f,1.4f)*sstep(.94f,.999f,dot(d,c2));}
   int nb=0;for(auto&b:BU){if(++nb>20)break;float c=dot(d,norm(SHOT==1?b.p:V3(b.p.x*1.5f,b.p.y,b.p.z+62)));if(c>.993f)r+=b.c*(4.5f*sstep(.9935f,.9985f,c));}return r;}
 struct Cam{V3 o,f,r,u;float th,lensR,focus;};
 static V3 backdrop(const Cam&c,V3 d){ // what the lens sees far behind the set
@@ -201,19 +201,19 @@ static void shade(const Hit&h,V3 o,V3 d,Surf&s,bool cheap=false){const uint32_t*
 static V3 T3(V3 s,float t){return V3(expf(-s.x*t),expf(-s.y*t),expf(-s.z*t));}
 static float fres(float c,float n1,float n2,float&ct){float r=n1/n2,s2=r*r*(1-c*c);if(s2>=1){ct=0;return 1;}ct=sqrtf(1-s2);float a=(n1*c-n2*ct)/(n1*c+n2*ct),b=(n1*ct-n2*c)/(n1*ct+n2*c);return .5f*(a*a+b*b);}
 static void fluidN(const Hit&h,V3 d,V3&n,V3&ng){const uint32_t*I=&FM.idx[h.tri*3];V3 a=FM.p[I[0]],b=FM.p[I[1]],c=FM.p[I[2]];ng=norm(cross(b-a,c-a));n=norm(FM.n[I[0]]*(1-h.u-h.v)+FM.n[I[1]]*h.u+FM.n[I[2]]*h.v);if(dot(n,ng)<0)n=-n;}
-static V3 shadowT(V3 p,V3 l,bool in){Hit h;h.t=1e9;if(SB.trace<true>(p,l,1e-3f,h))return V3(0);V3 T(1);
+static V3 shadowT(V3 p,V3 l,bool in,bool simple=false){Hit h;h.t=1e9;if(SB.trace<true>(p,l,1e-3f,h))return V3(0);V3 T(1);if(simple&&SHOT!=1)return T;
   for(int i=0;i<10;i++){h.t=1e9;if(!FB.trace<false>(p,l,1e-3f,h))break;V3 n,ng;fluidN(h,l,n,ng);bool leaving=dot(ng,l)>0;if(leaving)T*=T3(SIG,h.t);float c=fabsf(dot(n,l));float F=.04f+.96f*powf(1-c,5);T=T*(1-F);p=p+l*h.t;if(T.x<1e-3f)break;}
   return T;}
 static V3 cosHemi(V3 n,Rng&r){float a=2*M_PI*r(),z=1-2*r(),s=sqrtf(max(0.f,1-z*z));return norm(n*1.0001f+V3(s*cosf(a),s*sinf(a),z));}
 static V3 direct(V3 p,V3 n,V3 ng,bool in,Rng&r,bool one,V3 alb,V3 wo,float coat,float rough){V3 L(0);int s=0,e=LI.size();float w=1;if(one){s=min((int)(r()*e),e-1);w=e;e=s+1;}
-  for(int i=s;i<e;i++){auto&l=LI[i];float c=1-r()*(1-l.cosA),q=sqrtf(max(0.f,1-c*c)),a=2*M_PI*r();V3 d=l.t*(q*cosf(a))+l.b*(q*sinf(a))+l.d*c;float nl=dot(n,d);if(nl<=0||dot(ng,d)<=0)continue;
-    float pw=2*(1-l.cosA)*nl*lprof(l,c)*w;if(pw<=0)continue;V3 f=alb;if(coat>0){V3 h=norm(d+wo);float nh=max(0.f,dot(n,h)),nv=max(.05f,dot(n,wo)),a=rough*rough,a2=a*a,q=nh*nh*(a2-1)+1;float D=a2/(q*q),k=a*.5f,G=1/((nl*(1-k)+k)*(nv*(1-k)+k)),F=(in?.004f:.04f+.96f*powf(1-max(0.f,dot(h,d)),5));f+=V3(D*G*F*.25f*coat);}L+=l.c*f*shadowT(p+ng*1.5e-3f,d,in)*pw;}return L;} // radiance/pi folded in
+  int pick=one?-1:1+(int)(r()*1.9999f);for(int i=s;i<e;i++){auto&l=LI[i];if(!one){if(i&&i!=pick)continue;w=i?2:1;}float c=1-r()*(1-l.cosA),q=sqrtf(max(0.f,1-c*c)),a=2*M_PI*r();V3 d=l.t*(q*cosf(a))+l.b*(q*sinf(a))+l.d*c;float nl=dot(n,d);if(nl<=0||dot(ng,d)<=0)continue;
+    float pw=2*(1-l.cosA)*nl*lprof(l,c)*w;if(pw<=0)continue;V3 f=alb;if(coat>0){V3 h=norm(d+wo);float nh=max(0.f,dot(n,h)),nv=max(.05f,dot(n,wo)),a=rough*rough,a2=a*a,q=nh*nh*(a2-1)+1;float D=a2/(q*q),k=a*.5f,G=1/((nl*(1-k)+k)*(nv*(1-k)+k)),F=(in?.004f:.04f+.96f*powf(1-max(0.f,dot(h,d)),5));f+=V3(D*G*F*.25f*coat);}L+=l.c*f*shadowT(p+ng*1.5e-3f,d,in,one)*pw;}return L;} // radiance/pi folded in
 struct Feat{V3 alb,n;float z;bool bg=false;};
 static V3 trace(V3 o,V3 d,bool in,Rng&rng,int depth,int diff,bool spec,Feat*ft,const Cam*cam,V3 bg);
 static V3 trace(V3 o,V3 d,bool in,Rng&rng,int depth,int diff,bool spec,Feat*ft,const Cam*cam,V3 bg){
   V3 T(1),L(0);float dist=0;bool prim=cam!=nullptr;V3 fa(1);
   for(;depth<16;depth++){
-    Hit h;h.t=1e9;bool hs=SB.trace<false>(o,d,1e-4f,h);Hit hf;hf.t=h.t;bool hl=FB.trace<false>(o,d,1e-4f,hf);
+    Hit h;h.t=1e9;bool hs=SB.trace<false>(o,d,1e-4f,h);Hit hf;hf.t=h.t;bool hl=false;if(diff==0||SHOT==1)hl=FB.trace<false>(o,d,1e-4f,hf);else if(in){T*=T3(SIG,.18f);in=false;}
     if(!hs&&!hl){if(in)T*=T3(SIG,.3f);if(prim){L+=T*bg;if(ft){ft->alb=V3(1);ft->n=V3(0);ft->z=60;ft->bg=true;}}else{L+=T*(spec?fullEnv(d):ambient(d));if(ft)ft->alb=fa;}return L;}
     if(hl){V3 n,ng;fluidN(hf,d,n,ng);bool ent=dot(ng,d)<0;if(!ent)T*=T3(SIG,hf.t);if(ft&&dist==0&&prim){ft->n=n;ft->z=hf.t;}dist+=hf.t;V3 p=o+d*hf.t;V3 N=ent?n:-n;V3 NG=ent?ng:-ng;float c=-dot(N,d);if(c<.02f){N=norm(N+NG*(.1f));c=max(.02f,-dot(N,d));}
       float ct,F=fres(c,ent?1:IOR,ent?IOR:1,ct);V3 rd=norm(d+N*(2*c));if(dot(rd,NG)<=0)rd=norm(rd-NG*(2*dot(rd,NG)-1e-3f));float r=ent?1/IOR:IOR;V3 td=norm(d*r+N*(r*c-ct));
@@ -295,7 +295,7 @@ static Cam camera(int fr){float t=fr/30.f;
     float follow=max(0.f,tp-.62f);float lag=follow*mixf(.965f,.88f,ease((t-5.2f)/.9f));float a=-.10f+.035f*t;float D=mixf(9.2f,8.3f,ease(t/4));V3 q(0,0,-.30f-lag);
     return look(q+V3(D*sinf(a),-D*cosf(a),.22f),q,9.6f,.27f,V3(0,0,q.z)+V3(sinf(a),-cosf(a),0)*.12f);}
   if(SHOT==2){float u=ease((t-6)/8);V3 o=mix(V3(-3.6f,-17.2f,11.6f),V3(1.2f,-18.0f,9.2f),u),q=mix(V3(-.15f,-1.1f,6.25f),V3(.1f,-2.2f,5.15f),u);return look(o,q,mixf(24.f,25.5f,u),.36f,mix(V3(-.4f,-2.1f,6.1f),V3(0,-4.6f,5.8f),ease((t-7.6f)/3.2f)));}
-  float u=ease((t-13.7f)/5.6f);V3 o=mix(V3(3.6f,-15.0f,6.6f),V3(-3.2f,-33.5f,13.6f),u),q=mix(V3(.9f,-4.6f,4.3f),V3(0,-.2f,3.75f),u);return look(o,q,mixf(22,24.5f,u),mixf(.44f,.62f,u),mix(V3(.8f,-5.5f,4.6f),V3(0,-3.6f,5.6f),u));}
+  float u=sstep(0,1,(t-13.7f)/6.3f);V3 o=mix(V3(3.4f,-18.5f,7.6f),V3(-3.2f,-33.5f,13.6f),u),q=mix(V3(.7f,-3.6f,4.5f),V3(0,-.2f,3.75f),u);return look(o,q,mixf(22,24.5f,u),mixf(.44f,.62f,u),mix(V3(.8f,-5.5f,4.6f),V3(0,-3.6f,5.6f),u));}
 static void setup(){LI.clear();BU.clear();
   if(SHOT==1){addL(V3(.55f,.85f,.42f),17,V3(15,9.6f,4.9f));addL(V3(-.92f,.35f,.25f),11,V3(8,5.0f,2.5f));addL(V3(-.55f,-.8f,.10f),22,V3(7.5f,6.0f,4.4f));SIG=V3(.50f,2.5f,8.0f);}
   else{addL(V3(.42f,.80f,.80f),15,V3(31,19.5f,9.8f));addL(V3(-.80f,.46f,.62f),11,V3(16,9.6f,4.8f));addL(V3(-.35f,-.75f,.95f),24,V3(1.55f,1.42f,1.28f));SIG=V3(.33f,1.15f,4.0f);}
