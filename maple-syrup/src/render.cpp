@@ -111,7 +111,8 @@ static void netMesh(vector<float>&ph,int NX,int NY,int NZ,float h,V3 org,Mesh&m)
 static vector<float> SSD;static float VH=.055f,SPC=.055f;
 static void loadPour(string dir,int fr){char fn[512];snprintf(fn,512,"%s/p%04d.bin",dir.c_str(),fr);FILE*f=fopen(fn,"rb");int n=0;if(!f||fread(&n,4,1,f)!=1){fprintf(stderr,"no %s\n",fn);exit(1);}vector<uint16_t> q(n*3);if(n&&fread(q.data(),2,q.size(),f)!=q.size())exit(1);fclose(f);
   FM=Mesh();if(!n){FB.build(FM);return;}
-  const float L=16.8f;V3 org(-L/2,-L/2,0);int NX=L/VH+2,NZ=13.2f/VH+2;auto ID=[&](int i,int j,int k){return ((size_t)i*NX+j)*NZ+k;};size_t N=(size_t)NX*NX*NZ;
+  const float L=21.6f; // must match LX in sim_pour.cpp
+  V3 org(-L/2,-L/2,0);int NX=L/VH+2,NZ=13.2f/VH+2;auto ID=[&](int i,int j,int k){return ((size_t)i*NX+j)*NZ+k;};size_t N=(size_t)NX*NX*NZ;
   if(SSD.empty()){SSD.resize(N);
     #pragma omp parallel for
     for(int i=0;i<NX;i++)for(int j=0;j<NX;j++)for(int k=0;k<NZ;k++)SSD[ID(i,j,k)]=sdScene(org+V3(i,j,k)*VH);}

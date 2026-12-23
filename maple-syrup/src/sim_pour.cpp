@@ -9,7 +9,7 @@
 #include <string>
 using namespace std;
 struct P{float x[4];float v[4];float C[3][4];}; // x[3]=J ; C stored by column
-static float DX=.1f;const float LX=16.8f,LZ=13.2f,RHO=1.33f;
+static float DX=.1f;const float LX=21.6f,LZ=13.2f,RHO=1.33f;
 int main(int ac,char**av){
   string out=av[1];DX=atof(av[2]);int nfr=atoi(av[3]);float slow=ac>4?atof(av[4]):.5f;float nu=ac>5?atof(av[5]):3.f;
   const float idx=1/DX;int NX=((int)(LX/DX)+7)/4*4,NZ=((int)(LZ/DX)+7)/4*4;int BX=NX/4,BZ=NZ/4;size_t N=(size_t)NX*NX*NZ;
@@ -42,7 +42,7 @@ int main(int ac,char**av){
         float cx=-.55f+.42f*sinf(t*1.55f),cy=-1.95f+.30f*sinf(t*1.1f+.6f)-.0f;int q=ceilf(rr/sp);static int lay=0;lay++;
         for(int a=-q;a<=q;a++)for(int b=-q;b<=q;b++){float x=(a+.25f+.5f*(lay&1)-.25f)*sp,y=(b+.5f*(lay&1))*sp;{float q=lay*2.39996f,c=cosf(q),s=sinf(q),X=c*x-s*y;y=s*x+c*y;x=X;}if(x*x+y*y>rr*rr)continue;
           P p;memset(&p,0,sizeof p);auto jt=[&]{return (rand()/(float)RAND_MAX-.5f)*.7f*sp;};p.x[0]=cx+x+jt();p.x[1]=cy+y+jt();p.x[2]=zE-emitD+jt();p.x[3]=1;p.v[2]=-v0;ps.push_back(p);drift=1e9;}}}
-      if(drift>.42f){size_t w=0;for(size_t i=0;i<ps.size();i++){float r=hypotf(ps[i].x[0],ps[i].x[1]);if(!(r>7.9f&&ps[i].x[2]>2.5f))ps[w++]=ps[i];}ps.resize(w);}
+      if(drift>.42f){size_t w=0;for(size_t i=0;i<ps.size();i++){float r=hypotf(ps[i].x[0],ps[i].x[1]);if(!(r>9.5f&&ps[i].x[2]>3.0f))ps[w++]=ps[i];}ps.resize(w);}
       if(ps.empty()){t+=dt;continue;}
       clearAct();
       if(drift>.42f){ // counting sort into 4^3 blocks, rebuild active set and colours
@@ -78,7 +78,7 @@ int main(int ac,char**av){
               __m128 mk=mj;for(int k=0;k<3;k++){G[k]=_mm_fmadd_ps(mk,_mm_set1_ps(wi*w[k][2]),G[k]);mk=_mm_add_ps(mk,az);}}}
           }}
         // --- surface normals from the colour field (solid counts partially: wetting)
-        auto col=[&](size_t id){return min(((float*)&g[id])[3]*iv,1.f)+.75f*psi[id];};
+        auto col=[&](size_t id){return min(((float*)&g[id])[3]*iv,1.f)+.95f*psi[id];};
         #pragma omp for schedule(static)
         for(size_t a=0;a<act.size();a++){int b=act[a],bk=b%BZ,bj=b/BZ%BX,bi=b/BZ/BX;if(bi<1||bj<1||bk<1||bi>=BX-1||bj>=BX-1||bk>=BZ-1)continue;
           for(int x=0;x<4;x++)for(int y=0;y<4;y++)for(int z=0;z<4;z++){size_t id=ID(bi*4+x,bj*4+y,bk*4+z);size_t sx=(size_t)NX*NZ,sy=NZ;
