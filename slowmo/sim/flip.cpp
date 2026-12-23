@@ -88,11 +88,15 @@ long sheet(unsigned seed,float zmin){
   for(int i=3;i<nx-3;i++){mt19937 r(seed*7919u+i);for(int j=3;j<ny-3;j++)for(int k=2;k<nz-3;k++){long c=id(i,j,k);
     if(org.z+k*dx<zmin||start_[c+1]-start_[c]>1||solid[c]||phi[c]>1.2f*dx)continue;
     int pr[13],np=0,cnt=0;for(int d=0;d<13;d++){int a=start_[c+dirs[d]+1]-start_[c+dirs[d]],b=start_[c-dirs[d]+1]-start_[c-dirs[d]];cnt+=(a>0)+(b>0);if(a>0&&b>0)pr[np++]=d;}
-    if(np<2||cnt<6||cnt>17)continue;
+    if(np<3||cnt>17)continue;
     for(int e=0;e<3;e++){long d=dirs[pr[r()%np]];const P&a=ps[start_[c+d]+r()%(start_[c+d+1]-start_[c+d])],&b=ps[start_[c-d]+r()%(start_[c-d+1]-start_[c-d])];
       V3 dv=a.v-b.v;if(dot(dv,dv)>.6f)continue;
       P q=a;q.x=(a.x+b.x)*.5f;q.v=(a.v+b.v)*.5f;for(int m=0;m<3;m++)q.c[m]=(a.c[m]+b.c[m])*.5f;add[i].push_back(q);}}}
-  long n=0;for(auto&l:add){n+=l.size();ps.insert(ps.end(),l.begin(),l.end());}return n;}
+  long n=0;for(auto&l:add)n+=l.size();
+  // conserve volume exactly: each inserted particle replaces one drawn at random from full cells deep in the bulk
+  static vector<int> bulk;bulk.clear();if(n){for(long c=0;c<N;c++)if(start_[c+1]-start_[c]>=7&&phi[c+st[0]]<0&&phi[c-st[0]]<0&&phi[c+st[1]]<0&&phi[c-st[1]]<0&&dens[c+1]>.85f)bulk.push_back(start_[c]);
+    mt19937 r(seed);shuffle(bulk.begin(),bulk.end(),r);size_t q=0;n=0;for(auto&l:add)for(auto&p:l){if(q>=bulk.size())break;ps[bulk[q++]]=p;n++;}}
+  return n;}
 void curvature(){
   #pragma omp parallel for
   for(int i=0;i<nx;i++)for(int j=0;j<ny;j++)for(int k=0;k<nz;k++){long c=id(i,j,k);col[c]=min(1.f,dens[c]);
@@ -233,7 +237,7 @@ int main(int ac,char**av){
         #pragma omp parallel for
         for(long c=0;c<N;c++)U[2][c]-=g*dt;
         if(mem){ // viscous drag of the sliding rubber: boundary layer sqrt(nu t) out of one cell
-          float lay=sqrtf(1e-6f*.002f)/dx, rate=1-expf(-lay*dt/.0004f*1.6f);
+          float lay=sqrtf(1e-6f*.002f)/dx, rate=1-expf(-lay*dt/.0004f*.7f);
           #pragma omp parallel for
           for(long c=0;c<N;c++)if(mw[c]>0)for(int a=0;a<3;a++){float d=mv[a][c]/mw[c]-U[a][c];U[a][c]+=d*rate;}}
         curvature();project(dt);extrapolate(4);

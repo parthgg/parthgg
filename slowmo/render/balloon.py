@@ -18,7 +18,7 @@ def setup(w,h,spp,d):
     k,f=lathe([(.0,.0935),(.0085,.0935),(.0085,.0975),(.0045,.1005),(.0052,.1025),(.0045,.1045),(.0035,.106),(.0075,.111),(.0085,.1125),(.0072,.1128),(.002,.107),(0,.107)],64); k[:,2]+=H; kn=setmesh(None,k*U,f); kn.data.materials.append(m)
     c,f=lathe([(.0009,.1045),(.0009,.6)],12); c[:,2]+=H; co=setmesh(None,c*U,f); m2,_,_=mat('cord',Base_Color=(.5,.47,.42),Roughness=.7); co.data.materials.append(m2)
     # needle along the puncture direction
-    n,f=lathe([(0,0),(.0004,.006),(.0008,.02),(.0008,.11),(.003,.112),(.003,.17),(0,.171)],24); needle=setmesh(None,n*U,f); m3,_,_=mat('steel',Base_Color=(.75,.77,.8),Metallic=1.,Roughness=.18); needle.data.materials.append(m3)
+    n,f=lathe([(0,0),(.0004,.006),(.0008,.02),(.0008,.11),(.003,.112),(.003,.6),(0,.601)],24); needle=setmesh(None,n*U,f); m3,_,_=mat('steel',Base_Color=(.75,.77,.8),Metallic=1.,Roughness=.18); needle.data.materials.append(m3)
     needle.rotation_euler=Vector((-.8,-.6,.13)).to_track_quat('Z','Y').to_euler()
     area((-7,3.5,4.5),(0,0,2),3,1000,(.72,.86,1),sy=7); area((7,3,4),(0,0,2),2.2,700,(.85,.93,1),sy=7)
     area((-2,-5,8.5),(0,0,1.5),4,260);

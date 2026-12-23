@@ -14,8 +14,8 @@ def setup(w,h,spp,d):
     e[0].color=(.42,.018,.012,1); e[1].color=(.007,.006,.006,1); e[1].position=.55
     L.new(at.outputs['Fac'],r.inputs[0]); L.new(r.outputs[0],bs.inputs['Base Color'])
     gl=N.new('ShaderNodeAttribute'); gl.attribute_name='glow'; bb=N.new('ShaderNodeBlackbody'); mr=N.new('ShaderNodeMath'); mr.operation='MULTIPLY_ADD'; mr.inputs[1].default_value=700; mr.inputs[2].default_value=1000
-    L.new(gl.outputs['Fac'],mr.inputs[0]); L.new(mr.outputs[0],bb.inputs[0]); L.new(bb.outputs[0],bs.inputs['Emission Color'])
-    ms=N.new('ShaderNodeMath'); ms.operation='MULTIPLY'; ms.inputs[1].default_value=5; L.new(gl.outputs['Fac'],ms.inputs[0]); L.new(ms.outputs[0],bs.inputs['Emission Strength'])
+    L.new(gl.outputs['Fac'],mr.inputs[0]); bs.inputs['Emission Color'].default_value=(1,.20,.012,1)
+    ms=N.new('ShaderNodeMath'); ms.operation='MULTIPLY'; ms.inputs[1].default_value=3; L.new(gl.outputs['Fac'],ms.inputs[0]); L.new(ms.outputs[0],bs.inputs['Emission Strength'])
     head.data.materials.append(m)
     # stick: square aspen splint with grain
     z=np.linspace(-.075,-.0012,300); hw=.00100; c=np.array([[-1,-1],[1,-1],[1,1],[-1,1]])*hw
@@ -31,10 +31,10 @@ def setup(w,h,spp,d):
     m=bpy.data.materials.new('gas'); m.use_nodes=True; N,L=m.node_tree.nodes,m.node_tree.links; N.clear(); o=N.new('ShaderNodeOutputMaterial')
     def A_(x): g=N.new('ShaderNodeAttribute'); g.attribute_name=x; return g.outputs['Fac']
     def mul(x,k): g=N.new('ShaderNodeMath'); g.operation='MULTIPLY'; L.new(x,g.inputs[0]); g.inputs[1].default_value=k; return g.outputs[0]
-    r=N.new('ShaderNodeValToRGB'); e=r.color_ramp.elements; e[0].color=(1,.055,.002,1); e[1].color=(1,.44,.10,1); k=e.new(.55); k.color=(1,.17,.014,1); L.new(A_('hot'),r.inputs[0])
+    r=N.new('ShaderNodeValToRGB'); e=r.color_ramp.elements; e[0].color=(1,.075,.001,1); e[1].color=(1,.43,.018,1); k=e.new(.55); k.color=(1,.22,.004,1); L.new(A_('hot'),r.inputs[0])
     em=N.new('ShaderNodeEmission'); L.new(r.outputs[0],em.inputs[0]); L.new(mul(A_('flame'),FLAME),em.inputs[1])
     eb=N.new('ShaderNodeEmission'); eb.inputs[0].default_value=(.06,.18,1,1); L.new(mul(A_('blue'),.11),eb.inputs[1])
-    sc=N.new('ShaderNodeVolumeScatter'); sc.inputs[0].default_value=(.85,.88,.95,1); L.new(mul(A_('smoke'),.9),sc.inputs['Density'])
+    sc=N.new('ShaderNodeVolumeScatter'); sc.inputs[0].default_value=(.85,.88,.95,1); L.new(mul(A_('smoke'),.6),sc.inputs['Density'])
     a1=N.new('ShaderNodeAddShader'); a2=N.new('ShaderNodeAddShader'); L.new(em.outputs[0],a1.inputs[0]); L.new(eb.outputs[0],a1.inputs[1]); L.new(a1.outputs[0],a2.inputs[0]); L.new(sc.outputs[0],a2.inputs[1]); L.new(a2.outputs[0],o.inputs['Volume'])
     v.materials.append(m)
     l=bpy.data.lights.new('fl','POINT'); l.color=(1,.50,.18); l.shadow_soft_size=.55; lamp=bpy.data.objects.new('fl',l); bpy.context.collection.objects.link(lamp); lamp.visible_camera=False
@@ -42,7 +42,7 @@ def setup(w,h,spp,d):
     r=N.new('ShaderNodeValToRGB'); e=r.color_ramp.elements; e[0].color=(1,.09,.008,1); e[1].color=(1,.62,.26,1); L.new(g.outputs['Fac'],r.inputs[0]); L.new(r.outputs[0],em.inputs[0]); mm=N.new('ShaderNodeMath'); mm.operation='MULTIPLY_ADD'; mm.inputs[1].default_value=30; mm.inputs[2].default_value=2; L.new(g.outputs['Fac'],mm.inputs[0]); L.new(mm.outputs[0],em.inputs[1]); L.new(em.outputs[0],o.inputs[0]); sp.data.materials.append(m)
     area((-6,3.5,1.5),(0,0,-.5),1.6,850,(.55,.74,1),sy=8); area((5,4,2),(0,0,-.5),1.2,400,(.75,.85,1),sy=8); area((-1.5,-6,4),(0,0,-1),3,150)
     cam=camera((0,-15,.9),(0,0,1.),62,.45)
-FLAME=5.
+FLAME=6.5
 def noise(p):
     """cellular crust: + on grains, - in the cracks between them (match-head granules, 0.25 and 0.6 mm)"""
     from scipy.spatial import cKDTree

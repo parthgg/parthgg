@@ -4,7 +4,7 @@ def setup(w,h,spp,d):
     global obj,cam,D; D=d
     reset(w,h,spp)
     c=bpy.context.scene.cycles; c.volume_bounces=0
-    backdrop(col=(.010,.012,.017),rough=.22,r=60,z=-.55,glow=((.10,.20,.42),.10,.10,.55))
+    backdrop(col=(.010,.012,.017),rough=.22,r=60,z=-.53,glow=((.10,.20,.42),.10,.10,.55))
     # black glazed dish that matches the solver's container (R = 31 mm, floor at 0, lip at 3.2 mm)
     pr=[(0,-.02),(3.1,-.02),(3.12,.38),(3.17,.42),(3.24,.39),(3.27,.2),(2.7,-.35),(2.2,-.5),(0,-.5)]
     v,f=lathe(pr,256); dish=setmesh(None,v,f); m,_,_=mat('dish',Base_Color=(.008,.009,.012),Roughness=.12,Coat_Weight=.6); dish.data.materials.append(m)
