@@ -47,6 +47,19 @@ def attr(me,name,data,kind='FLOAT'):
     a=me.attributes.new(name,kind,'POINT'); a.data.foreach_set('value' if kind=='FLOAT' else 'vector',np.asarray(data,'f4').ravel())
 def blur(o,d): # d = displacement per frame; Cycles reads 'velocity' in units per playback second
     attr(o.data,'velocity',np.asarray(d)*24,'FLOAT_VECTOR')
+def umbrella(f,n):
+    """row-normalised vertex adjacency (one-ring average)"""
+    import scipy.sparse as sp
+    a=np.concatenate([f[:,0],f[:,1],f[:,2]]); b=np.concatenate([f[:,1],f[:,2],f[:,0]])
+    A=sp.csr_matrix((np.ones(2*len(a),'f4'),(np.r_[a,b],np.r_[b,a])),(n,n)); A.data[:]=1
+    return sp.diags((1/np.maximum(np.asarray(A.sum(1)).ravel(),1)).astype('f4'))@A
+def sharp(A,x,k=20):
+    """Removes particle ripple a few edges long. 1-(1-L)^3 with L = k smoothing steps: flat pass band
+    (rims, sheets and drops keep their size), steep cut-off."""
+    def low(y):
+        for _ in range(k): y=y+.5*(A@y-y)
+        return y
+    x=x.astype('f4'); y=low(x); y=y+low(x-y); return y+low(x-y)
 def lathe(prof,n=128):
     p=np.asarray(prof); a=np.linspace(0,2*np.pi,n,endpoint=False); m=len(p)
     v=np.stack([np.outer(np.cos(a),p[:,0]),np.outer(np.sin(a),p[:,0]),np.tile(p[:,1],(n,1))],-1).reshape(-1,3)

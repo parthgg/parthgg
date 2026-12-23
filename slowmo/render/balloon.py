@@ -1,5 +1,6 @@
 from common import *
 import os
+KF=30  # ripple filter strength
 U=20. # 1 unit = 5 cm
 H=.105 # balloon centre height in metres
 def bez(z): pass
@@ -34,7 +35,7 @@ def frame(i):
     n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-20
     setmesh(rub,(x+n*.0007)*U,t)
     if 14<i<96: blur(rub,(rubber(i+1)[0][:len(x)]-x)*U)
-    z=np.load(f'{D}/m{i:04d}.npz'); setmesh(water,z['v']*U,z['f']); blur(water,z['d']*U*(i>14))
+    z=np.load(f'{D}/m{i:04d}.npz'); A=umbrella(z['f'],len(z['v'])); v=sharp(A,z['v']*U,KF); setmesh(water,v,z['f']); blur(water,sharp(A,z['d']*U,KF)*(i>14))
     hit=np.array([-.0432,-.0405,.0095]); d=np.array([-.8,-.6,.13]); d/=np.linalg.norm(d)
     # needle eases in, touches at frame 14, then withdraws
     s=.05*max(0,(14-i)/14)**1.3-.003 if i<=14 else min(.25,.00012*(i-14)**2-.003)

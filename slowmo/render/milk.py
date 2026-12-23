@@ -21,17 +21,7 @@ def calm(v,d,f):
     """Damp sub-millimetre particle noise. Bulk milk gets plain Laplacian smoothing (wavelengths under
     ~1 mm die, as viscosity would do); sheets, rims and drops get a sharp
     low-pass that keeps their shape and only removes the ripple."""
-    import scipy.sparse as sp
-    n=len(v); a=np.concatenate([f[:,0],f[:,1],f[:,2]]); b=np.concatenate([f[:,1],f[:,2],f[:,0]])
-    A=sp.csr_matrix((np.ones(2*len(a),'f4'),(np.r_[a,b],np.r_[b,a])),(n,n)); A.data[:]=1
-    A=sp.diags((1/np.maximum(np.asarray(A.sum(1)).ravel(),1)).astype('f4'))@A
-    v=v.astype('f4')
-    def low(x):
-        for _ in range(20): x=x+.5*(A@x-x)
-        return x
-    def sharp(x): # 1-(1-L)^3: flat pass band (rims and drops keep their size), steep cut-off
-        y=low(x); y=y+low(x-y); return y+low(x-y)
-    v=sharp(v); d=sharp(d.astype('f4'))
+    n=len(v); A=umbrella(f,n); v=sharp(A,v); d=sharp(A,d)
     t=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]); N=np.stack([np.bincount(f.T.ravel(),np.tile(t[:,k],3),n) for k in range(3)],1).astype('f4')
     for _ in range(12): N=A@N
     up=abs(N[:,2])/np.maximum(np.linalg.norm(N,axis=1),1e-20); r=np.hypot(v[:,0],v[:,1])
