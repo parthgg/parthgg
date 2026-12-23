@@ -32,3 +32,6 @@ Run `./make.sh` to rebuild from scratch.
 - The syrup is thicker than room-temperature maple syrup (about 3-7 cm^2/s).
 - Background bokeh is drawn analytically at the size the lens would give it.
 - Light reaching food through syrup is absorbed but not bent, so there are no caustics.
+- Where the simulated film thins to less than a grid cell on the pancake sides, the renderer
+  keeps a glossy syrup coat on every spot the syrup has already touched.
+- Shot 1 blends between saved solver snapshots, since slow motion runs finer than they do.

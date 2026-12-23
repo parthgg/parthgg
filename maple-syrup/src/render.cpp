@@ -167,8 +167,20 @@ static void loadDrop(const char*fn){FILE*f=fopen(fn,"rb");float t;int m;while(fr
 const float DR=1.12f,DZ=.80f,TIP=.15f; // dipper radius / vertical semi-axis
 static float dipperR(float z){ // z up, tip at z=0; grooved head
   float u=clampf((z-DZ)/DZ,-1,1);float e=z<DZ?DR*sqrtf(max(0.f,1-u*u)):DR;float gr=sstep(.10f,.20f,z);float x=fmodf(z*3.6f+.25f,1.f);float g=sstep(0,.16f,x)*(1-sstep(.42f,.58f,x));return max(0.f,e-gr*.26f*g*min(1.f,e*1.2f));}
-static void dropFrame(float t){int k=clampf(t/5e-4f,0,DC.size()-1);auto&cs=DC[k];float fr=clampf(t/5e-4f-k,0,1);(void)fr;
-  FM=Mesh();bool first=true;for(auto&o:cs){int n=(o.size()-1)/2;bool held=o[0]>0;vector<float> z(n),a(n);for(int i=0;i<n;i++){z[i]=o[1+2*i]+ (fr>0?0:0);a[i]=o[2+2*i];}
+// Bodies at an arbitrary time. Slow motion advances by less than one saved snapshot per
+// frame, so neighbouring snapshots are blended; without this the drop falls in hops.
+static vector<vector<float>> dropAt(float t){int k=clampf(t/5e-4f,0,DC.size()-1);auto cs=DC[k];float fr=clampf(t/5e-4f-k,0,1);if(k+1>=(int)DC.size()||fr<=0)return cs;
+  auto near=[&](float z,bool tip){float b=.15f,d=0;for(auto&p:DC[k+1]){float e=(tip?p[p.size()-2]:p[1])-z;if(fabsf(e)<b){b=fabsf(e);d=e;}}return d;};
+  for(auto&o:cs){int n=(o.size()-1)/2;bool held=o[0]>0;float z0=o[1],z1=o[2*n-1];
+    const vector<float>*m=0;float best=.3f;for(auto&p:DC[k+1])if((p[0]>0)==held){float a=fabsf(p[1]-z0),b=fabsf(p[p.size()-2]-z1);if(a<.15f&&b<.15f&&a+b<best){best=a+b;m=&p;}}
+    float d0=m?(*m)[1]-z0:held?0:near(z0,false),d1=m?(*m)[m->size()-2]-z1:near(z1,true);if(!m&&!held)d0=d1; // body splits or merges in between: just carry it along
+    int pn=m?(m->size()-1)/2:0,j=0;float p0=m?(*m)[1]:0,p1=m?(*m)[m->size()-2]:1;
+    for(int i=0;i<n;i++){float s=(o[1+2*i]-z0)/max(1e-9f,z1-z0);
+      if(m&&i>0&&i<n-1){float x=p0+s*(p1-p0);while(j<pn-2&&(*m)[1+2*(j+1)]<x)j++;float za=(*m)[1+2*j],zb=(*m)[3+2*j],u=clampf((x-za)/max(1e-9f,zb-za),0,1);o[2+2*i]=mixf(o[2+2*i],mixf((*m)[2+2*j],(*m)[4+2*j],u),fr);}
+      o[1+2*i]+=fr*mixf(d0,d1,s);}}
+  return cs;}
+static void dropFrame(float t){auto cs=dropAt(t);
+  FM=Mesh();bool first=true;for(auto&o:cs){int n=(o.size()-1)/2;bool held=o[0]>0;vector<float> z(n),a(n);for(int i=0;i<n;i++){z[i]=o[1+2*i];a[i]=o[2+2*i];}
     vector<pair<float,float>> q; // (r, z up)
     // resample r^2(z) finely, smooth, keep round tips
     int M=held?900:700;float z0=z[0],z1=z[n-1];vector<float> A(M+1),Z(M+1);int j=0;for(int i=0;i<=M;i++){float s=(float)i/M;s=held?1-(1-s)*(1-s)*.35f-(1-s)*.65f:.5f-.5f*cosf(M_PI*s);float x=mixf(z0,z1,s);while(j<n-2&&z[j+1]<x)j++;float u=clampf((x-z[j])/max(1e-9f,z[j+1]-z[j]),0,1);
@@ -304,7 +316,7 @@ static float tp=0;if(!tp){tp=.4f;for(size_t i=0;i<DC.size();i++)if(DC[i].size()>
   const float K[][2]={{0,.05f},{1.2f,.38f*tp},{2.4f,.67f*tp},{3.2f,.82f*tp},{4.0f,.925f*tp},{4.7f,tp-.006f},{5.4f,tp+.009f},{6.1f,tp+.022f}};const int n=8;
   auto S=[&](int i){return (K[i+1][1]-K[i][1])/(K[i+1][0]-K[i][0]);};auto M=[&](int i){if(i==0)return S(0);if(i==n-1)return S(n-2);float a=S(i-1),b=S(i);return 2*a*b/(a+b);};
   int i=0;while(i<n-2&&s>K[i+1][0])i++;float h=K[i+1][0]-K[i][0],u=(s-K[i][0])/h,u2=u*u,u3=u2*u;return (2*u3-3*u2+1)*K[i][1]+(u3-2*u2+u)*h*M(i)+(-2*u3+3*u2)*K[i+1][1]+(u3-u2)*h*M(i+1);}
-static float tipZ(float t){int k=clampf(t/5e-4f,0,DC.size()-1);float m=0;for(auto&o:DC[k])m=max(m,o[o.size()-2]);return m;}
+static float tipZ(float t){float m=0;for(auto&o:dropAt(t))m=max(m,o[o.size()-2]);return m;}
 static Cam camera(int fr){float t=fr/30.f;
   if(SHOT==1){float tp=0,w=0;for(int k=-12;k<=12;k++){float g=expf(-k*k/50.f);tp+=g*tipZ(dropTime(clampf(t+k/30.f,0,6)));w+=g;}tp/=w;
     float follow=max(0.f,tp-.62f);float lag=follow*mixf(.965f,.88f,ease((t-5.2f)/.9f));float a=-.10f+.035f*t;float D=mixf(9.2f,8.3f,ease(t/4));V3 q(0,0,-.30f-lag);
