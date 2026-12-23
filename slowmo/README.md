@@ -18,6 +18,6 @@ Pipeline: solver -> `sim/mesh.py` / `sim/popmesh.py` / `sim/vdb.py` -> `render/r
     ./fire fire 128 96
     ./popcorn pop
 
-Known simplifications: thin liquid films are kept from tearing below the grid size by adding particles (so liquid
-volume grows during a splash); rubber acts on the water but not the reverse; the flame uses fast-chemistry
+Known simplifications: thin liquid films are kept from tearing below the grid size by moving bulk
+particles into them (volume is conserved); sub-millimetre surface noise on the milk is filtered at render time; rubber acts on the water but not the reverse; the flame uses fast-chemistry
 colour and soot models rather than detailed kinetics.

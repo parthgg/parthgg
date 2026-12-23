@@ -55,7 +55,7 @@ def frame(i):
     global NO
     t=i*FD; HVn=HV/np.linalg.norm(HV,axis=1,keepdims=True)
     if NO is None: NO=noise(HV)
-    age=t-.012-np.linalg.norm(HV-IG,axis=1)/VF; burn=np.clip(age/.05+NO*.25*(age>0),0,1); gl=np.where(age>0,np.clip(age/.004,0,1)*np.exp(-np.maximum(age,0)/.075),0)*np.clip(.35-NO*.9,.02,1.2)
+    age=t-.012-np.linalg.norm(HV-IG,axis=1)/VF; burn=np.clip(age/.05+NO*.25*(age>0),0,1); gl=np.where(age>0,np.clip(age/.004,0,1)*np.exp(-(np.maximum(age,0)/.085)**2),0)*np.clip(.35-NO*.9,.02,1.2)
     v=HV+HVn*(.00005*NO+burn*(.00010+.00012*NO))[:,None]
     setmesh(head,v*U,HF); attr(head.data,'burn',burn); attr(head.data,'glow',gl)
     ch=np.clip(1-(-SV[:,2]-.0016-max(0,t-.06)*.018)/.0022,0,1)*min(1,max(0,t-.03)/.08); setmesh(stick,SV*U,None if 0 else FST(),False); attr(stick.data,'char',ch)
