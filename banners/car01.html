@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Anton;src:url(fonts/Anton.ttf)}
+@font-face{font-family:Mont;font-weight:500;src:url(../fonts/mont2.ttf)}
+@font-face{font-family:Mont;font-weight:800;src:url(../fonts/mont4.ttf)}
+@font-face{font-family:Mont;font-weight:900;src:url(../fonts/mont5.ttf)}
+:root{--ink:#0b3a26;--lime:#C8F31D;--cream:#F2E9D2;--deep:#06241a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1350px;background:var(--deep)}
+.pg{position:relative;width:1080px;height:1350px;overflow:hidden;font-family:Mont;color:var(--cream);background:linear-gradient(180deg,#0b3a26 0%,#06241a 100%)}
+.ph{position:absolute;left:0;top:0;width:1080px;height:830px;display:grid;gap:8px;background:var(--deep);overflow:hidden}
+.ph img{width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;display:block}
+.an{font-family:Anton;text-transform:uppercase}
+.tag{display:inline-block;background:var(--lime);color:var(--deep);font-weight:900;font-size:19px;letter-spacing:.22em;padding:9px 16px 9px 20px;border-radius:7px;transform:skewX(-9deg)}
+.h1{font-size:96px;line-height:.98}
+.h2{font-size:96px;line-height:.98;color:var(--lime);transform:skewX(-9deg);transform-origin:left}
+.sub{font-weight:500;font-size:27px;line-height:1.4;color:rgba(242,233,210,.85);margin-top:18px}
+.ft{position:absolute;left:62px;right:62px;bottom:44px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:17px;letter-spacing:.2em;color:rgba(242,233,210,.6)}
+.dots{display:flex;gap:7px}.dots i{width:9px;height:9px;border-radius:5px;background:rgba(242,233,210,.25)}.dots i.on{width:30px;background:var(--lime)}
+</style></head><body><div class="pg">
+<div class="ph" style="grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)"><img src="assets/carousel/c23.jpg" style="object-position:50% 22%;"></div>
+<img src="assets/RunFurever-3D-wordmark-transparent.png" style="position:absolute;right:58px;top:876px;width:170px">
+<div style="position:absolute;left:62px;top:874px;right:62px">
+ <div class="tag">RUN FUREVER 2026 · THE RECAP</div>
+ <div class="an h1" style="margin-top:20px">We ran.</div>
+ <div class="an h2" style="margin-top:4px">They won.</div>
+ <div class="sub">20.12.2026 · Leisure Valley, Chandigarh</div>
+ 
+</div>
+<div class="ft"><div>SWIPE TO RELIVE IT &rarr;</div><div class="dots"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div></div>
+</div></body></html>
