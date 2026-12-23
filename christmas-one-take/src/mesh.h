@@ -1,7 +1,7 @@
 // Procedural geometry: every vertex carries an object-space position/normal and a transform id.
 #pragma once
 #include "common.h"
-enum Mat:uint8_t{BALL,SILVER,EDGE,CAP,GLITTER,DUST,TABLE,NEEDLE,BARK,CORD,BULB,WALL,FLOOR,TRIM,FIRE,WINDOW,SHADE,FABRIC,BRICK,RNEEDLE,CEIL,GOLDBALL,PICTURE,FLAME,STOCKING,RUG,WAX,WIRE,REDB,GREENB,SILVB,SATIN,GLIT,STAR,DOOR,GIFT0,GIFT1,GIFT2,GIFT3,RIBBON,CANEW,CANER,MOON,PANEL,BEAM,CONE};
+enum Mat:uint8_t{BALL,SILVER,EDGE,CAP,GLITTER,DUST,TABLE,NEEDLE,BARK,CORD,BULB,WALL,FLOOR,TRIM,FIRE,WINDOW,SHADE,FABRIC,BRICK,RNEEDLE,CEIL,GOLDBALL,PICTURE,FLAME,STOCKING,RUG,WAX,WIRE,REDB,GREENB,SILVB,SATIN,GLIT,STAR,DOOR,GIFT0,GIFT1,GIFT2,GIFT3,RIBBON,CANEW,CANER,MOON,PANEL,BEAM,CONE,LOG,COAL,SOOT,IRON};
 struct Tri{uint32_t a,b,c;};
 struct Mesh{vector<float> lit;/* bulb switch-on key per triangle, sparse tail filled with 0 */vector<V3> p,n;vector<uint32_t> xf;vector<Tri> t;vector<uint8_t> m;
   uint32_t v(V3 P,V3 N,uint32_t x=0){p.push_back(P);n.push_back(N);xf.push_back(x);return p.size()-1;}

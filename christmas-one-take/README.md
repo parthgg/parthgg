@@ -5,6 +5,7 @@ One unbroken worm's-eye move: through an opening door, after a rolling bauble, u
 
 - `src/take.h` room, decorations, camera path, light cues
 - `src/render.cpp` path tracer: materials with physical relief, moonlight, haze, near-bulb lighting (Embree, OIDN)
+- `src/fire.cpp` 3D gas simulation for the hearth fire (590 MB cache, rebuilt by `make.sh`)
 - `src/audio.py` synthesised score and sound
 - `src/post.py` exposure, bloom, grade, title, ffmpeg encode
 

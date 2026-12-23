@@ -24,10 +24,10 @@ strings(1.1,(48,55,60,64),5.6,.0085,1.6,1.2)
 # hero bauble: tap, roll, clinks on its neighbours, stop
 def clink(t0,f,g,p=0):
     t=T(.8);y=sum(a*np.sin(2*np.pi*f*k*t+r.random()*6)*np.exp(-t*q) for k,a,q in((1,1,9),(2.31,.6,14),(3.9,.4,20),(5.6,.2,28)) if f*k<18000);put(mix,t0,y,g,p);put(wet,t0,y,g*.6,p)
-clink(1.74,1650,.10);t=T(4.7);sp=np.interp(t,[0,.5,1.6,3.6,4.3,4.7],[0,.9,1,.85,.35,0]);roll=bp(r.normal(size=len(t)),110,700)*(.55+.45*np.sin(2*np.pi*np.cumsum(sp*5.6)/SR))*sp**1.2;put(mix,1.74,roll,.11);tk=np.zeros(len(t))
+clink(1.31,1650,.12);t=T(.14);put(mix,1.305,np.sin(2*np.pi*210*t)*np.exp(-t*48),.10);t=T(5.3);sp=np.interp(t,[0,.03,1.6,3.6,4.8,5.3],[0,1,.95,.8,.35,0]);roll=bp(r.normal(size=len(t)),110,700)*(.55+.45*np.sin(2*np.pi*np.cumsum(sp*5.6)/SR))*sp**1.2;put(mix,1.31,roll,.11);tk=np.zeros(len(t))
 for i in np.cumsum(r.exponential(.11,40)):
     if i<4.5: k=int(i*SR);n=min(700,len(t)-k);tk[k:k+n]+=np.exp(-np.arange(n)/110)*r.normal(size=n)*r.uniform(.2,1)
-put(mix,1.74,bp(tk,500,3500)*sp,.09)
+put(mix,1.31,bp(tk,500,3500)*sp,.09)
 for a,f,p in((2.55,2100,.4),(3.15,1500,-.5),(3.7,2480,.5),(4.25,1850,-.4),(4.75,2900,.3),(5.3,1700,-.3),(6.15,1400,.1)): clink(a,f,.045,p)
 # tune: pickup bars of "We Wish You a Merry Christmas" on a music box
 B=.215;G,A_,B_,C,D_,E,F_,Fs=79,81,83,84,86,88,89,90
