@@ -23,7 +23,7 @@ static float ignite(float key,float t){if(key<=0)return 1;float t0,rise=.30f;
   if(key<1000){float jit=.16f*(h1((int)(key*977),3,8)-.5f);if(key<57)t0=6.05f+.95f*key/57;else{float lo=6.7f,hi=10.75f;for(int i=0;i<14;i++){float m=(lo+hi)*.5f;(climbH(m)+48<key?lo:hi)=m;}t0=max(7.0f,lo);}t0+=jit;}
   else if(key<2000)t0=11.0f;else{t0=11.95f+(key-2000)*.0010f;rise=.25f;}
   float x=t-t0;if(x<=0)return 0;return sstep(0,rise,x)*(1+.22f*expf(-x*4));} // filaments warm up, never flash
-static float blink(float t){if(t<11.0f)return 0;float x=t-11.0f;float p=.62f+.38f*cosf(2*PI*(x-.05f)/.92f);return min(1.f,x/.06f)*(1+2.4f*expf(-x*5))*(p*p*1.15f);}
+static float blink(float t){if(t<11.0f)return 0;float x=t-11.0f;float p=.62f+.38f*cosf(2*PI*(x-.05f)/.92f);return sstep(0,.22f,x)*(1+.6f*expf(-x*4))*(p*p*1.15f);}
 static Mesh doorM,heroM;
 static void bauble(Mesh&M,V3 c,float r,uint8_t mat,Rng&g,bool lying=true){Mesh b;b.sphere(0,4,96,56,mat);vector<V3> P;float pr[9][3]={{.8f,1,3.86f},{.77f,1,3.98f},{.75f,1,4.2f},{.75f,1,4.5f},{.72f,.5f,4.61f},{.60f,0,4.66f},{.3f,0,4.67f},{.1f,0,4.672f},{.001f,0,4.672f}};for(auto&q:pr)P.push_back({q[0],q[1],q[2]});b.lathe(P,120,CAP,.028f,30);vector<V3> W;vector<float> R;for(int i=0;i<=20;i++){float a=-.32f*PI+1.64f*PI*i/20;W.push_back(V3(.36f*cosf(a),0,5.0f+.40f*sinf(a)));R.push_back(.045f);}b.tube(W,R,8,CAP);
   Q q=lying?aa(V3(0,0,1),g.r(0,2*PI))*aa(V3(0,1,0),g.r(.6f,1.95f)):Q();float s=r/4;M.add(b,[&](V3 p){return c+rot(q,p)*s;},[&](V3 n){return rot(q,n);});}
