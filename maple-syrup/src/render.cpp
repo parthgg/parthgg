@@ -291,6 +291,11 @@ static void prefilter(int W,int H,Buf&b){
   m=b.av;box(m);for(auto&x:m)x=sstep(.0006f,.012f,x);auto f=m;
   for(auto*v:{&b.a[0],&b.a[1],&b.a[2],&b.n[0],&b.n[1],&b.n[2],&b.z}){auto t=*v;box(t);box(t);for(size_t i=0;i<N;i++)(*v)[i]=mixf((*v)[i],t[i],f[i]);}
   for(size_t i=0;i<N;i++){b.av[i]=1/(1+30*f[i]);for(int c=0;c<3;c++){float A=b.a[c][i]+.03f;b.c[c][i]/=A;b.v[c][i]/=A*A;}}}
+// Edge-preserving 5x5 median on what is left of the sparkle in defocused areas.
+static void despeckle(int W,int H,Buf&b){for(int it=0;it<2;it++)for(int c=0;c<3;c++){auto s=b.c[c];
+  #pragma omp parallel for schedule(dynamic,8)
+  for(int y=2;y<H-2;y++)for(int x=2;x<W-2;x++){size_t i=(size_t)y*W+x;if(b.av[i]>=.9f)continue;float m=clampf((.9f-b.av[i])/.5f,0,1);
+    float v[25];int n=0;for(int j=-2;j<3;j++)for(int k=-2;k<3;k++)v[n++]=s[i+j*W+k];nth_element(v,v+12,v+25);b.c[c][i]=mixf(s[i],v[12],m);}}}
 // ---------- cameras
 static float ease(float x){x=clampf(x,0,1);return x*x*x*(x*(x*6-15)+10);}
 static Cam look(V3 o,V3 t,float fovY,float lens,V3 focusP){Cam c;c.o=o;c.f=norm(t-o);c.r=norm(cross(c.f,V3(0,0,1)));c.u=cross(c.r,c.f);c.th=tanf(fovY*M_PI/360);c.lensR=lens;c.focus=dot(focusP-o,c.f);return c;}
@@ -331,7 +336,7 @@ int main(int ac,char**av){
       float iv=1.f/used;V3 al=a*iv;V3 A(1);b.av[i]=max(0.f,z2*iv-z*iv*z*iv)/max(1e-6f,z*iv*z*iv);V3 c=sum*iv;V3 va(0);for(int q=0;q<4;q++){V3 e=bat[q]*(4*iv)-c;va+=e*e;}va=va*(1/12.f);
       if(allbg)va=V3(0);
       for(int q=0;q<3;q++){float Aq=(&A.x)[q];b.c[q][i]=(&c.x)[q]/Aq;b.v[q][i]=(&va.x)[q]/(Aq*Aq);b.a[q][i]=(&al.x)[q];b.n[q][i]=(&nn.x)[q]*iv;}b.z[i]=z*iv;}}
-    double t2=omp_get_wtime();prefilter(W,H,b);if(!getenv("RAW"))denoise(W,H,b,.55f);double t3=omp_get_wtime();
+    double t2=omp_get_wtime();prefilter(W,H,b);if(!getenv("RAW"))denoise(W,H,b,.55f);despeckle(W,H,b);double t3=omp_get_wtime();
     // --- finish: bloom, vignette, tone curve, fine grain
     vector<V3> im(N);for(size_t i=0;i<N;i++)im[i]=V3(b.c[0][i]*(b.a[0][i]+.03f),b.c[1][i]*(b.a[1][i]+.03f),b.c[2][i]*(b.a[2][i]+.03f));
     int w4=W/4,h4=H/4;vector<V3> bl(w4*h4),tm(w4*h4);for(int y=0;y<h4;y++)for(int x=0;x<w4;x++){V3 s(0);for(int j=0;j<4;j++)for(int i=0;i<4;i++){V3 c=im[(y*4+j)*W+x*4+i];float l=max(c.x,max(c.y,c.z));s+=c*(max(0.f,l-1.3f)/max(l,1e-4f));}bl[y*w4+x]=s/16;}
