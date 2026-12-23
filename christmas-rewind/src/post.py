@@ -22,33 +22,17 @@ def load(s,f):
     b=open(p,'rb').read();w,h=np.frombuffer(b[:8],'i4');return np.frombuffer(b[8:],'f2').reshape(h,w,3).astype('f4')
 W,H=1080,1350
 def ss(a,b,x): t=min(1,max(0,(x-a)/(b-a)));return t*t*(3-2*t)
-def title():
-    S=3;n='Parth Sachdeva';r='MOTION GRAPHIC DESIGNER'
-    f1=ImageFont.truetype(HERE+'/work/Cormorant.ttf',78*S);f2=ImageFont.truetype(HERE+'/work/Cormorant.ttf',25*S)
-    def line(t,f,tr,y):
-        ws=[f.getlength(c) for c in t];tot=sum(ws)+tr*S*(len(t)-1);x=(W*S-tot)/2;im=Image.new('L',(W*S,H*S));d=ImageDraw.Draw(im)
-        for c,w in zip(t,ws): d.text((x,y*S),c,font=f,fill=255,anchor='ls');x+=w+tr*S
-        return np.asarray(im.resize((W,H),Image.LANCZOS)).astype('f4')/255
-    return line(n,f1,2,1212),line(r,f2,8.5,1262)
-T=None
 def curve(x):
     a,b,c,d,e=2.51,.03,2.43,.59,.14;x=np.maximum(x,0)*.60;return np.clip(x*(a*x+b)/(x*(c*x+d)+e),0,1)
 yy,xx=np.mgrid[0:H,0:W].astype('f4');rad=np.hypot((xx-W/2)/(W/2),(yy-H/2)/(H/2)*.95);VIG=(1-.34*np.clip((rad-.45)/1.0,0,1)**1.7)[...,None]
-LOW=np.clip((yy-1000)/150,0,1)[...,None]*np.clip((1350-yy)/60,.75,1)[...,None]
 def frame(i):
-    global T
     s,fr=TL[i];x=sum(load(s,f)*m for f,m in fr)
     if x.shape[0]!=H: x=np.stack([np.asarray(Image.fromarray(x[...,c]).resize((W,H),Image.BICUBIC)) for c in range(3)],2)
     x=np.maximum(x,0)*1.62
-    if s=='D':
-        if T is None: T=title()
-        f=i-D0;k=ss(150,195,f);x=x*(1-.92*k*LOW);col=np.array([1.25,1.02,.72],'f4')
-        for t,(a,b) in zip(T,((168,206),(184,222))):
-            sweep=np.clip((ss(a-6,b+14,f)*1.5-(xx/W)*.5)/.55,0,1);m=(t*sweep)[...,None];x=x*(1-m)+col*m
     # lens glare and film halation
     c=np.minimum(x,14);sm=c[::4,::4]*.0
     sm=c[:H//4*4,:W//4*4].reshape(H//4,4,W//4,4,3).mean((1,3));g1=gaussian_filter(sm,(4,4,0));g2=gaussian_filter(sm,(18,18,0));g3=gaussian_filter(sm,(48,48,0))
-    g=.022*g1*np.array([1.5,.95,.7],'f4')+.018*g2+.020*g3
+    g=.012*g1*np.array([1.5,.95,.7],'f4')+.009*g2+.010*g3
     g=np.stack([np.asarray(Image.fromarray(g[...,k].astype('f4')).resize((W,H),Image.BICUBIC)) for k in range(3)],2)
     x=(x*.96+g)*VIG
     y=curve(x);l=(y*np.array([.2126,.7152,.0722],'f4')).sum(2,keepdims=True)

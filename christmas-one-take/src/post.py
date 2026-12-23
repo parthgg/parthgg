@@ -33,17 +33,16 @@ def frame(i):
     global TX
     t=i/FPS;x=load(i)*expo(t)*np.array([.90,1.0,1.17],'f4')
     if t>13.0:
-        if TX is None: TX=text('Merry Christmas','GreatVibes',160,0,1140),text('PARTH SACHDEVA','Cormorant',34,9,1226),text('MOTION GRAPHIC DESIGNER','Cormorant',21,7,1268)
-        SH=gaussian_filter(TX[0]+TX[1]*.8+TX[2]*.8,22)[...,None];SH=np.clip(SH*2.2,0,1);x=x*(1-.62*ss(13.1,14.1,t)*LOW)*(1-.72*ss(13.2,14.2,t)*SH);u=(t-13.35)/1.35;head=70+u*960
-        m=TX[0]*np.clip((head-xx-(yy-1090)*.25)/36,0,1);hot=1+7*np.exp(-np.clip(head-xx,0,None)/75)*(1-ss(1.0,1.25,u));sh=1+.9*np.exp(-((xx-(t-15.2)*1500-(yy-1100)*.4)/70)**2)
+        if TX is None: TX=text('Merry Christmas','GreatVibes',160,0,1172)
+        SH=gaussian_filter(TX,22)[...,None];SH=np.clip(SH*2.2,0,1);x=x*(1-.62*ss(13.1,14.1,t)*LOW)*(1-.72*ss(13.2,14.2,t)*SH);u=(t-13.35)/1.35;head=70+u*960
+        m=TX*np.clip((head-xx-(yy-1090)*.25)/36,0,1);hot=1+7*np.exp(-np.clip(head-xx,0,None)/75)*(1-ss(1.0,1.25,u));sh=1+.9*np.exp(-((xx-(t-15.2)*1500-(yy-1100)*.4)/70)**2)
         m=m[...,None];x=x*(1-m)+m*np.array([2.3,1.45,.60],'f4')*(hot*sh)[...,None]
         if 0<u<1.12:    # sparks thrown off the writing point
             r=np.random.default_rng(7);n=240;b=r.uniform(0,1.05,n);age=u-b;ok=(age>0)&(age<.42)
-            px=70+b*960+r.normal(0,26,n)*(1+age*3);py=1085+60*np.sin(b*21)+r.normal(0,20,n)*(1+age*4)+age**2*420
+            px=70+b*960+r.normal(0,26,n)*(1+age*3);py=1117+60*np.sin(b*21)+r.normal(0,20,n)*(1+age*4)+age**2*420
             for X,Y,A in zip(px[ok],py[ok],age[ok]):
                 X,Y=int(X),int(Y)
                 if 2<X<W-3 and 2<Y<H-3: x[Y-1:Y+2,X-1:X+2]+=np.array([[.3,.6,.3],[.6,1,.6],[.3,.6,.3]],'f4')[...,None]*np.array([26,15,5],'f4')*(1-A/.42)**2
-        for T,a,b,col in((TX[1],14.7,15.3,(1.7,1.4,1.0)),(TX[2],14.95,15.5,(1.15,.95,.70))): m=(T*ss(a,b,t))[...,None];x=x*(1-m)+m*np.array(col,'f4')
     q=np.minimum(x,40);sm=q[:H//2*2,:W//2*2].reshape(H//2,2,W//2,2,3).mean((1,3))
     fl=1+1.0*ss(11,11.05,t)*(1-ss(11.3,12.6,t))
     sq=sm[:H//4*2,:W//4*2].reshape(H//4,2,W//4,2,3).mean((1,3));g=.009*gaussian_filter(sq,(3,3,0))*np.array([1.35,.95,.75],'f4')+.006*gaussian_filter(sq,(13,13,0))+.006*fl*gaussian_filter(sq,(44,44,0))
