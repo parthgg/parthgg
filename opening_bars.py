@@ -37,6 +37,7 @@ def main():
     p.add_argument("--text-y", type=float, default=0.27, help="top of text, fraction of height")
     p.add_argument("--size", type=int, default=50, help="font size in pixels")
     p.add_argument("--font", default=FONT)
+    p.add_argument("--fps", type=int, default=30, help="use 25 for 50 fps footage")
     a = p.parse_args()
 
     if os.path.realpath(a.clip) == os.path.realpath(a.out):
@@ -58,7 +59,7 @@ def main():
         chain.append("zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,"
                      "tonemap=mobius,zscale=t=bt709:m=bt709:r=tv,format=yuv420p")
     chain.append(f"scale={W}:{H}:force_original_aspect_ratio=increase,"
-                 f"crop={W}:{H},setsar=1,fps=30,format=yuv420p")
+                 f"crop={W}:{H},setsar=1,fps={a.fps},format=yuv420p")
 
     with tempfile.TemporaryDirectory() as tmp:
         texts = []
@@ -73,7 +74,7 @@ def main():
         half = H // 2
         move = f"{half}*min(t/{a.open}\\,1)"
         graph = (f"[0:v]{','.join(chain)}[v];"
-                 f"color=black:s={W}x{half}:r=30,split[b1][b2];"
+                 f"color=black:s={W}x{half}:r={a.fps},split[b1][b2];"
                  f"[v][b1]overlay=x=0:y=-{move}:shortest=1[t];"
                  f"[t][b2]overlay=x=0:y={half}+{move}:shortest=1"
                  f"{''.join(',' + t for t in texts)},format=yuv420p[o]")
