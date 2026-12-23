@@ -69,7 +69,7 @@ def main():
                 f.write(line.strip())
             y = round(H * a.text_y + i * a.size * 1.22)
             texts.append(f"drawtext=fontfile='{a.font}':textfile='{path}':expansion=none:"
-                         f"fontsize={a.size}:fontcolor=white:borderw=2:bordercolor=black@0.55:"
+                         f"fontsize={a.size}:fontcolor=white:borderw=4:bordercolor=black:"
                          f"x=(w-text_w)/2:y={y}:y_align=font")
         half = H // 2
         move = f"{half}*min(t/{a.open}\\,1)"
