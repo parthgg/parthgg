@@ -109,7 +109,15 @@ static void netMesh(vector<float>&ph,int NX,int NY,int NZ,float h,V3 org,Mesh&m)
   vector<V3> nn=m.n;for(int it=0;it<2;it++){for(size_t t=0;t<m.idx.size();t+=3){V3 s=m.n[m.idx[t]]+m.n[m.idx[t+1]]+m.n[m.idx[t+2]];for(int e=0;e<3;e++)nn[m.idx[t+e]]+=s*.35f;}for(size_t i=0;i<n;i++)m.n[i]=nn[i]=norm(nn[i]);}
   for(auto&p:m.p)p=org+p*h;m.mat.assign(m.idx.size()/3,SYRUP);m.inst.assign(m.idx.size()/3,0);}
 static vector<float> SSD;static float VH=.055f,SPC=.055f;
-static void loadPour(string dir,int fr){char fn[512];snprintf(fn,512,"%s/p%04d.bin",dir.c_str(),fr);FILE*f=fopen(fn,"rb");int n=0;if(!f||fread(&n,4,1,f)!=1){fprintf(stderr,"no %s\n",fn);exit(1);}vector<uint16_t> q(n*3);if(n&&fread(q.data(),2,q.size(),f)!=q.size())exit(1);fclose(f);
+// First frame at which each 1 mm cell was touched by syrup. A viscous liquid leaves
+// a residual coat wherever it has run; the solver cannot resolve that thin a film.
+static vector<uint16_t> WET;static const int WX=216,WZ=132;
+static void buildWet(string dir){WET.assign((size_t)WX*WX*WZ,65535);char fn[512];
+  for(int fr=0;fr<420;fr++){snprintf(fn,512,"%s/p%04d.bin",dir.c_str(),fr);FILE*f=fopen(fn,"rb");int n=0;if(!f)break;if(fread(&n,4,1,f)!=1){fclose(f);break;}vector<uint16_t> q(n*3);size_t got=fread(q.data(),2,q.size(),f);fclose(f);if(got!=q.size())break;
+    #pragma omp parallel for
+    for(int i=0;i<n;i++){int a=q[i*3]/65535.f*216,b=q[i*3+1]/65535.f*216,c=q[i*3+2]/65535.f*216;
+      for(int x=max(0,a-1);x<=min(WX-1,a+1);x++)for(int y=max(0,b-1);y<=min(WX-1,b+1);y++)for(int z=max(0,c-1);z<=min(WZ-1,c+1);z++){auto&w=WET[((size_t)x*WX+y)*WZ+z];if(w>fr)w=fr;}}}}
+static void loadPour(string dir,int fr){if(WET.empty())buildWet(dir);char fn[512];snprintf(fn,512,"%s/p%04d.bin",dir.c_str(),fr);FILE*f=fopen(fn,"rb");int n=0;if(!f||fread(&n,4,1,f)!=1){fprintf(stderr,"no %s\n",fn);exit(1);}vector<uint16_t> q(n*3);if(n&&fread(q.data(),2,q.size(),f)!=q.size())exit(1);fclose(f);
   FM=Mesh();if(!n){FB.build(FM);return;}
   const float L=21.6f; // must match LX in sim_pour.cpp
   V3 org(-L/2,-L/2,0);int NX=L/VH+2,NZ=13.2f/VH+2;auto ID=[&](int i,int j,int k){return ((size_t)i*NX+j)*NZ+k;};size_t N=(size_t)NX*NX*NZ;
@@ -133,7 +141,8 @@ static void loadPour(string dir,int fr){char fn[512];snprintf(fn,512,"%s/p%04d.b
     #pragma omp parallel for
     for(int i=2;i<NX-2;i++)for(int j=2;j<NX-2;j++)for(int k=2;k<NZ-2;k++){size_t c=ID(i,j,k);float s=SSD[c];if(s>=del||s<-.32f)continue;V3 g(SSD[c+sx]-SSD[c-sx],SSD[c+sy]-SSD[c-sy],SSD[c+1]-SSD[c-1]);g=norm(g);
       V3 x=V3(i,j,k)+g*((del-s)/VH);int a=clampf(x.x,0,NX-2),b=clampf(x.y,0,NX-2),d=clampf(x.z,0,NZ-2);float u=x.x-a,v=x.y-b,w=x.z-d;size_t q=ID(a,b,d);auto Lz=[&](size_t q){return mixf(ph[q],ph[q+1],w);};
-      float e=mixf(mixf(Lz(q),Lz(q+sy),v),mixf(Lz(q+sx),Lz(q+sx+sy),v),u);p2[c]=s<0?e+max(0.f,-s-.18f)*1.5f:min(e,ph[c]);}
+      float e=mixf(mixf(Lz(q),Lz(q+sy),v),mixf(Lz(q+sx),Lz(q+sx+sy),v),u);p2[c]=s<0?e+max(0.f,-s-.18f)*1.5f:min(e,ph[c]);
+      int wa=x.x*VH*10,wb=x.y*VH*10,wc=x.z*VH*10;if(wa<WX&&wb<WX&&wc<WZ&&WET[((size_t)wa*WX+wb)*WZ+wc]<=fr)p2[c]=min(p2[c],max(s-.075f,-.05f)+(s<0?max(0.f,-s-.18f)*1.5f:0));}
     ph.swap(p2);};
   extend();
   // smoothing runs on a compact list of cells near the liquid; the film on the
