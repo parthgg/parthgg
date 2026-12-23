@@ -31,8 +31,20 @@ def calm(v,d,f):
     w=(.5*w)[:,None].astype('f4')
     for _ in range(45): v=v+w*(A@v-v); d=d+w*(A@d-d)
     return v,d
+def round_drop(v,f,keep):
+    """The free-falling drop is only ~8 grid cells wide, so it comes out faceted. While it is a separate, nearly
+    round body, replace its radius by a cubic fit over direction (drops the facets). keep<1 pulls
+    it towards a sphere, since the coarse grid exaggerates the drop's sag in flight."""
+    from scipy.sparse.csgraph import connected_components
+    n,l=connected_components(umbrella(f,len(v)),directed=False); c=np.bincount(l)
+    for k in np.flatnonzero(c>3000):
+        m=l==k; p=v[m]; o=p.mean(0); q=p-o; r=np.linalg.norm(q,axis=1)
+        if r.std()>.15*r.mean(): continue
+        u=q/r[:,None]; x,y,z=u.T; B=np.stack([a*b*c for i,a in enumerate((x,y,z,1+0*x)) for j,b in enumerate((x,y,z,1+0*x)) if j>=i for h,c in enumerate((x,y,z,1+0*x)) if h>=j],1)
+        t=B@np.linalg.lstsq(B,r,rcond=None)[0]; a=np.cbrt((r**3).mean()); v[m]=o+u*(a+keep*(t-a))[:,None]
+    return v
 def frame(i):
     global obj
-    z=np.load(f'{D}/m{i:04d}.npz'); v,d=calm(z['v']*U,z['d']*U,z['f']); setmesh(obj,v,z['f']); blur(obj,d)
+    z=np.load(f'{D}/m{i:04d}.npz'); v,d=calm(z['v']*U,z['d']*U,z['f']); v=round_drop(v,z['f'],min(1,.25+.75*max(0,(i-3)/5)**1.5)); setmesh(obj,v,z['f']); blur(obj,d)
     t=i/96; a=math.radians(-6+10*t); r=15.8+3.2*t
     aim(cam,(r*math.sin(a),-r*math.cos(a),5.6+.7*t),(0,0,1.0+.75*t)); cam.data.dof.focus_distance=r*.99
