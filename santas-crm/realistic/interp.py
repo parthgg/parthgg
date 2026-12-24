@@ -1,6 +1,8 @@
 import cv2, numpy as np
-_d=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); _d.setFinestScale(0); _d.setVariationalRefinementIterations(8)
-def _flow(a,b): return _d.calc(cv2.cvtColor(a,6),cv2.cvtColor(b,6),None)
+import threading; _tl=threading.local()  # the flow object keeps internal buffers, so each thread needs its own
+def _flow(a,b):
+    if not hasattr(_tl,'d'): _tl.d=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); _tl.d.setFinestScale(0); _tl.d.setVariationalRefinementIterations(8)
+    return _tl.d.calc(cv2.cvtColor(a,6),cv2.cvtColor(b,6),None)
 def between(a,b,ks):
     """frames at fractions ks between rendered neighbours a and b"""
     H,W=a.shape[:2]; X,Y=np.meshgrid(np.arange(W,dtype='f4'),np.arange(H,dtype='f4')); f,g=_flow(a,b),_flow(b,a)
