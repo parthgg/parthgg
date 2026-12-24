@@ -274,7 +274,7 @@ elif SH=='street':
         drive(f,(BX(f)+7,0,87.5+2.2*np.cos(4*np.pi*(ph-.47))),ft,lean=11,yaw=7*np.sin(2*np.pi*(ph+.05)),roll=3*np.sin(2*np.pi*(ph-.1)),up=arms(ph))
     fin(A);fin(B);endrun()
     def c(t,f):
-        X=BX(f);e=ease(t);T=np.array([X+7,0,17+39*e]);return np.array([X+34-60*e,-104-34*e,12+26*e])+shake(f,.4),T,np.array([X+5,-9,14+46*e]),1.2*np.sin(f*.3)
+        X=BX(f);e=ease(t);T=np.array([X+22,0,17+39*e]);return np.array([X+46-60*e,-104-34*e,12+26*e])+shake(f,.4),T,np.array([X+5,-9,14+46*e]),1.2*np.sin(f*.3)
     camera(c,35,3.2)
 elif SH=='leap':
     world(1.05,62);sun(82,34,6);runner(full=True);RUN.crophair();A=shoe.build(MT,True,'A');B=shoe.build(MT,True,'B')
@@ -310,7 +310,7 @@ elif SH=='run':
             ph=f/P+ph0+p;gx,gz,gd,gf,gs,gq=gait(ph);st=sm(-.02,.06,(ph+.5)%1-.5)*(1-sm(.30,.42,ph%1)) if ph%1<.5 else 0;ft['R' if mi>0 else 'L']=(o,BX(f)+gx,y,gz*1.1+.2-1.6*float(st),gd,gf,gq*1.2,0)
         q=f/P+ph0;drive(f,(BX(f)+7,0,87+2.4*np.cos(4*np.pi*(q-.47))),ft,lean=11,yaw=7*np.sin(2*np.pi*(q+.05)),roll=3*np.sin(2*np.pi*(q-.1)),up=arms(q))
     fin(A);fin(B);endrun()
-    def c(t,f):X=BX(f);e=ease(max(t,0)**1.45);u=ease(min(max(t,0)*1.45,1));return np.array([X-215+240*e,-125+17*e-34*np.sin(np.pi*e),46-31*e])+shake(f,.35),np.array([X+4+10*e,0,80-62*u]),np.array([X+2,-9,70-60*u])
+    def c(t,f):X=BX(f);e=ease(max(t,0)**1.45);u=ease(min(max(t,0)*1.45,1));return np.array([X-215+252*e,-125+9*e-34*np.sin(np.pi*e),46-31*e])+shake(f,.35),np.array([X+6+22*e,0,76-58*u]),np.array([X+2,-9,70-60*u])
     camera(c,32,3.5)
 elif SH=='hero':
     world(.62,185);sun(-155,30,5.4,(1,.87,.72));A=shoe.build(MT,False,'A');B=shoe.build(MT,False,'B')
