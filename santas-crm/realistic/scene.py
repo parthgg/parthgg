@@ -2,7 +2,7 @@
 usage: python scene.py OUTDIR WxH SAMPLES frame[,frame] | start:end:step"""
 import bpy, math, random, sys, os
 from mathutils import Vector, Matrix, Euler
-out,res,spp,fr=sys.argv[1:5]; HERE=os.path.dirname(os.path.abspath(__file__)); FPS=24
+out,res,spp,fr=sys.argv[1:5]; HERE=os.path.dirname(os.path.abspath(__file__)); FPS=60
 random.seed(4); U=random.uniform
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene; col=sc.collection
@@ -31,9 +31,39 @@ def noise_bump(nt,p,scale,strength,dist=.02,stretch=(1,1,1),detail=6):
     no=nt.nodes.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value=scale; no.inputs['Detail'].default_value=detail
     b=nt.nodes.new('ShaderNodeBump'); b.inputs['Strength'].default_value=strength; b.inputs['Distance'].default_value=dist
     nt.links.new(tc.outputs['Object'],mp.inputs[0]); nt.links.new(mp.outputs[0],no.inputs['Vector']); nt.links.new(no.outputs[0],b.inputs['Height']); nt.links.new(b.outputs[0],p.inputs['Normal']); return no
+def nd(nt,kind,**k):
+    x=nt.nodes.new('ShaderNode'+kind)
+    for a,v in k.items():
+        if hasattr(x,a): setattr(x,a,v)
+        else: x.inputs[a].default_value=v
+    return x
+def noise(nt,stretch,scale=1,detail=8,src=None,**k):
+    m=nd(nt,'VectorMath',operation='MULTIPLY'); m.inputs[1].default_value=stretch
+    nt.links.new(src or nd(nt,'TexCoord').outputs['Object'],m.inputs[0]); q=nd(nt,'TexNoise',Scale=scale,Detail=detail,**k); nt.links.new(m.outputs[0],q.inputs['Vector']); return q.outputs[0]
+def ramp(nt,x,a,b,lo,hi):
+    q=nd(nt,'MapRange',clamp=True); nt.links.new(x,q.inputs[0])
+    for i,v in enumerate((a,b,lo,hi)): q.inputs[i+1].default_value=v
+    return q.outputs[0]
+def times(nt,col,fac):
+    q=nd(nt,'VectorMath',operation='SCALE'); nt.links.new(col,q.inputs[0]); nt.links.new(fac,q.inputs['Scale']); return q.outputs[0]
+def bumps(nt,p,*hs):
+    prev=None
+    for h,st,di in hs:
+        b=nd(nt,'Bump',Strength=st,Distance=di); nt.links.new(h,b.inputs['Height'])
+        if prev: nt.links.new(prev,b.inputs['Normal'])
+        prev=b.outputs[0]
+    nt.links.new(prev,p.inputs['Normal'])
+def crease(nt,scale):
+    v=nd(nt,'TexVoronoi',feature='DISTANCE_TO_EDGE',Scale=scale); w=nd(nt,'VectorMath',operation='ADD'); tc=nd(nt,'TexCoord').outputs['Object']
+    nt.links.new(tc,w.inputs[0]); nn=nd(nt,'TexNoise',Scale=1.3); nt.links.new(tc,nn.inputs['Vector']); nt.links.new(nn.outputs[1],w.inputs[1]); nt.links.new(w.outputs[0],v.inputs['Vector']); return ramp(nt,v.outputs[0],0,.09,0,1)
 def paper(n,img,rough=.75,bs=22,bk=.16):
     m,nt,p=mat(n,rough=rough); t=nt.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(f'{HERE}/tex/{img}.png'); t.extension='EXTEND'
-    nt.links.new(t.outputs[0],p.inputs['Base Color']); noise_bump(nt,p,bs,bk,.02); return m
+    card=img=='card'; fib=noise(nt,(9,42,20),2,10); st=noise(nt,(1,1,1),1.1,6); sp=noise(nt,(1,1,1),38,3)
+    c=times(nt,t.outputs[0],ramp(nt,st,.35,.68,1.0,.96 if card else .74)); c=times(nt,c,ramp(nt,sp,.62,.74,1,.97 if card else .80)); c=times(nt,c,ramp(nt,fib,.3,.7,.96,1.03)); nt.links.new(c,p.inputs['Base Color'])
+    nt.links.new(ramp(nt,fib,.3,.7,rough-.12,rough+.12),p.inputs['Roughness'])
+    hs=[(fib,.10 if card else .30,.012),(noise(nt,(1,1,1),60,4),.06 if card else .16,.01)]
+    if not card and img[:3]!='tag': hs.append((crease(nt,.75),.30,.03))
+    bumps(nt,p,*hs); return m
 def emis(n,c,s):
     m,nt,p=mat(n,(0,0,0)); p.inputs['Emission Color'].default_value=(*c,1); p.inputs['Emission Strength'].default_value=s; m.cycles.emission_sampling='NONE'; return m,p.inputs['Emission Strength']
 wood,nt,p=mat('wood',rough=.42)
@@ -42,15 +72,24 @@ sc0=nt.nodes.new('ShaderNodeVectorMath'); sc0.operation='SCALE'; sc0.inputs[0].d
 nt.links.new(tc.outputs['Object'],mul.inputs[0]); nt.links.new(mul.outputs[0],ad.inputs[0]); nt.links.new(sc0.outputs[0],ad.inputs[1])
 n1=nt.nodes.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value=1.1; n1.inputs['Detail'].default_value=9; n1.inputs['Distortion'].default_value=1.4; nt.links.new(ad.outputs[0],n1.inputs['Vector'])
 cr=nt.nodes.new('ShaderNodeValToRGB'); e=cr.color_ramp.elements; e[0].position=.3; e[0].color=(.045,.018,.008,1); e[1].position=.72; e[1].color=(.27,.125,.052,1); nt.links.new(n1.outputs[0],cr.inputs[0]); nt.links.new(cr.outputs[0],p.inputs['Base Color'])
-bp=nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.35; bp.inputs['Distance'].default_value=.03; nt.links.new(n1.outputs[0],bp.inputs['Height']); nt.links.new(bp.outputs[0],p.inputs['Normal'])
+
+A=ad.outputs[0]; pore=noise(nt,(2.2,14,14),2.2,8,A); wear=noise(nt,(1,.5,.5),1.4,7,A); scr=noise(nt,(.5,26,26),1.3,3,A,Distortion=.6)
+line=ramp(nt,scr,.69,.73,0,1); c=times(nt,cr.outputs[0],ramp(nt,pore,.32,.62,.42,1.22)); c=times(nt,c,ramp(nt,wear,.3,.7,.72,1.25)); c=times(nt,c,ramp(nt,line,0,1,1,1.7)); nt.links.new(c,p.inputs['Base Color'])
+nt.links.new(ramp(nt,wear,.3,.72,.20,.58),p.inputs['Roughness']); p.inputs['Coat Weight'].default_value=.25; p.inputs['Coat Roughness'].default_value=.22
+bumps(nt,p,(n1.outputs[0],.35,.03),(pore,.38,.014),(line,-.25,.01))
 pine,nt,p=mat('pine',(.018,.075,.022),.5,Specular_IOR_Level=.4)
 oi=nt.nodes.new('ShaderNodeObjectInfo'); cr=nt.nodes.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color=(.022,.095,.022,1); cr.color_ramp.elements[1].color=(.070,.20,.040,1); nt.links.new(oi.outputs['Random'],cr.inputs[0]); nt.links.new(cr.outputs[0],p.inputs['Base Color'])
 bark,_,_=mat('bark',(.06,.03,.015),.9)
 gold,_,_=mat('gold',(.85,.55,.2),.22,Metallic=1.0)
 satin,nt,_p=mat('satin',(.50,.012,.016),.33,Sheen_Weight=.5,Anisotropic=.5)
-kraft,nt,p=mat('kraft',(.40,.255,.14),.7); noise_bump(nt,p,3,.4,.03)
-green,nt,p=mat('greenpaper',(.012,.13,.045),.42,Coat_Weight=.25); noise_bump(nt,p,1.6,.35,.05)
-blue,nt,p=mat('bluepaper',(.008,.09,.34),.4,Coat_Weight=.25); noise_bump(nt,p,1.6,.35,.05)
+nt=satin.node_tree; wv=nd(nt,'TexWave',Scale=26); nt.links.new(nd(nt,'TexCoord').outputs['Object'],wv.inputs['Vector']); bumps(nt,_p,(wv.outputs[1],.10,.006),(noise(nt,(1,1,1),2.4,3),.25,.03))
+def wrap(n,c,print_c,scale,r0,rough,metal=1):
+    m,nt,p=mat(n,c,rough,Coat_Weight=.3); uv=nd(nt,'TexCoord').outputs['UV']; vo=nd(nt,'TexVoronoi',voronoi_dimensions='2D',Scale=scale,Randomness=.35); nt.links.new(uv,vo.inputs['Vector'])
+    d=ramp(nt,vo.outputs[0],r0,r0+.03,1,0); mx=nd(nt,'Mix',data_type='RGBA'); nt.links.new(d,mx.inputs[0]); cs=[q for q in mx.inputs if q.type=='RGBA']; cs[0].default_value=(*c,1); cs[1].default_value=(*print_c,1)
+    fib=noise(nt,(1,1,1),30,8); out=[q for q in mx.outputs if q.type=='RGBA'][0]; nt.links.new(times(nt,out,ramp(nt,fib,.3,.7,.80,1.12)),p.inputs['Base Color'])
+    if metal: nt.links.new(d,p.inputs['Metallic'])
+    bumps(nt,p,(crease(nt,.55),.35,.03),(noise(nt,(1,1,1),1.3,3),.35,.05),(fib,.10,.008)); return m
+kraft=wrap('kraft',(.36,.22,.115),(.62,.52,.38),2.3,.13,.72,0); green=wrap('greenpaper',(.010,.095,.035),(.83,.55,.2),2.6,.12,.38); blue=wrap('bluepaper',(.008,.065,.26),(.80,.78,.72),3.2,.10,.38)
 wax,_,_=mat('sealwax',(.42,.01,.012),.28,Coat_Weight=.5)
 cwax,_,_=mat('candle',(.85,.74,.55),.5,Subsurface_Weight=.6,Emission_Color=(1,.42,.12),Emission_Strength=.12)
 twine,nt,p=mat('twine',(.55,.36,.18),.9); noise_bump(nt,p,60,.8,.02)
@@ -59,7 +98,8 @@ cocoa,_,_=mat('cocoa',(.09,.035,.015),.25)
 mallow,_,_=mat('mallow',(.9,.86,.8),.8)
 wall,nt,p=mat('wall',(.030,.035,.045),.9)
 def ball(n,c): return mat(n,c,.12,Metallic=.85,Coat_Weight=1.0)[0]
-balls=[ball('bR',(.55,.012,.015)),ball('bG',(.85,.52,.18)),ball('bN',(.02,.42,.05)),ball('bB',(.01,.16,.72))]
+gl,glnt,glp=mat('glit',(.85,.52,.18),.25,Metallic=1.0); bumps(glnt,glp,(noise(glnt,(1,1,1),55,2),1.0,.05))
+balls=[ball('bR',(.55,.012,.015)),gl,ball('bN',(.02,.42,.05)),ball('bB',(.01,.16,.72))]
 bulb,bulbS=emis('bulb',(1,.55,.2),0); star,starS=emis('star',(1,.62,.25),0); star.node_tree.nodes
 for x in star.node_tree.nodes:
     if x.type=='BSDF_PRINCIPLED': x.inputs['Base Color'].default_value=(.8,.5,.18,1); x.inputs['Metallic'].default_value=.9; x.inputs['Roughness'].default_value=.3
@@ -67,7 +107,11 @@ flame,flameS=emis('flame',(1,.46,.11),15); bok,_=emis('bokeh',(1,.50,.18),16)
 # ---------- primitives
 def boxme(n,x,y,z,m): 
     X,Y,Z=x/2,y/2,z/2; v=[(a,b,c) for a in(-X,X) for b in(-Y,Y) for c in(-Z,Z)]
-    return mesh(n,v,[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],m)
+    me=mesh(n,v,[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],m); l=me.uv_layers.new()
+    for q in me.polygons:
+        ax=max(range(3),key=lambda i:abs(q.normal[i])); k=[i for i in range(3) if i!=ax]
+        for li in q.loop_indices: co_=v[me.loops[li].vertex_index]; l.data[li].uv=(co_[k[0]],co_[k[1]])
+    return me
 def lathe(n,pr,m,seg=48):
     v=[];f=[]
     for r,z in pr:
@@ -76,11 +120,11 @@ def lathe(n,pr,m,seg=48):
         for i in range(seg): k=(i+1)%seg; f.append((j*seg+i,j*seg+k,(j+1)*seg+k,(j+1)*seg+i))
     return mesh(n,v,f,m,True)
 def sph(n,m,r=1,seg=32): return lathe(n,[(max(1e-4,r*math.sin(math.pi*i/20)),-r*math.cos(math.pi*i/20)) for i in range(21)],m,seg)
-def sheet(n,w,h,m,curl=.0,g=24,seed=0):
+def sheet(n,w,h,m,curl=.0,g=24,seed=0,fold=0):
     v=[];uv=[];f=[]
     for j in range(g+1):
         for i in range(g+1):
-            x,y=i/g-.5,j/g-.5; z=curl*(1.6*abs(x*y)*2+.6*x*x+.28*math.sin(7*x+seed)*math.cos(5*y+seed)*.4); v.append((x*w,y*h,z)); uv.append((i/g,j/g))
+            x,y=i/g-.5,j/g-.5; z=curl*(1.6*abs(x*y)*2+.6*x*x+.28*math.sin(7*x+seed)*math.cos(5*y+seed)*.4); z+=fold*(abs(((y*3+.5)%1)-.5)*2) if fold else 0; v.append((x*w,y*h,z)); uv.append((i/g,j/g))
     for j in range(g):
         for i in range(g): a=j*(g+1)+i; f.append((a,a+1,a+g+2,a+g+1))
     return mesh(n,v,f,m,True,uv)
@@ -99,8 +143,11 @@ ob(mesh('wall',[(-40,WY,-8),(40,WY,-8),(40,WY,40),(-40,WY,40)],[(0,1,2,3)],wallm
 ob(boxme('wains',80,.2,8.4,panel),(0,WY-.1,-1.4)); bevel(ob(boxme('rail',80,.55,.34,trim),(0,WY-.2,2.95)),.08)
 for i in range(-9,10): bevel(ob(boxme('pn',2.5,.16,2.1,panel),(i*3.1,WY-.24,1.35)),.07)
 # window with moonlit panes
-glow,_=emis('night',(.10,.22,.62),1.5); wx,wz=-8.2,8.2
-ob(boxme('pane',4.6,.05,6.6,glow),(wx,WY-.06,wz))
+glow,gs=emis('night',(1,1,1),1.6); wx,wz=-8.2,8.2; nt=glow.node_tree; ti=nd(nt,'TexImage'); ti.image=bpy.data.images.load(f'{HERE}/tex/night.png'); nt.links.new(ti.outputs[0],next(x for x in nt.nodes if x.type=='BSDF_PRINCIPLED').inputs['Emission Color'])
+pane=sheet('pane',4.6,6.6,glow,0,1); ob(pane,(wx,WY-.06,wz),(math.pi/2,0,0))
+snowm,_,_=mat('snow',(.75,.82,.92),.6,Subsurface_Weight=.3); ss=sph('sn',snowm,1,20)
+for zz in(-3.18,-1.09,1.21):
+    for i in range(11): ob(ss,(wx-2.3+i*.46,WY-.24,wz+zz),s=(U(.26,.42),.13,U(.07,.15)))
 for dx,dz,a,b in((0,3.4,5.4,.4),(0,-3.4,5.8,.45),(-2.5,0,.4,7),(2.5,0,.4,7),(0,0,.16,6.6),(-1.2,0,.1,6.6),(1.2,0,.1,6.6),(0,1.15,4.6,.12),(0,-1.15,4.6,.12)): bevel(ob(boxme('fr',a,.3,b,trim),(wx+dx,WY-.2-(.05 if a<b else 0),wz+dz)),.04)
 # string lights swagged along the wall
 bs=sph('bk',bok,.10,14); SW=[]
@@ -126,6 +173,9 @@ def branch(seed,L=1.0):
     me=bpy.data.meshes.new('br'); me.from_pydata([tuple(x) for x in v],[],fa); me.materials.append(pine); me.materials.append(bark); me.polygons.foreach_set('material_index',mi); return me
 BR=[branch(i) for i in range(5)]
 TX,TY,TH=1.0,5.4,9.2; tips=[]
+for i in range(64):
+    x=-15+i*.42; ob(BR[i%5],(x,WY-.55,3.25+.12*math.sin(i*.7)),(U(-.6,.6),U(-.25,.15),U(-.5,.5)+(math.pi if i%2 else 0)),U(.8,1.15))
+    if i%3==0: ob(bs,(x,WY-.95,3.2+U(-.2,.25)),s=.8)
 ob(lathe('trunk',[(.22,0),(.17,3),(.02,TH-.2)],bark,12),(TX,TY,0))
 ob(lathe('pot',[(.01,0),(.75,0),(.95,1.0),(1.0,1.05),(.9,1.05),(.85,.9),(.01,.9)],kraft),(TX,TY,0))
 n=430
@@ -133,8 +183,8 @@ for i in range(n):
     h=((i+.5)/n)**.72; z=TH-.35-h*(TH-1.6); R=(.28+h*3.0)*U(.86,1.08); a=i*2.39996+U(-.2,.2); up=.55-.62*h+U(-.12,.12)
     o=ob(BR[i%5],(TX,TY,z),(U(-.5,.5),-up,a),max(.45,R)); o.scale=(max(.45,R),max(.55,min(R,1.7)),max(.55,min(R,1.7)))
     d=Vector((math.cos(a)*math.cos(up),math.sin(a)*math.cos(up),math.sin(up))); tips.append((Vector((TX,TY,z))+d*max(.45,R),h,a))
-bm=sph('bulbm',bulb,.045,10); lights=[]; rs=random.Random(11); mixd=tips[4:]; rs.shuffle(mixd)
-for q,h,a in mixd[:150]: lights.append((ob(bm,q+Vector((0,0,-.03))),h))
+bm=sph('bulbm',bulb,.045,10); lights=[]; sock,_,_=mat('sock',(.01,.04,.015),.35); sk=lathe('sock',[(.001,.10),(.03,.10),(.034,.02),(.028,0)],sock,8); rs=random.Random(11); mixd=tips[4:]; rs.shuffle(mixd)
+for q,h,a in mixd[:150]: lights.append((ob(bm,q+Vector((0,0,-.03))),h)); ob(sk,q+Vector((0,0,.0)))
 spread=[]
 for x in mixd[150:]:
     if x[1]>.1 and all((x[0]-y[0]).length>1.0 for y in spread): spread.append(x)
@@ -175,13 +225,26 @@ for i,(x,y) in enumerate(((-.15,-2.45),(3.85,-2.6),(4.35,-2.2))): ob(bb[(0,1,2)[
 def candle(x,y,h,r=.42):
     ob(lathe('dish',[(.01,.02),(.85,.02),(1.0,.16),(1.04,.16),(.9,-.0),(.01,0)],gold),(x,y,.01))
     ob(lathe('wax',[(.01,h-.10),(r*.55,h-.09),(r*.85,h-.01),(r,h-.02),(r*1.02,h*.5),(r*1.05,.03),(.01,.03)],cwax),(x,y,0))
+    for i in range(9):
+        a=U(0,6.28); L=U(.10,.42)*min(h,2)/2; ob(sph('drip',cwax,1,12),(x+math.cos(a)*r*1.0,y+math.sin(a)*r*1.0,h-.05-L),s=(.045,.045,L))
     tube('wick',[(x,y,h-.1),(x+.01,y,h+.1)],.016,bark)
     f=ob(lathe('fl',[(.002,0),(.055,.05),(.085,.14),(.07,.27),(.03,.42),(.002,.55)],flame,20),(x,y,h+.04)); f.visible_shadow=False
     l=bpy.data.lights.new('cl','POINT'); l.color=(1,.50,.20); l.shadow_soft_size=.12; o=link(bpy.data.objects.new('cl',l)); o.location=(x,y,h+.35); return f,l
 C1=candle(-10.9,1.55,1.9); C2=candle(-2.9,-.6,2.5); C3=candle(-3.9,.5,1.6)
+C4=candle(-.75,-5.2,1.45)
+cone_m,nt,p=mat('pcone',(.13,.06,.028),.7); bumps(nt,p,(noise(nt,(1,1,1),14,5),.5,.02)); scale_me=sph('pcs',cone_m,1,8)
+def pinecone(x,y,s,rz):
+    M=Matrix.Translation((x,y,.30*s))@Euler((0,1.35,rz)).to_matrix().to_4x4()
+    for i in range(70):
+        u=i/70; a=i*2.39996; rr=.34*math.sin(math.pi*(.12+.80*u))**.8*s; o=ob(scale_me); o.matrix_world=M@Matrix.Translation((rr*math.cos(a)*.8,rr*math.sin(a)*.8,(u-.5)*.95*s))@Euler((0,1.05-.5*u,0)).to_matrix().to_4x4().__class__.Rotation(a,4,'Z')@Matrix.Rotation(.9-.6*u,4,'Y')@Matrix.Diagonal((.13*s,.10*s,.028*s,1))
+for q in((4.6,-4.6,1.0,.6),(-1.0,-4.5,.9,2.2),(-6.0,.6,1.0,1.0),(3.0,-7.6,.9,-.5)): pinecone(*q)
+for x,y,rz,ss_ in((4.9,-5.2,2.4,1.6),(-1.2,-5.2,.6,1.5),(3.6,-8.0,2.9,1.4),(-.1,-6.5,.2,1.3),(-5.8,1.2,.4,1.6),(-6.3,-2.9,1.0,1.3)): ob(BR[int(abs(x*3))%5],(x,y,.12),(U(-.3,.3),0,rz),ss_)
+for i,(x,y) in enumerate(((4.4,-5.6),(-.6,-5.0),(2.6,-8.2),(-1.6,-3.9),(-5.6,-.2),(5.6,-3.4))): ob(bb[i%4],(x,y,.27)); ob(cap,(x-.0,y,.52))
+dust,_=emis('dust',(1,.72,.42),1.6); dm=sph('dm',dust,.008,8); MOTES=[(ob(dm),(U(-12,6),U(-8.5,4),U(.8,7)),U(0,6.28)) for _ in range(90)]
+MOTES=[m for m in MOTES if not(m[1][0]>-1 and m[1][1]<-1.2)]
 # ---------- letters desk set (around x=-9)
 LX,LY=-9,-1.2; envm=[paper('env','env'),paper('env2','env2')]
-ob(sheet('list',2.75,3.6,paper('list','list'),.16),(LX,LY,.40),(0,0,.07))
+ob(sheet('list',2.75,3.6,paper('list','list'),.16,48,0,.035),(LX,LY,.40),(0,0,.07))
 seal=lathe('seal',[(.001,.05),(.13,.05),(.15,.075),(.2,.07),(.225,.03),(.215,0)],wax,28); ENV=[]
 for i in range(46):
     x,y=LX+U(-4.6,4.6),LY+U(-3.3,4.3); 
@@ -199,7 +262,7 @@ M=Matrix.Translation((LX+1.15,LY-1.55,.66))@Euler((math.pi/2,0,-.75)).to_matrix(
 for o in g: o.matrix_world=M@o.matrix_basis
 mx,my=LX+2.35,LY+2.5
 ob(lathe('mug',[(.01,.4),(.62,.4),(.7,.5),(.74,1.0),(.75,1.78),(.71,1.82),(.67,1.78),(.66,1.0),(.01,1.0)],ceram),(mx,my,0)); ob(lathe('coc',[(.001,1.6),(.67,1.6)],cocoa),(mx,my,0))
-for i in range(6): bevel(ob(boxme('mm',.2,.2,.16,mallow),(mx+U(-.4,.4),my+U(-.4,.4),1.64),(U(-.3,.3),U(-.3,.3),U(0,3))),.05)
+for i in range(6): bevel(ob(lathe('mm',[(.001,-.09),(.07,-.09),(.095,-.07),(.105,-.03),(.105,.03),(.095,.07),(.07,.09),(.001,.09)],mallow,20),(mx+U(-.4,.4),my+U(-.4,.4),1.64),(U(-1.2,1.2),U(-.6,.6),U(0,3))),.002,1)
 # ---------- hanging tag, on its own twig in front of the tree
 GX,GY,GZ=-3.2,-5.6,3.6
 piv=link(bpy.data.objects.new('piv',None)); piv.location=(GX,GY,GZ+1.62)
@@ -223,8 +286,9 @@ for a in((GX-1.2,GY+.02,GZ+1.93,.10,1.9),(GX+1.35,GY+.1,GZ+2.05,3.35,1.7),(GX-.3
 # ---------- lights
 def area(n,loc,tgt,size,pw,c):
     l=bpy.data.lights.new(n,'AREA'); l.size=size; l.energy=pw; l.color=c; o=link(bpy.data.objects.new(n,l)); o.location=loc; o.rotation_euler=(Vector(tgt)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False; return l
-moon=area('moon',(-17,9,12),(-4,0,0),7,1500,(.42,.60,1)); key=area('key',(9,-11,11),(0,0,2),5,430,(1,.72,.46)); keyL=area('keyL',(-3,-7,8),(-9,-1,0),4,330,(1,.70,.42))
+moon=area('moon',(-17,9,12),(-4,0,0),7,1500,(.42,.60,1)); key=area('key',(9,-11,11),(0,0,2),5,270,(1,.70,.42)); keyL=area('keyL',(-3,-7,8),(-9,-1,0),4,215,(1,.68,.40))
 rim=area('rim',(9,11,9),(0,2,3),5,500,(1,.62,.32))
+area('cardl',(-2.2,-6.5,6.5),(1.9,-2,1.8),1.6,185,(1,.90,.78))
 fire=area('fire',(15,-3,2.5),(2,1,2),4,900,(1,.36,.10))
 for x in SW[1:8]:
     l=bpy.data.lights.new('sw','POINT'); l.color=(1,.55,.24); l.energy=30; l.shadow_soft_size=.6; link(bpy.data.objects.new('sw',l)).location=(x,WY-.9,9.7)
@@ -236,7 +300,7 @@ for z,pw in((2.0,300),(4.2,260),(6.4,170),(8.2,70)):
         l=bpy.data.lights.new('tl','POINT'); l.color=(1,.56,.24); l.shadow_soft_size=.5; o=link(bpy.data.objects.new('tl',l)); r=4.5-.40*z; o.location=(TX+r*math.cos(a-1.6),TY+r*math.sin(a-1.6),z); TL.append((l,pw,z/9))
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True
 for x in w.node_tree.nodes:
-    if x.type=='BACKGROUND': x.inputs[0].default_value=(.10,.14,.24,1); x.inputs[1].default_value=.12
+    if x.type=='BACKGROUND': x.inputs[0].default_value=(.10,.14,.24,1); x.inputs[1].default_value=.06
 # ---------- camera + timeline
 cam=bpy.data.cameras.new('c'); co=link(bpy.data.objects.new('c',cam)); sc.camera=co; cam.dof.use_dof=True; cam.dof.aperture_blades=0; cam.sensor_width=36
 cl=lambda x:max(0,min(1,x)); P=lambda t,a,b:cl((t-a)/(b-a)); sm=lambda x:x*x*x*(x*(6*x-15)+10); mix=lambda a,b,k:a+(b-a)*k
@@ -266,23 +330,24 @@ def state(t):
     for o in TAGSET: o.hide_render=t>14
     fl=lambda s:1+.10*math.sin(t*9+s)+.07*math.sin(t*23.7+s*3)+.05*math.sin(t*41+s)
     fire.energy=900*(1+.16*math.sin(t*7.3)+.10*math.sin(t*17.1+1)+.07*math.sin(t*31))
-    for i,(f,l) in enumerate((C1,C2,C3)):
-        l.energy=(95,70,45)[i]*fl(i*2); f.scale=(1,1,.92+.12*fl(i*2+1)); f.rotation_euler=(.05*math.sin(t*5+i),.06*math.sin(t*6.3+i),0)
+    for i,(f,l) in enumerate((C1,C2,C3,C4)):
+        l.energy=(135,100,64,48)[i]*fl(i*2); f.scale=(1,1,.92+.12*fl(i*2+1)); f.rotation_euler=(.05*math.sin(t*5+i),.06*math.sin(t*6.3+i),0)
+    for o,(x,y,z),q in MOTES: o.location=(x+.35*math.sin(t*.33+q),y+.3*math.cos(t*.27+q*2),z+.4*math.sin(t*.21+q*3))
     on=lambda h:sm(P(t,9.8+(1-h)*2.6,10.3+(1-h)*2.6))
     bulbS.default_value=30
     for o,h in lights: o.hide_render=on(h)<.02; o.scale=(max(.01,on(h)*(1+.10*math.sin(t*3+h*60))),)*3
     for l,pw,h in TL: l.energy=pw*on(1-h)
-    starS.default_value=.9*sm(P(t,12.5,13.2))
+    starS.default_value=.28*sm(P(t,12.5,13.2))
 # ---------- render
 sc.render.use_motion_blur=True; sc.render.motion_blur_shutter=.5
 W,H=map(int,res.split('x')); r=sc.render; r.engine='CYCLES'; r.resolution_x,r.resolution_y=W,H; r.use_persistent_data=True
-cy=sc.cycles; cy.device='CPU'; cy.samples=int(spp); cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.denoising_prefilter='FAST'
-cy.max_bounces=5; cy.diffuse_bounces=2; cy.glossy_bounces=3; cy.transmission_bounces=2; cy.sample_clamp_indirect=3; cy.sample_clamp_direct=40; cy.caustics_reflective=cy.caustics_refractive=False
-sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=.25
+cy=sc.cycles; cy.device='CPU'; cy.samples=int(spp); cy.use_adaptive_sampling=True; cy.adaptive_threshold=float(os.environ.get('TH','.03')); cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.denoising_prefilter=os.environ.get('PF','ACCURATE')
+cy.use_light_tree=os.environ.get('LT','1')=='1'; cy.max_bounces=5; cy.diffuse_bounces=2; cy.glossy_bounces=3; cy.transmission_bounces=2; cy.sample_clamp_indirect=3; cy.sample_clamp_direct=40; cy.caustics_reflective=cy.caustics_refractive=False
+sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=.38
 r.image_settings.file_format='PNG'; os.makedirs(out,exist_ok=True)
-frames=range(*map(int,fr.split(':'))) if ':' in fr else [int(float(x)*FPS) for x in fr.split(',')]
+frames=[int(x) for x in open(fr[1:]).read().split()] if fr[0]=='@' else range(*map(int,fr.split(':'))) if ':' in fr else [int(float(x)*FPS) for x in fr.split(',')]
 import time
 for i in frames:
     fn=f'{out}/{i:04d}.png'
-    if os.path.exists(fn) and ':' in fr: continue
+    if os.path.exists(fn) and fr[0]=='@': continue
     a=time.time(); sc.frame_set(i); state(i/FPS); cy.seed=i; r.filepath=fn; bpy.ops.render.render(write_still=True); print('FRAME',i,round(time.time()-a,1),flush=True)

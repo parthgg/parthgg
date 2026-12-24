@@ -33,7 +33,11 @@ arrangement of "Jingle Bells" (1857, public domain).
 
 ## Realistic cut (`santas-crm-realistic.mp4`)
 
-20 s, one unbroken camera move, ray-traced in Blender Cycles. Everything is modelled in
-`realistic/scene.py`: no stock, no generated video. `node textures.mjs` draws the printed
-papers, `python scene.py ../build/real 720x900 12 0:480:1` renders (needs `pip install bpy`,
-resumable), `python3 audio.py` makes the score, `./finish.sh` grades and encodes at 1080x1350, 24 fps.
+20 s, one unbroken camera move, 1080x1350 at 60 fps, ray-traced in Blender Cycles.
+Everything is modelled in `realistic/scene.py`: no stock, no generated video.
+`textures.mjs` draws the printed papers, `render.sh PYTHON` renders (resumable, needs
+`pip install bpy opencv-python-headless`), `audio.py` makes the score, `finish.py` assembles.
+
+About 490 frames are fully rendered: full resolution with 4-frame spacing where the camera is slow,
+720x900 with 1-2 frame spacing where it is fast. `interp.py` fills the rest by optical flow
+(37-42 dB against true renders).
