@@ -1,0 +1,1 @@
+{"name":"santas-crm","private":true,"type":"module","dependencies":{"@fontsource/caveat":"^5.3.1","@fontsource/sora":"^5.3.1","d3-geo":"^3.1.2","topojson-client":"^3.1.0","world-atlas":"^2.0.2"}}
