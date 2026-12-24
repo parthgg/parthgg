@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Anton;src:url(../banners/fonts/Anton.ttf)}
+@font-face{font-family:Mont;font-weight:500;src:url(../banners/fonts/mont2.ttf)}
+@font-face{font-family:Mont;font-weight:600;src:url(../banners/fonts/mont3.ttf)}
+@font-face{font-family:Mont;font-weight:800;src:url(../banners/fonts/mont4.ttf)}
+@font-face{font-family:Mont;font-weight:900;src:url(../banners/fonts/mont5.ttf)}
+@page{size:297mm 210mm;margin:0}
+:root{--ink:#0b3a26;--lime:#C8F31D;--deep:#06241a;--paper:#FBF7EC}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:297mm;height:210mm}
+.pg{position:relative;width:297mm;height:210mm;background:var(--paper);font-family:Mont;color:var(--ink);overflow:hidden}
+.frame{position:absolute;inset:7mm;border:2.2mm solid var(--ink);border-radius:3mm}
+.frame2{position:absolute;inset:11mm;border:.5mm solid var(--lime);border-radius:1.5mm}
+.c{position:absolute;left:0;right:0;text-align:center}
+.corner{position:absolute;width:16mm;height:16mm;border-color:var(--ink);border-style:solid}
+.paw{position:absolute;opacity:.07}
+.line{border-bottom:.35mm solid var(--ink)}
+.sig{position:absolute;bottom:22mm;width:62mm;text-align:center}
+.sig .l{border-top:.35mm solid var(--ink);padding-top:2.2mm;font-weight:800;font-size:3.1mm;letter-spacing:.12em}
+.sig .s{font-weight:500;font-size:2.8mm;margin-top:.8mm;color:#3d5a4b}
+</style></head><body><div class="pg">
+<div class="frame"></div><div class="frame2"></div>
+
+<!-- soft paw watermarks -->
+<svg class="paw" style="left:20mm;bottom:30mm;width:34mm;transform:rotate(-18deg)" viewBox="0 0 100 100"><g fill="#0b3a26"><ellipse cx="50" cy="66" rx="22" ry="18"/><ellipse cx="24" cy="38" rx="9" ry="12"/><ellipse cx="42" cy="24" rx="9" ry="12"/><ellipse cx="60" cy="24" rx="9" ry="12"/><ellipse cx="77" cy="38" rx="9" ry="12"/></g></svg>
+<svg class="paw" style="right:22mm;top:34mm;width:30mm;transform:rotate(20deg)" viewBox="0 0 100 100"><g fill="#0b3a26"><ellipse cx="50" cy="66" rx="22" ry="18"/><ellipse cx="24" cy="38" rx="9" ry="12"/><ellipse cx="42" cy="24" rx="9" ry="12"/><ellipse cx="60" cy="24" rx="9" ry="12"/><ellipse cx="77" cy="38" rx="9" ry="12"/></g></svg>
+
+<!-- header -->
+<div class="c" style="top:13.5mm"><img src="../banners/assets/FureverYouthFoundation-original-transparent.png" style="height:25mm"></div>
+<div class="c" style="top:40mm;font-weight:900;font-size:6.2mm;letter-spacing:.2em">FUREVER YOUTH FOUNDATION</div>
+<div class="c" style="top:48mm;font-weight:600;font-size:2.9mm;letter-spacing:.06em;color:#3d5a4b">Registered under the Societies Registration Act, 1860 &nbsp;·&nbsp; Reg. No. DIC/OL/SOCIETY/7573 of 2022-2023</div>
+<div class="c" style="top:54mm"><div style="display:inline-block;width:70mm;height:.4mm;background:var(--ink);opacity:.25"></div></div>
+
+<!-- title -->
+<div class="c" style="top:58mm;font-family:Anton;font-size:17mm;letter-spacing:.06em;line-height:1">CERTIFICATE</div>
+<div class="c" style="top:77mm"><span style="display:inline-block;background:var(--ink);color:var(--lime);font-weight:900;font-size:4.2mm;letter-spacing:.32em;padding:2mm 5mm 2mm 6.2mm;border-radius:1.5mm;transform:skewX(-9deg)">OF PARTICIPATION</span></div>
+
+<div class="c" style="top:93mm;font-weight:500;font-size:3.8mm;letter-spacing:.04em">This certificate is proudly presented to</div>
+<div class="c" style="top:100mm"><div class="line" style="display:inline-block;width:150mm;height:15mm;position:relative">
+  <div id="nm" style="position:absolute;left:0;right:0;bottom:2mm;font-family:Anton;font-size:11mm;letter-spacing:.03em;text-transform:uppercase"></div></div></div>
+
+<div class="c" style="top:121mm;font-weight:500;font-size:3.75mm;line-height:1.75;padding:0 30mm">
+for participating in <b style="font-weight:800">Run Furever – A Community Marathon</b>, completing the
+<span class="line" style="display:inline-block;width:20mm;text-align:center;font-weight:800" id="ds">&nbsp;</span> run<br>
+held on <b style="font-weight:800;white-space:nowrap">Sunday, 20 December 2026</b> at Leisure Valley, Sector 10, Chandigarh,<br>
+and running for a safer tomorrow for the stray animals of our city.
+</div>
+
+<!-- bottom -->
+<div class="sig" style="left:30mm"><div class="l">AUTHORISED SIGNATORY</div><div class="s">Furever Youth Foundation</div></div>
+<div class="sig" style="right:30mm"><div class="l">EVENT DIRECTOR</div><div class="s">Run Furever 2026</div></div>
+
+<div class="c" style="bottom:17mm">
+ <div style="display:inline-flex;flex-direction:column;align-items:center">
+  <div style="width:36mm;height:36mm;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.2mm var(--paper),0 0 0 1.6mm var(--lime)">
+   <img src="../banners/assets/RunFurever-3D-wordmark-transparent.png" style="width:27mm">
+  </div>
+  <div style="margin-top:2.6mm;font-weight:900;font-size:2.7mm;letter-spacing:.3em">YOUR RUN. THEIR LIFE.</div>
+ </div>
+</div>
+</div>
+<script>
+const q=new URLSearchParams(location.search);
+if(q.get('n'))document.getElementById('nm').textContent=q.get('n');
+if(q.get('d'))document.getElementById('ds').textContent=q.get('d');
+</script>
+</body></html>
