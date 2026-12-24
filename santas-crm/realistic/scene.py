@@ -1,6 +1,7 @@
 """Santa's CRM, realistic cut. Everything is modelled here; 1 unit = 10 cm.
 usage: python scene.py OUTDIR WxH SAMPLES frame[,frame] | start:end:step"""
 import bpy, math, random, sys, os
+import numpy as np
 from mathutils import Vector, Matrix, Euler
 out,res,spp,fr=sys.argv[1:5]; HERE=os.path.dirname(os.path.abspath(__file__)); FPS=60
 random.seed(4); U=random.uniform
@@ -91,7 +92,10 @@ def wrap(n,c,print_c,scale,r0,rough,metal=1):
     bumps(nt,p,(crease(nt,.55),.35,.03),(noise(nt,(1,1,1),1.3,3),.35,.05),(fib,.10,.008)); return m
 kraft=wrap('kraft',(.36,.22,.115),(.62,.52,.38),2.3,.13,.72,0); green=wrap('greenpaper',(.010,.095,.035),(.83,.55,.2),2.6,.12,.38); blue=wrap('bluepaper',(.008,.065,.26),(.80,.78,.72),3.2,.10,.38)
 wax,_,_=mat('sealwax',(.42,.01,.012),.28,Coat_Weight=.5)
-cwax,_,_=mat('candle',(.85,.74,.55),.5,Subsurface_Weight=.6,Emission_Color=(1,.42,.12),Emission_Strength=.12)
+cwax,nt,p=mat('candle',(.85,.74,.55),.45,Subsurface_Weight=.6,Emission_Color=(1,.36,.085)); sx=nd(nt,'SeparateXYZ'); nt.links.new(nd(nt,'TexCoord').outputs['Generated'],sx.inputs[0]); q=nd(nt,'Math',operation='POWER'); q.inputs[1].default_value=2.6; nt.links.new(ramp(nt,sx.outputs[2],.35,1,0,1.0),q.inputs[0]); q2=nd(nt,'Math',operation='MULTIPLY'); q2.inputs[1].default_value=.95; nt.links.new(q.outputs[0],q2.inputs[0]); nt.links.new(q2.outputs[0],p.inputs['Emission Strength']); bumps(nt,p,(noise(nt,(1,1,1),3.5,5),.18,.03)); cwax.cycles.emission_sampling='NONE'
+dripm,_,_=mat('drip',(.85,.74,.55),.35,Subsurface_Weight=.6,Emission_Color=(1,.40,.11),Emission_Strength=.62); dripm.cycles.emission_sampling='NONE'
+melt,_,_=mat('melt',(.80,.52,.24),.05,Coat_Weight=1.0,Emission_Color=(1,.38,.07),Emission_Strength=.30); melt.cycles.emission_sampling='NONE'
+char,_,_=mat('char',(.012,.009,.007),.95); ember,_=emis('ember',(1,.13,.008),.9)
 twine,nt,p=mat('twine',(.55,.36,.18),.9); noise_bump(nt,p,60,.8,.02)
 ceram,_,_=mat('ceramic',(.75,.70,.62),.18,Coat_Weight=.4)
 cocoa,_,_=mat('cocoa',(.09,.035,.015),.25)
@@ -103,7 +107,17 @@ balls=[ball('bR',(.55,.012,.015)),gl,ball('bN',(.02,.42,.05)),ball('bB',(.01,.16
 bulb,bulbS=emis('bulb',(1,.55,.2),0); star,starS=emis('star',(1,.62,.25),0); star.node_tree.nodes
 for x in star.node_tree.nodes:
     if x.type=='BSDF_PRINCIPLED': x.inputs['Base Color'].default_value=(.8,.5,.18,1); x.inputs['Metallic'].default_value=.9; x.inputs['Roughness'].default_value=.3
-flame,flameS=emis('flame',(1,.46,.11),15); bok,_=emis('bokeh',(1,.50,.18),16)
+def flame_mat(n,strength,edge,stops):
+    """glowing gas: see-through at the rim and base, colour and density vary with height (u = 0..1)"""
+    m=bpy.data.materials.new(n); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); L=nt.links.new
+    uv=nd(nt,'SeparateXYZ'); L(nd(nt,'TexCoord').outputs['UV'],uv.inputs[0]); c=nd(nt,'ValToRGB'); e=c.color_ramp.elements
+    while len(e)<len(stops): e.new(.5)
+    for q,(u,rgb,a) in zip(e,stops): q.position=u; q.color=(*rgb,a)
+    L(uv.outputs[1],c.inputs[0]); f=nd(nt,'LayerWeight',Blend=.5); inv=nd(nt,'Math',operation='SUBTRACT'); inv.inputs[0].default_value=1; L(f.outputs['Facing'],inv.inputs[1])
+    pw=nd(nt,'Math',operation='POWER'); pw.inputs[1].default_value=edge; L(inv.outputs[0],pw.inputs[0]); al=nd(nt,'Math',operation='MULTIPLY'); L(pw.outputs[0],al.inputs[0]); L(c.outputs[1],al.inputs[1])
+    em=nd(nt,'Emission',Strength=strength); L(c.outputs[0],em.inputs[0]); mx=nd(nt,'MixShader'); L(al.outputs[0],mx.inputs[0]); L(nd(nt,'BsdfTransparent').outputs[0],mx.inputs[1]); L(em.outputs[0],mx.inputs[2]); L(mx.outputs[0],nd(nt,'OutputMaterial').inputs[0]); m.cycles.emission_sampling='NONE'; return m
+flameO=flame_mat('flameO',2.6,1.5,[(0,(.04,.13,.7),.16),(.10,(.10,.12,.45),.12),(.20,(1,.26,.03),.42),(.38,(1,.40,.07),.78),(.72,(1,.42,.08),.85),(1,(1,.25,.03),.25)])
+flameI=flame_mat('flameI',7.5,1.1,[(0,(.4,.2,.1),0),(.12,(1,.36,.06),.06),(.27,(1,.52,.14),.60),(.55,(1,.66,.28),1),(.82,(1,.60,.20),.9),(1,(1,.42,.08),.2)]); bok,_=emis('bokeh',(1,.50,.18),16)
 # ---------- primitives
 def boxme(n,x,y,z,m): 
     X,Y,Z=x/2,y/2,z/2; v=[(a,b,c) for a in(-X,X) for b in(-Y,Y) for c in(-Z,Z)]
@@ -225,11 +239,25 @@ for i,(x,y) in enumerate(((-.15,-2.45),(3.85,-2.6),(4.35,-2.2))): ob(bb[(0,1,2)[
 def candle(x,y,h,r=.42):
     ob(lathe('dish',[(.01,.02),(.85,.02),(1.0,.16),(1.04,.16),(.9,-.0),(.01,0)],gold),(x,y,.01))
     ob(lathe('wax',[(.01,h-.10),(r*.55,h-.09),(r*.85,h-.01),(r,h-.02),(r*1.02,h*.5),(r*1.05,.03),(.01,.03)],cwax),(x,y,0))
-    for i in range(9):
-        a=U(0,6.28); L=U(.10,.42)*min(h,2)/2; ob(sph('drip',cwax,1,12),(x+math.cos(a)*r*1.0,y+math.sin(a)*r*1.0,h-.05-L),s=(.045,.045,L))
-    tube('wick',[(x,y,h-.1),(x+.01,y,h+.1)],.016,bark)
-    f=ob(lathe('fl',[(.002,0),(.055,.05),(.085,.14),(.07,.27),(.03,.42),(.002,.55)],flame,20),(x,y,h+.04)); f.visible_shadow=False
-    l=bpy.data.lights.new('cl','POINT'); l.color=(1,.50,.20); l.shadow_soft_size=.12; o=link(bpy.data.objects.new('cl',l)); o.location=(x,y,h+.35); return f,l
+    ob(lathe('melt',[(.001,h-.075),(r*.62,h-.072)],melt),(x,y,0))
+    W=[(x+.045*(q/8)**2,y-.02*(q/8)**2,h-.10+.215*q/8) for q in range(9)]; tube('wick',W,.018,char); tube('ember',W[7:],.0185,ember)
+    parts=[]
+    for m,sc_,z0,H in((flameO,1.0,.0,.74),(flameI,.66,.075,.60)):
+        n,sg=30,24; v=[];uv=[];f=[]
+        for a in range(n+1):
+            u=a/n; w=.118*sc_*(math.sin(math.pi*min(1,u**.62))**.85*(1-.28*u)+.004)
+            for b in range(sg): q=b*2*math.pi/sg; v.append((w*math.cos(q),w*math.sin(q),z0+H*u)); uv.append((b/sg,u))
+        for a in range(n):
+            for b in range(sg): k=(b+1)%sg; f.append((a*sg+b,a*sg+k,(a+1)*sg+k,(a+1)*sg+b))
+        me=mesh('fl',v,f,m,True,uv); o=ob(me,(x+.02,y,h+.005)); o.visible_shadow=False; o.visible_diffuse=False; parts.append((me,np.array(v)))
+    l=bpy.data.lights.new('cl','POINT'); l.color=(1,.50,.20); l.shadow_soft_size=.12; o=link(bpy.data.objects.new('cl',l)); o.location=(x,y,h+.42); return parts,l,o,(x,y,h+.42)
+def sway(c,t,i):
+    """the flame leans, ripples upward and stretches like rising hot gas"""
+    parts,l,o,(x,y,z)=c; n=lambda a,p:math.sin(a*t+p+i*2.3); H=1+.055*n(5.1,0)+.05*n(11.7,1)+.03*n(19,2); lx=.055*n(1.7,0)+.035*n(4.3,1); ly=.04*n(2.1,3)
+    for me,b in parts:
+        u=b[:,2]/.74; rip=.016*np.sin(9*u-t*9.5+i)*u**1.5; thin=1-.10*(H-1)*8*u*.5
+        c_=np.stack([b[:,0]*thin+lx*u**1.8+rip,b[:,1]*thin+ly*u**1.8+.6*rip,b[:,2]*H],1); me.vertices.foreach_set('co',c_.astype('f4').ravel()); me.update()
+    o.location=(x+lx*.4,y+ly*.4,z*1+.05*(H-1))
 C1=candle(-10.9,1.55,1.9); C2=candle(-2.9,-.6,2.5); C3=candle(-3.9,.5,1.6)
 C4=candle(-.75,-5.2,1.45)
 cone_m,nt,p=mat('pcone',(.13,.06,.028),.7); bumps(nt,p,(noise(nt,(1,1,1),14,5),.5,.02)); scale_me=sph('pcs',cone_m,1,8)
@@ -330,8 +358,7 @@ def state(t):
     for o in TAGSET: o.hide_render=t>14
     fl=lambda s:1+.10*math.sin(t*9+s)+.07*math.sin(t*23.7+s*3)+.05*math.sin(t*41+s)
     fire.energy=900*(1+.16*math.sin(t*7.3)+.10*math.sin(t*17.1+1)+.07*math.sin(t*31))
-    for i,(f,l) in enumerate((C1,C2,C3,C4)):
-        l.energy=(135,100,64,48)[i]*fl(i*2); f.scale=(1,1,.92+.12*fl(i*2+1)); f.rotation_euler=(.05*math.sin(t*5+i),.06*math.sin(t*6.3+i),0)
+    for i,c in enumerate((C1,C2,C3,C4)): c[1].energy=(135,100,64,48)[i]*fl(i*2); sway(c,t,i)
     for o,(x,y,z),q in MOTES: o.location=(x+.35*math.sin(t*.33+q),y+.3*math.cos(t*.27+q*2),z+.4*math.sin(t*.21+q*3))
     on=lambda h:sm(P(t,9.8+(1-h)*2.6,10.3+(1-h)*2.6))
     bulbS.default_value=30
@@ -341,6 +368,7 @@ def state(t):
 # ---------- render
 sc.render.use_motion_blur=True; sc.render.motion_blur_shutter=.5
 W,H=map(int,res.split('x')); r=sc.render; r.engine='CYCLES'; r.resolution_x,r.resolution_y=W,H; r.use_persistent_data=True
+if os.environ.get('BORDER'): r.use_border=r.use_crop_to_border=True; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=map(float,os.environ['BORDER'].split(','))
 cy=sc.cycles; cy.device='CPU'; cy.samples=int(spp); cy.use_adaptive_sampling=True; cy.adaptive_threshold=float(os.environ.get('TH','.03')); cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.denoising_prefilter=os.environ.get('PF','ACCURATE')
 cy.use_light_tree=os.environ.get('LT','1')=='1'; cy.max_bounces=5; cy.diffuse_bounces=2; cy.glossy_bounces=3; cy.transmission_bounces=2; cy.sample_clamp_indirect=3; cy.sample_clamp_direct=40; cy.caustics_reflective=cy.caustics_refractive=False
 sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=.38
