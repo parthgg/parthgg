@@ -108,8 +108,8 @@ def textures(W=6144,H=2560):
     Image.fromarray((np.clip(c,0,1)**(1/2.2)*255).astype('uint8')).transpose(1).save(fa)
     Image.fromarray((np.clip(np.stack([lg,ovm*(1-lg),hole],-1),0,1)*255).astype('uint8')).transpose(1).save(fc)
     return fb,fc,fa
-def soletex(W=8192,H=640):
-    f1,f2=f'{TEX}/sole_h.png',f'{TEX}/sole_c.png'
+def soletex(W=8192,H=640,left=False):
+    q_='L' if left else '';f1,f2=f'{TEX}/sole_h{q_}.png',f'{TEX}/sole_c{q_}.png'            # the left shoe is a mirrored build, so its lettering is pre-flipped to read correctly
     if os.path.exists(f1) and os.path.exists(f2):return f1,f2
     from scipy.ndimage import gaussian_filter as gf
     from PIL import ImageFont
@@ -120,7 +120,7 @@ def soletex(W=8192,H=640):
     # u runs toe(0) -> medial -> heel(.5) -> lateral -> toe ; 100 px/cm along, ~128 px/cm up the wall
     ft=lambda s:ImageFont.truetype('/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf',s)
     for uc in(.605,.395):
-        t=Image.new('L',(900,220),0);q=ImageDraw.Draw(t);q.text((450,120),'VAYU',font=ft(118),fill=255,anchor='mm');im.paste(t.transpose(1) if False else t,(int(uc*W)-450,int(H*.41)))
+        t=Image.new('L',(900,220),0);q=ImageDraw.Draw(t);q.text((450,120),'VAYU',font=ft(118),fill=255,anchor='mm');im.paste(t.transpose(Image.FLIP_LEFT_RIGHT) if left else t,(int(uc*W)-450,int(H*.41)))
     m=gf(np.asarray(im,'f')/255,1.);h=h*(1-m)+m*.12
     s=np.linspace(1,0,H)[:,None];h-=.35*np.exp(-((s-.200)/.004)**2)               # mould parting line
     sp=(gf(np.random.default_rng(9).random((H,W)).astype('f'),1.1)>.655)*1.        # recycled-foam flecks
@@ -226,8 +226,12 @@ def mats():
     cloth,N,L,b=M('cloth');b.inputs['Base Color'].default_value=(.028,.034,.058,1);b.inputs['Roughness'].default_value=.62;b.inputs['Sheen Weight'].default_value=.12;at=N.new('ShaderNodeAttribute');at.attribute_name='rest'
     mp=N.new('ShaderNodeMapping');mp.inputs['Scale'].default_value=(1,1,.42);L.new(at.outputs['Vector'],mp.inputs[0]);n3=N.new('ShaderNodeTexNoise');n3.inputs['Scale'].default_value=.42;n3.inputs['Detail'].default_value=3;n3.inputs['Distortion'].default_value=.15;L.new(mp.outputs[0],n3.inputs[0]);wv=N.new('ShaderNodeTexVoronoi');wv.inputs['Scale'].default_value=9;L.new(at.outputs['Vector'],wv.inputs[0])
     b2=N.new('ShaderNodeBump');b2.inputs['Distance'].default_value=.03;b2.inputs['Strength'].default_value=.4;L.new(wv.outputs[0],b2.inputs['Height']);bumpn(N,L,b,n3.outputs[0],1.5,.55,b2)
-    singlet,buzz=singletmat(),buzzmat()
-    return dict(singlet=singlet,buzz=buzz,cloth=cloth,lace=lace,met=met,knit=m,foam=foam,rub=rub,blk=blk,lin=lin,sock=k,skin=skin)
+    singlet,buzz=singletmat(),buzzmat();foamL=foam.copy();foamL.name='foamL'
+    for n_ in list(foamL.node_tree.nodes):
+        if n_.type=='TEX_IMAGE':
+            for a_,b_ in zip(soletex(),soletex(left=True)):
+                if os.path.basename(bpy.path.abspath(n_.image.filepath))==os.path.basename(a_):n_.image=I(foamL.node_tree.nodes,b_,n_.image.colorspace_settings.name).image;break
+    return dict(singlet=singlet,buzz=buzz,cloth=cloth,lace=lace,met=met,knit=m,foam=foam,foamL=foamL,rub=rub,blk=blk,lin=lin,sock=k,skin=skin)
 PROFILE=None;SOCKS={}
 # ---------- deformations
 def bend(P,deg,x0=18.5,w=5.):
@@ -310,7 +314,7 @@ def build(M_,leg=True,name='shoe'):
     inr=[np.c_[p-n*o,zt-d] for o,d in((.12,.02),(.3,.12),(.6,.5))]
     S=np.concatenate([np.array(B)[::-1],side,np.array(inr)]);nb=len(B)
     mi=np.r_[np.where(np.arange(nb)<nb-1,1,1),np.where(ss<.17,1,0),np.zeros(3)][:len(S)-1].astype(int)
-    vc=np.r_[np.zeros(nb),ss,np.ones(3)];o=gridmesh(name+'_sole',S,[M_['foam'],M_['rub'],M_['blk']],mi,vcoord=vc)
+    vc=np.r_[np.zeros(nb),ss,np.ones(3)];o=gridmesh(name+'_sole',S,[M_['foamL' if name=='B' else 'foam'],M_['rub'],M_['blk']],mi,vcoord=vc)
     at=o.data.attributes.new('lug','FLOAT','POINT');at.data.foreach_set('value',np.concatenate([np.array(LG)[::-1].ravel(),np.zeros((len(S)-nb)*nu)]).astype('f'))
     obs.append((o,S))
     # pull tab
