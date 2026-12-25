@@ -28,7 +28,7 @@ html,body{width:297mm;height:210mm}
 <svg class="paw" style="right:22mm;top:34mm;width:30mm;transform:rotate(20deg)" viewBox="0 0 100 100"><g fill="#0b3a26"><ellipse cx="50" cy="66" rx="22" ry="18"/><ellipse cx="24" cy="38" rx="9" ry="12"/><ellipse cx="42" cy="24" rx="9" ry="12"/><ellipse cx="60" cy="24" rx="9" ry="12"/><ellipse cx="77" cy="38" rx="9" ry="12"/></g></svg>
 
 <!-- header -->
-<div class="c" style="top:13.5mm"><img src="../banners/assets/FureverYouthFoundation-original-transparent.png" style="height:25mm"></div>
+<div class="c" style="top:13.5mm"><img src="fyf-small.jpg" style="height:25mm"></div>
 <div class="c" style="top:40mm;font-weight:900;font-size:6.2mm;letter-spacing:.2em">FUREVER YOUTH FOUNDATION</div>
 <div class="c" style="top:48.5mm;font-weight:500;font-size:2.9mm;letter-spacing:.06em;color:#3d5a4b">Registered under the Societies Registration Act, 1860 &nbsp;·&nbsp; Reg. No. DIC/OL/SOCIETY/7573 of 2022-2023</div>
 
@@ -46,21 +46,18 @@ and for running towards a safer tomorrow for every stray.
 </div>
 
 <!-- bottom -->
-<div class="sig" style="left:30mm"><div class="l">AUTHORISED SIGNATORY</div><div class="s">Furever Youth Foundation</div></div>
-<div class="sig" style="right:30mm"><div class="l">EVENT DIRECTOR</div><div class="s">Run Furever 2026</div></div>
 
 <div class="c" style="bottom:17mm">
  <div style="display:inline-flex;flex-direction:column;align-items:center">
   <div style="width:32mm;height:32mm;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.2mm var(--paper),0 0 0 1.6mm var(--lime)">
-   <img src="../banners/assets/RunFurever-3D-wordmark-transparent.png" style="width:24mm">
+   <img src="rf-small.jpg" style="width:24mm">
   </div>
   <div style="margin-top:2.6mm;font-weight:900;font-size:2.7mm;letter-spacing:.3em">YOUR RUN. THEIR LIFE.</div>
  </div>
 </div>
 </div>
 <script>
-const q=new URLSearchParams(location.search);
-if(q.get('n'))document.getElementById('nm').textContent=q.get('n');
-document.fonts.ready.then(()=>{const e=document.getElementById('nm');let z=15;const w=()=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width};while(w()>e.parentNode.clientWidth-20&&z>7){z-=.5;e.style.fontSize=z+'mm'}});
+function setName(n){const e=document.getElementById('nm');e.textContent=n;let z=15;e.style.fontSize=z+'mm';const r=document.createRange();r.selectNodeContents(e);while(r.getBoundingClientRect().width>e.parentNode.clientWidth-20&&z>7){z-=.5;e.style.fontSize=z+'mm'}}
+const q=new URLSearchParams(location.search);document.fonts.ready.then(()=>setName(q.get('n')||''));
 </script>
 </body></html>
