@@ -67,7 +67,7 @@ def part(o,r,dom,pick,name,m,infl,vox=.012,sm=8,extra=None,noise_=.0,nscale=.25)
         x=q.modifiers.new('sm','SMOOTH');x.factor=.5;x.iterations=sm
     if noise_:
         t=D.textures.new('cl','CLOUDS');t.noise_scale=nscale;t.noise_depth=2;x=q.modifiers.new('d','DISPLACE');x.texture=t;x.strength=noise_;x.mid_level=.5
-        x=q.modifiers.new('sb','SUBSURF');x.levels=0;x.render_levels=1
+        x=q.modifiers.new('sb','SUBSURF');x.levels=0;x.render_levels=int(os.environ.get('SUB','1'))
     return q
 def skirt(z0,z1,rx0,ry0,rx1,ry1,n=48,m=10):
     vs=[];f=[]
