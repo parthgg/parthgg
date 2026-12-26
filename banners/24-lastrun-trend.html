@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:In;font-weight:500;src:url(fonts/inter-latin-500-normal.woff2)}
+@font-face{font-family:In;font-weight:700;src:url(fonts/inter-latin-700-normal.woff2)}
+@font-face{font-family:In;font-weight:800;src:url(fonts/inter-latin-800-normal.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+.pg{position:relative;width:1080px;height:1350px;overflow:hidden;font-family:In;font-weight:500;font-size:30px;line-height:1.36;letter-spacing:-.015em}
+.a{position:absolute}.t{font-weight:800;letter-spacing:-.065em;line-height:.84;white-space:nowrap}b{font-weight:700}
+.logo{height:62px;display:block}.bd{background:#0b3a26;border-radius:18px;padding:11px 16px}.bd img{height:50px;display:block}
+.row{display:flex;justify-content:space-between;align-items:flex-end}
+</style></head><body>
+<div class="pg" id="T1" style="background:#C8F31D;color:#06241a">
+<img class="a" src="assets/lastrun/tower-one.png" style="left:44px;top:52px;height:1300px">
+<div class="a t" style="left:424px;top:372px;font-size:316px">last<br>run</div>
+<div class="a" style="left:440px;top:64px;right:60px;display:flex;justify-content:space-between;align-items:flex-start"><b>Eiffel Tower,<br>Sector 10,<br>Chandigarh</b><div class="bd"><img src="assets/RunFurever-3D-wordmark-transparent.png"></div></div>
+<div class="a" style="left:440px;right:60px;bottom:60px">Our final miles of 2026,<br>before the first run of 2027.<br><b>Drop your confirmation.</b></div></div>
+
+<div class="pg" id="T2" style="background:#06241a;color:#fff"><img class="a" src="assets/lastrun/heat.jpg" style="left:0;top:0;width:1080px;height:1350px;filter:contrast(1.15) brightness(.88)">
+<div class="a" style="left:0;right:0;bottom:0;height:560px;background:linear-gradient(180deg,rgba(6,36,26,0),rgba(6,36,26,.92) 78%)"></div>
+<div class="a row" style="left:60px;right:60px;top:56px;align-items:flex-start"><b>Eiffel Tower, Sector 10<br>Chandigarh</b><img class="logo" src="assets/RunFurever-3D-wordmark-transparent.png"></div>
+<div class="a t" style="left:52px;bottom:172px;font-size:250px">One last<br>run.</div>
+<div class="a row" style="left:60px;right:60px;bottom:56px"><span>Warm up for 2027 with our<br>final miles of 2026.</span><b style="color:#C8F31D">Drop your confirmation</b></div></div>
+
+<div class="pg" id="T3" style="background:#F4EFE4;color:#0b3a26"><div id="sl"></div>
+<div class="a t" style="left:52px;top:62px;font-size:250px">Last</div><div class="a t" style="right:62px;bottom:158px;font-size:250px">run.</div>
+<div class="a" style="right:60px;top:74px;text-align:right"><b>Eiffel Tower,<br>Sector 10, Chandigarh</b></div>
+<div class="a row" style="left:60px;right:60px;bottom:54px;align-items:center"><div class="bd"><img src="assets/RunFurever-3D-wordmark-transparent.png"></div><span style="text-align:right">Final miles of 2026. Next: first run of 2027.<br><b>Drop your confirmation</b></span></div></div>
+
+<div class="pg" id="T4" style="background:#06241a;color:#F4EFE4">
+<div class="a" style="left:40px;right:40px;top:40px;height:640px;border-radius:36px;overflow:hidden"><img src="assets/lastrun/start.jpg" style="position:absolute;width:1000px;left:0;top:-455px"></div>
+<div class="a t" style="left:52px;top:738px;font-size:270px">99%</div>
+<div class="a" style="right:60px;top:752px;text-align:right;font-size:44px;line-height:1.16;font-weight:700;letter-spacing:-.035em">of 2026 is done.<br><span style="color:#C8F31D">One run left.</span></div>
+<div class="a" style="left:60px;right:60px;top:1006px;height:52px;border-radius:26px;background:rgba(244,239,228,.16)"><div style="width:97.6%;height:52px;border-radius:26px;background:#C8F31D"></div></div>
+<div class="a" style="left:60px;right:60px;top:1100px"><b>Eiffel Tower, Sector 10, Chandigarh</b><br>Wrapping up 2026 before the first run of 2027.</div>
+<div class="a row" style="left:60px;right:60px;bottom:52px;align-items:center"><b style="color:#C8F31D">Drop your confirmation</b><img class="logo" src="assets/RunFurever-3D-wordmark-transparent.png"></div></div>
+<script>
+// time-slice: strips drift vertically, runner centred
+const n=9,W=960/n,s=document.getElementById('sl'),off=[150,96,52,18,0,-18,-52,-96,-150];
+for(let i=0;i<n;i++){const d=document.createElement('div');d.className='a';d.style.cssText=`left:${60+i*W}px;top:${330+off[i]*-0.0+off[i]*.75+0}px;width:${W-7}px;height:640px;overflow:hidden;border-radius:10px`;
+d.innerHTML=`<img src="assets/lastrun/slice.jpg" style="position:absolute;width:1500px;left:${-270-i*W}px;top:${-790}px">`;s.appendChild(d)}
+</script></body></html>
