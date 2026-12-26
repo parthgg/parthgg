@@ -83,6 +83,10 @@ def desk_state(W,s,tau):
     r.rotation_euler=(0,.25*math.sin(math.pi*g)*math.sin(tau*2),-.42*(1-g)+1.2*math.sin(math.pi*g));r.hide_render=s>8.55
     # map unfolds
     sh=W['sheet'];sh.hide_render=s<3.44;W['fade'].default_value=seg(s,3.44,3.70);f=W['flat'];w=S/4;py=math.pi*(1-seg(s,3.66,4.62));px=math.pi*(1-seg(s,4.08,5.12));X,zx=fold1(f[:,0],px,w,.42);Y,zy=fold1(f[:,1],py,w,.42)
+    # the cross-over is rendered as two clean passes and blended by fixfold.py (stacked see-through layers render black)
+    fp=os.environ.get('FOLDPASS')
+    if fp=='boat':sh.hide_render=True;b.hide_render=False
+    if fp=='map':sh.hide_render=False;b.hide_render=True;W['fade'].default_value=1.
     co=np.stack([X,Y,f[:,2]+zx+zy],1).astype(np.float32);sh.data.vertices.foreach_set('co',co.ravel());sh.data.update()
     # props slide out of the way
     ex=max(np.abs(X).max(),.9);ey=max(np.abs(Y).max(),.9);k=seg(s,3.7,4.9)
