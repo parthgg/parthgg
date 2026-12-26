@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Anton;src:url(../banners/fonts/Anton.ttf)}
+@font-face{font-family:Mont;font-weight:500;src:url(../banners/fonts/mont2.ttf)}
+@font-face{font-family:Mont;font-weight:600;src:url(../banners/fonts/mont3.ttf)}
+@font-face{font-family:Mont;font-weight:800;src:url(../banners/fonts/mont4.ttf)}
+@font-face{font-family:Mont;font-weight:900;src:url(../banners/fonts/mont5.ttf)}
+@font-face{font-family:IS;src:url(../banners/fonts/instrument-serif-latin-400-normal.woff2)}
+@font-face{font-family:IS;font-style:italic;src:url(../banners/fonts/instrument-serif-latin-400-italic.woff2)}
+@page{size:297mm 210mm;margin:0}
+:root{--ink:#0b3a26;--lime:#C8F31D;--deep:#06241a;--paper:#FBF7EC}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:297mm;height:210mm}
+.pg{position:relative;width:297mm;height:210mm;background:var(--paper);font-family:Mont;color:var(--ink);overflow:hidden}
+.frame{position:absolute;inset:7mm;border:2.2mm solid var(--ink);border-radius:3mm}
+.frame2{position:absolute;inset:11mm;border:.5mm solid var(--lime);border-radius:1.5mm}
+.c{position:absolute;left:0;right:0;text-align:center}
+.corner{position:absolute;width:16mm;height:16mm;border-color:var(--ink);border-style:solid}
+.paw{position:absolute;opacity:.07}
+.line{border-bottom:.35mm solid var(--ink)}
+.sig{position:absolute;bottom:22mm;width:62mm;text-align:center}
+.sig .l{border-top:.35mm solid var(--ink);padding-top:2.2mm;font-weight:800;font-size:3.1mm;letter-spacing:.12em}
+.sig .s{font-weight:500;font-size:2.8mm;margin-top:.8mm;color:#3d5a4b}
+</style></head><body><div class="pg">
+<div class="frame"></div><div class="frame2"></div>
+
+<!-- soft paw watermarks -->
+<svg class="paw" style="left:20mm;bottom:30mm;width:34mm;transform:rotate(-18deg)" viewBox="0 0 100 100"><g fill="#0b3a26"><ellipse cx="50" cy="66" rx="22" ry="18"/><ellipse cx="24" cy="38" rx="9" ry="12"/><ellipse cx="42" cy="24" rx="9" ry="12"/><ellipse cx="60" cy="24" rx="9" ry="12"/><ellipse cx="77" cy="38" rx="9" ry="12"/></g></svg>
+<svg class="paw" style="right:22mm;top:34mm;width:30mm;transform:rotate(20deg)" viewBox="0 0 100 100"><g fill="#0b3a26"><ellipse cx="50" cy="66" rx="22" ry="18"/><ellipse cx="24" cy="38" rx="9" ry="12"/><ellipse cx="42" cy="24" rx="9" ry="12"/><ellipse cx="60" cy="24" rx="9" ry="12"/><ellipse cx="77" cy="38" rx="9" ry="12"/></g></svg>
+
+<!-- header -->
+<div class="c" style="top:13.5mm"><img src="fyf-small.jpg" style="height:25mm"></div>
+<div class="c" style="top:40mm;font-weight:900;font-size:6.2mm;letter-spacing:.2em">FUREVER YOUTH FOUNDATION</div>
+<div class="c" style="top:48.5mm;font-weight:500;font-size:2.9mm;letter-spacing:.06em;color:#3d5a4b">Registered under the Societies Registration Act, 1860 &nbsp;·&nbsp; Reg. No. DIC/OL/SOCIETY/7573 of 2022-2023</div>
+
+<!-- title -->
+<div class="c" style="top:59mm;font-family:IS;font-size:19mm;letter-spacing:.01em;line-height:1">Certificate <i>of Appreciation</i></div>
+
+<div class="c" style="top:84mm;font-weight:500;font-size:3.9mm;letter-spacing:.04em">This certificate is proudly presented to</div>
+<div class="c" style="top:91mm"><div class="line" style="display:inline-block;width:170mm;height:18mm;position:relative">
+  <div id="nm" style="position:absolute;left:0;right:0;bottom:1.5mm;font-family:IS;font-style:italic;font-size:15mm;line-height:1;white-space:nowrap"></div></div></div>
+
+<div class="c" style="top:113.5mm"><span style="display:inline-block;background:var(--ink);color:var(--lime);font-weight:900;font-size:3.7mm;letter-spacing:.32em;padding:2mm 5mm 2mm 6.2mm;border-radius:10mm">AMBASSADOR</span></div>
+<div class="c" style="top:126mm;font-weight:500;font-size:3.8mm;line-height:1.7">
+in gratitude for serving as an <b style="font-weight:800">Ambassador of Run Furever 2026</b>, a community marathon<br>
+for animals, held on <b style="font-weight:800">Sunday, 20 December 2026</b> at Leisure Valley, Sector 10, Chandigarh.<br>
+Your voice and your love for strays inspired others to run for them.
+</div>
+
+<!-- bottom -->
+
+<div class="c" style="bottom:17mm">
+ <div style="display:inline-flex;flex-direction:column;align-items:center">
+  <div style="width:29mm;height:29mm;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.2mm var(--paper),0 0 0 1.6mm var(--lime)">
+   <img src="rf-small.jpg" style="width:22mm">
+  </div>
+  <div style="margin-top:2.6mm;font-weight:900;font-size:2.7mm;letter-spacing:.3em">YOUR RUN. THEIR LIFE.</div>
+ </div>
+</div>
+</div>
+<script>
+function setName(n){const e=document.getElementById('nm');e.textContent=n;let z=15;e.style.fontSize=z+'mm';const r=document.createRange();r.selectNodeContents(e);while(r.getBoundingClientRect().width>e.parentNode.clientWidth-20&&z>7){z-=.5;e.style.fontSize=z+'mm'}}
+const q=new URLSearchParams(location.search);document.fonts.ready.then(()=>setName(q.get('n')||''));
+</script>
+</body></html>
