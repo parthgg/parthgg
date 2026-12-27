@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Anton;src:url(fonts/Anton.ttf)}
+@font-face{font-family:In;font-weight:300;src:url(fonts/inter-latin-300-normal.woff2)}
+@font-face{font-family:In;font-weight:500;src:url(fonts/inter-latin-500-normal.woff2)}
+@font-face{font-family:In;font-weight:700;src:url(fonts/inter-latin-700-normal.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}.pg{position:relative;width:1080px;height:1350px;overflow:hidden;color:#F2EADB;font-family:In;font-weight:500}
+.bg{position:absolute;inset:0;width:1080px;height:1350px}.a{position:absolute;white-space:nowrap}
+.d{font-size:25px;line-height:1.36;letter-spacing:-.015em}b{font-weight:700}
+</style></head><body><div class="pg" id="G1"><img class="bg" src="assets/group/base.jpg">
+<div class="a str" data-w="976" data-h="170" style="left:52px;top:136px">THE LAST</div>
+<div class="a str" data-w="976" data-h="272" style="left:52px;top:324px">RUN</div>
+<img class="bg" src="assets/group/front.png">
+<div class="a d" style="left:54px;top:50px"><b>Eiffel Tower, Sector 10</b><br>Chandigarh</div>
+<div class="a" style="left:0;right:0;bottom:24px;display:flex;justify-content:center;align-items:center;gap:26px"><img src="assets/RunFurever-3D-wordmark-transparent.png" style="height:70px"><span style="background:#FBF7EC;border-radius:16px;padding:7px 14px;display:block"><img src="assets/FureverYouthFoundation-original-transparent.png" style="height:62px;display:block"></span></div>
+<div class="a d" style="right:54px;top:50px;text-align:right"><b>Fun 5K, 6:30 AM</b><br>Every pace welcome</div>
+<div class="a" style="left:0;right:0;top:630px;text-align:center;font-family:Anton;font-size:96px;line-height:1;letter-spacing:.005em">of 2026</div>
+<div class="a d" style="left:54px;bottom:42px;font-weight:300">@run.furever</div><div class="a d" style="right:54px;bottom:42px"><b>Your run. Their life.</b></div>
+</div><script>document.fonts.load('300px Anton').then(()=>document.querySelectorAll('.str').forEach(e=>{const c=document.createElement('canvas').getContext('2d');c.font='300px Anton';const t=e.textContent,m=c.measureText(t),W=m.actualBoundingBoxLeft+m.actualBoundingBoxRight,H=m.actualBoundingBoxAscent;
+e.innerHTML=`<svg width="${e.dataset.w}" height="${e.dataset.h}" viewBox="${-m.actualBoundingBoxLeft} ${-H} ${W} ${H+m.actualBoundingBoxDescent}" preserveAspectRatio="none" style="display:block"><text font-family="Anton" font-size="300" fill="currentColor">${t}</text></svg>`}))</script></body></html>
