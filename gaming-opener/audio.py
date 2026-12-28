@@ -19,10 +19,6 @@ def kick():
 def clap():
     t=T(.3);x=flt(rg.normal(size=len(t)),(900,6000),'band');e=sum(np.exp(-np.maximum(0,t-d)*(40 if d<.02 else 16))*(t>=d) for d in(0,.011,.024));return x*e*.6
 def hat(d=.05):t=T(d);return flt(rg.normal(size=len(t)),8000,'high')*np.exp(-t*70)
-def whoosh(d,up=True):
-    t=T(d);x=rg.normal(size=len(t));u=t/d;out=np.zeros(len(t));B=[400,900,1800,3600,7000]
-    for i,b in enumerate(B):out+=flt(x,(b*.7,b*1.3),'band')*np.exp(-((u if up else 1-u)*5-i-.3)**2)
-    return out*np.sin(np.pi*u)**1.2
 def boom():t=T(1.4);return np.sin(2*np.pi*(38*t+30*(1-np.exp(-t*12))/12))*np.exp(-t*3.2)+flt(rg.normal(size=len(t)),500)*np.exp(-t*9)*.8
 def pop(f=420):t=T(.12);return np.sin(2*np.pi*(f*t+f*3*t*t*3))*np.exp(-t*32)*np.minimum(1,t*900)
 def coinS():return np.concatenate([pulse(988,.07,.5,3),pulse(1319,.42,.5,8)])
@@ -60,9 +56,9 @@ for b in range(1,4):
     for s in range(16):add(hat(.05 if s%4!=2 else .12),b*bar+s*bt/4,.1+.07*(s%4==2),.25)
 f=lambda n:n/24
 # sfx: shot starts 0,53,107,160
-add(whoosh(.9),-.15,.35,-.3);add(whoosh(.6),f(10),.3);add(click(),f(20),.9);add(boom(),f(20),.35);add(pulse(mf(74),.1),f(22),.15);add(pulse(mf(86),.35,.5),f(22)+.09,.14)
+add(click(),f(20),.9);add(boom(),f(20),.35);add(pulse(mf(74),.1),f(22),.15);add(pulse(mf(86),.35,.5),f(22)+.09,.14)
 for i in range(9):add(pop(300+rg.integers(0,500)),f(21)+i*.05,.16,rg.uniform(-.7,.7))
-for c in(53,107,160):add(whoosh(.75),f(c)-.45,.5);add(boom(),f(c),.45 if c<160 else .8)
+for c in(53,107,160):add(boom(),f(c),.45 if c<160 else .8)
 xf=lambda F:-7.5+6*(1-(1-min(1,(F+12)/52))**2.2)
 for i in range(4):
     F=next((F for F in range(-3,55) if xf(F)+.3>=-3.6+i*.78),None)
@@ -72,7 +68,7 @@ for ph,p in((0,0),(1,.4),(2,-.4),(3,.2)):
     for F in range(0,53):
         q=(F+beat*ph/2)/beat/2
         if int(q)!=int((F-1+beat*ph/2)/beat/2) or (F==0 and ph==0):add(pop(330+90*ph),f(107+F),.42,p)
-add(whoosh(.55),f(186)-.3,.42,.6);add(click(),f(196),.45,.4)
+add(click(),f(196),.45,.4)
 # room
 ir=rg.normal(size=(int(1.4*SR),2))*np.exp(-np.arange(int(1.4*SR))/SR*4.5)[:,None];ir=np.stack([flt(ir[:,c],(250,6500),'band') for c in(0,1)],1);ir/=np.sqrt((ir**2).sum(0))
 wet=np.stack([fftconvolve(L[:,c],ir[:,c])[:len(L)] for c in(0,1)],1)
