@@ -12,3 +12,7 @@
 ## Change: Tekken-style combat (requested during the build)
 Punch, kick, weapon, block, jump. Strings (punch-punch-punch, punch-punch-kick, kick-kick), a launcher into juggles, a low sweep, high / mid / low hits with standing and crouching block, knockdowns, heavier movement.
 Knockouts stay as the way to win: only finishers grow with damage, so combos build the number and finishers send people flying. "Light" and "dodge" buttons are replaced; dodge is now block + direction.
+
+## Change: landscape and grounded physics (requested after first playtest build)
+Phones held upright show the game turned on its side; narrow desktop windows letterbox to 16:9.
+Removed double jump, wall jump and air dodge. Added: jump crouch and committed arcs, momentum and skidding, squared-up facing with slower back-walk, ledge hang and climb, bodies that rotate from where they were hit, bounce, slide, lie flat and get up, extra force from running blows, spring-driven poses, slow motion on heavy finishers.
