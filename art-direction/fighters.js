@@ -28,7 +28,7 @@ function flow(o,len,ang,w0,w1,t,ph,amp=1,sag=0,o2={}){const N=16,c=[];let p=[...
 const NAMES={ronin:'Ashwalker',brute:'Gatebreaker',dancer:'Tidecaller',crow:'Rookwarden'};
 const INK='rgba(20,6,26,.5)',SOFT='rgba(20,6,26,.27)';
 function drawFighter(c,h,who,po,t){
- const [hp,lean,hd,ffx,ffl,fbx,fbl,aU,aL,bU,bL,wa]=po,big=who==='brute',slim=who==='dancer',br=Math.sin(t*2.3)*1.5;
+ const [hp,lean,hd,ffx,ffl,fbx,fbl,aU,aL,bU,bL,wa,free=0]=po,big=who==='brute',slim=who==='dancer',br=Math.sin(t*2.3)*1.5;
  /* --- drawing pair: colour + relief --- */
  const put=(s,col,z=60,o={})=>{const fn=typeof s==='function'?s:f=>tpath(s,f),p=fn(1),wm=o.d||(s.s?Math.max(...s.s.map(q=>q.w))*(s.flat?.7:1.8):26);
   c.fillStyle=col;c.fill(p);const n=o.n?o.n+2:9;for(let i=0;i<n;i++){const a=i/n*1.5,f=Math.cos(a);h.fillStyle=`rgb(${Math.min(252,z+wm*Math.sin(a))|0},${(o.m||0)*255|0},0)`;h.fill(i?fn(f):p)}return p};
@@ -42,6 +42,7 @@ function drawFighter(c,h,who,po,t){
  const S=big?1.12:1,fF=[ffx*S,-ffl-14],fB=[fbx*S,-fbl-14],[kF,aF]=ik([6,hip[1]+4],fF,tl,sl,-1),[kB,aB]=ik([-8,hip[1]+4],fB,tl,sl,-1);
  const sF=vec(chest,big?25:slim?9:13,270-lean),sB=vec(chest,big?24:slim?10:14,90-lean),ua=big?76:61,fa=big?74:60,eF=vec(sF,ua,aU),hF=vec(eF,fa,aL);
  const grip={ronin:-19,brute:66,crow:-62}[who];let eB,hB;if(grip!==undefined)[eB,hB]=ik(sB,vec(hF,grip,wa),ua,fa,1);else{eB=vec(sB,ua,bU);hB=vec(eB,fa,bL)}
+ if(free>0&&grip!==undefined){const e=vec(sB,ua,bU),n=vec(e,fa,bL);eB=mid(eB,e,free);hB=mid(hB,n,free)}
  const lim=(a,j,b)=>[a,mid(a,j),j,mid(j,b),b],hv=(x,y)=>{const a=(lean+hd)*D,k=Math.cos(a),s=Math.sin(a);return[head[0]+x*k-y*s,head[1]+x*s+y*k]},wp=(d,s)=>vec(vec(hF,d,wa),s,wa+90);
  const wind=-88-lean*.15;
  const fist=(e,p,col,r,z)=>{const a=Math.atan2(p[0]-e[0],p[1]-e[1])/D,q=(f,s)=>vec(vec(p,f*r,a),s*r,a+90),b=put(bl([q(-.9,-.75),q(.2,-1.05),q(1.15,-.75),q(1.25,.35),q(.6,1.1),q(-.8,.8)]),col,z,{d:r*1.9});for(const s of[-.45,.02,.48])cut(b,line(q(.25,s),q(1.3,s*1.05)),1.5,INK,.2);cut(b,line(q(-.5,.5),q(.2,.75),q(.75,.35)),1.6)};
