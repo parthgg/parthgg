@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shadow brawl art styles</title>
+<meta name="claude:search" content="Art direction study for a 2D fighting game that mixes silhouette fighters with a floating platform arena. Compares three looks as live animated fight scenes: coloured fighters in shadow, pure silhouettes at sunset, and red and black ink print. Includes a four-fighter line-up you can view in each style. Also known as a style frame, look development or visual target page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#191a33;color:#f6ead6;font:17px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Zen Antique",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}h1{font-size:clamp(32px,4.4vw,50px)}h2{font-size:clamp(26px,3.2vw,38px)}
+p{margin:0;max-width:66ch}a{color:inherit;text-underline-offset:3px}
+.b{padding:clamp(26px,3.6vw,50px) max(5vw,16px,calc(50vw - 620px))}.b>*{max-width:1240px}.b>div,.b>ul{margin-inline:auto}
+header p{margin-top:12px!important}
+canvas{display:block;width:100%;aspect-ratio:16/9;max-height:88vh;background:#2c2540}
+.t{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px 48px}
+.t dl{margin:0;display:grid;gap:12px}.t dt{font-weight:700}.t dd{margin:0}
+.lit{background:#191a33}.sil{background:#5b1518}.ink{background:#efe4cd;color:#1a1614}
+.ro{background:#fbe0ae;color:#131327}.ro .b{display:grid;gap:16px}
+.k{display:flex;flex-wrap:wrap;gap:8px}button{font:700 16px "Zen Kaku Gothic New",system-ui,sans-serif;min-height:44px;padding:8px 18px;border:2px solid #131327;border-radius:3px;background:none;color:#131327;cursor:pointer}button[aria-pressed=true]{background:#131327;color:#fbe0ae}button:focus-visible,a:focus-visible{outline:3px solid #cf3a24;outline-offset:3px}
+#line{aspect-ratio:2.35;background:#7cc7bd}
+ul{padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:24px 44px;margin-top:26px}li b{display:block;font-size:19px;line-height:1.3;margin-bottom:4px}
+@media(max-width:760px){.t{grid-template-columns:minmax(0,1fr)}canvas{aspect-ratio:1.18}#line{aspect-ratio:.86}}
+</style></head><body>
+<header class="b"><h1>Three looks for the same fight</h1><p>Same four fighters, same arena, same moves. Only the art changes. The first one is my pick.</p></header>
+<section class="lit"><canvas data-s="lit" role="img" aria-label="Fighters in deep shadow with coloured clothing, on a mossy floating platform above painted clouds"></canvas>
+<div class="b"><div class="t"><h2>Lit Shadow</h2><dl><div><dt>The look</dt><dd>Bodies stay in shadow. Colour appears only where light lands: a scarf, a mask, a blade.</dd></div><div><dt>Why it suits this game</dt><dd>It keeps the Shadow Fight mood, but you can still tell four fighters apart at a glance. Skins and new characters have room to look different.</dd></div><div><dt>The cost</dt><dd>The most drawing per character, because every outfit needs a lit and a shadow version.</dd></div></dl></div></div></section>
+<section class="sil"><canvas data-s="sil" role="img" aria-label="Black silhouette fighters with glowing eyes before a huge setting sun and temple gate"></canvas>
+<div class="b"><div class="t"><h2>Ember Silhouette</h2><dl><div><dt>The look</dt><dd>Black figures, burning eyes and a thin line of firelight, against a painted sunset.</dd></div><div><dt>Why it suits this game</dt><dd>The closest to classic Shadow Fight, the most dramatic, and the fastest to produce.</dd></div><div><dt>The cost</dt><dd>With four players on screen, fighters blur together. It also risks looking like a copy of Shadow Fight.</dd></div></dl></div></div></section>
+<section class="ink"><canvas data-s="ink" role="img" aria-label="Ink-drawn fighters on cream paper with a red sun and grey wash mountains"></canvas>
+<div class="b"><div class="t"><h2>Red Ink</h2><dl><div><dt>The look</dt><dd>A moving woodblock print: black ink, bare paper and one red, saved for the sun, cloth and hits.</dd></div><div><dt>Why it suits this game</dt><dd>The clearest to read, and instantly recognisable in a screenshot.</dd></div><div><dt>The cost</dt><dd>One narrow palette. It gets harder to make every arena and skin feel new.</dd></div></dl></div></div></section>
+<section class="ro"><div class="b"><h2>The first four fighters</h2><p>Each one has to be recognisable from its outline alone. Switch styles to test that. Names are placeholders.</p><div class="k" id="k"><button id="s-lit" data-s="lit" aria-pressed="true">Lit Shadow</button><button id="s-sil" data-s="sil" aria-pressed="false">Ember Silhouette</button><button id="s-ink" data-s="ink" aria-pressed="false">Red Ink</button></div></div><canvas id="line" role="img" aria-label="Line-up: swordsman in a straw hat, horned brute with a hammer, dancer with ring blades, masked spear fighter in a feather cloak"></canvas></section>
+<section class="b"><h2>What the research says</h2><ul>
+<li><b>Outline comes first</b>The creator of Rivals of Aether calls <a href="https://gamedeveloper.com/design/why-one-developer-says-fighting-game-devs-need-to-think-about-silhouettes">silhouette the most important thing</a> in fighting game animation, because opponents read the motion.</li>
+<li><b>Dark fighters, lush worlds</b><a href="https://en.wikipedia.org/wiki/Shadow_Fight_2">Shadow Fight 2</a> sets silhouettes against rich backgrounds. That contrast is the part worth keeping.</li>
+<li><b>Painted behind, inked in front</b>Brawlhalla's team <a href="https://mmobomb.com/interview-community-creativity-drive-brawlhallas-development">aims for classic hand-drawn animation</a>: painted backgrounds with inked, coloured characters on top.</li>
+<li><b>Restraint reads as quality</b><a href="https://www.pcgamer.com/uk/hollow-knights-charming-art-sets-the-bar-for-hand-drawn-games">Hollow Knight</a> stays vibrant with a mostly dark, limited palette.</li>
+<li><b>Give fighters the contrast</b>The subject should <a href="https://80.lv/articles/studying-character-art-silhouette-and-contrast">carry the strongest contrast</a>, with mist and distance softening everything behind it.</li>
+<li><b>Mix two kinds of animation</b>Blightbound's team combined <a href="https://www.gamedeveloper.com/programming/finding-a-suitable-toolchain-for-animating-blightbound-s-2d-characters">jointed characters with hand-drawn frames</a> where needed. That makes a large cast practical.</li></ul></section>
+<script src="art.js"></script>
+<script>{
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,all=[...document.querySelectorAll('canvas')],seen=new Set();let mx=0,sty='lit';
+const size=c=>{const d=Math.min(devicePixelRatio||1,2),w=Math.round(Math.min(c.clientWidth*d,1600)),h=Math.round(w*c.clientHeight/c.clientWidth);if(c.width!==w||c.height!==h){c.width=w;c.height=h}};
+const draw=(c,T)=>{size(c);c.id==='line'?lineup(c,sty,T):scene(c,c.dataset.s,T,mx)};
+const io=new IntersectionObserver(es=>es.forEach(e=>{e.isIntersecting?seen.add(e.target):seen.delete(e.target);if(still&&e.isIntersecting)draw(e.target,1.56)}),{rootMargin:'80px'});all.forEach(c=>io.observe(c));
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1});
+document.getElementById('k').onclick=e=>{const b=e.target.closest('button');if(!b)return;sty=b.dataset.s;document.querySelectorAll('#k button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(still)draw(document.getElementById('line'),1.56)};
+if(still)addEventListener('resize',()=>seen.forEach(c=>draw(c,1.56)));
+else{const loop=n=>{if(!self.HOLD)seen.forEach(c=>draw(c,n/1000));requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+}</script></body></html>
