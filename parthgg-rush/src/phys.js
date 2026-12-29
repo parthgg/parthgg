@@ -1,7 +1,8 @@
 /* ================= track centre line ================= */
 const LAPS = 3; let WID = 11, N = 1200; // half width of the road, laps per race, samples along the track
 let BOX = {}, LEN = 1, DS = 1, F, pads = [], ramps = []; const RL = 10, RH = 2.3, RW = 5; // ramp length, height, half width
-function setTrack(pts) {
+let GR = 60; // tyre grip on this map's surface
+function setTrack(pts) { GR = 60 * (TH.grip || 1);
   const curve = new T.CatmullRomCurve3(pts.map(p => V(...p)), true, 'centripetal'); curve.arcLengthDivisions = 2400; LEN = curve.getLength(); WID = TH.wid || 11; N = TH.big ? Math.round(LEN) : 1200; DS = LEN / N; { const x = pts.map(p => p[0]), z = pts.map(p => p[2]); BOX = TH.big ? { x0: Math.min(...x) - 230, x1: Math.max(...x) + 230, z0: Math.min(...z) - 230, z1: Math.max(...z) + 230 } : { x0: -260, x1: 480, z0: -460, z1: 480 }; BOX.cx = TH.big ? (BOX.x0 + BOX.x1) / 2 : 100; BOX.cz = TH.big ? (BOX.z0 + BOX.z1) / 2 : 0; BOX.r = TH.big ? Math.max(BOX.x1 - BOX.x0, BOX.z1 - BOX.z0) / 2 - 370 : 0; BOX.k = TH.big ? LEN / 1200 : 1; }
   F = { p: [], t: [], r: [], u: [], k: [], hx: [], hz: [], tx: [], tz: [], bank: [] };
   for (let i = 0; i < N; i++) F.p.push(curve.getPointAt(i / N));
@@ -36,12 +37,12 @@ function ground(x, z, hint, o = G0) {
 /* ================= vehicle physics (120 steps a second) =================
    Planar motion: engine force, tyre grip limited by load, drift, momentum.
    Vertical motion: four spring-damper wheels, so the body squats, leans, jumps and lands. */
-const GRAV = 27, GRIP = 60, WB = 2.4, SPR = 78, DMP = 4.1, REST = GRAV / (4 * SPR);
+const GRAV = 27, WB = 2.4, SPR = 70, DMP = 3.7, REST = GRAV / (4 * SPR);
 const WH = [[-1.02, 1.2], [1.02, 1.2], [-1.05, -1.15], [1.05, -1.15]]; // right, forward
 function spawn(k, s, d) { const f = at(s); k.s = mod(s, LEN); k.i = idx(s); k.dist = s; k.d = d; pos(s, d, 0, k.p); k.vx = k.vy = k.vz = 0; k.psi = Math.atan2(f.t.x, -f.t.z); k.r = k.pit = k.rol = k.pv = k.rv = 0; k.pt = -9; k.load = 1; k.air = 0; k.bt = k.hx = k.hz = k.hvx = k.hvz = 0; k.gp = [null, null, null, null]; keep(k); }
 function keep(k) { const q = k.q0 || (k.q0 = {}); q.x = k.p.x; q.y = k.p.y; q.z = k.p.z; q.psi = k.psi; q.pit = k.pit; q.rol = k.rol; }
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-const yawMax = v => Math.min(2.3, Math.max(0, v) * .46 / WB * 1.05, GRIP * .97 / Math.max(6, v));
+const yawMax = v => Math.min(2.3, Math.max(0, v) * .46 / WB * 1.05, GR * .97 / Math.max(6, v));
 function pursue(k, want, look) { // steering needed to reach a point further down the road
   const t = pos(k.dist + look, want, 0, tv), dx = t.x - k.p.x, dz = t.z - k.p.z, a = wrap(Math.atan2(dx, -dz) - k.psi), v = Math.hypot(k.vx, k.vz);
   return clamp(2 * Math.max(v, 5) * Math.sin(clamp(a, -1.4, 1.4)) / Math.hypot(dx, dz) / Math.max(.2, yawMax(v)) * 1.15, -1, 1);
@@ -58,10 +59,10 @@ function drive(k, steer, top, power, dt) {
     const i = k.i, slope = (F.p[(i + 1) % N].y - F.p[mod(i - 1, N)].y) / (2 * DS); af -= GRAV * slope * .45 * Math.sign(fx * F.tx[i] + fz * F.tz[i]);
     if (k.drift) { // rear tyres slide: the body holds an angle to the direction of travel
       const vd = Math.atan2(k.vx, -k.vz), o = steer * k.drift, slip = k.drift * (.36 + .2 * o), e = wrap(vd + slip - k.psi); k.r += (clamp(e * 8, -4, 4) - k.r) * (1 - Math.exp(-dt * 16));
-      const a = k.drift * 66 * (.52 + .5 * o) * ld, ux = k.vx / (v || 1), uz = k.vz / (v || 1); k.vx += -uz * a * dt; k.vz += ux * a * dt; al = a; af = (v < top ? power * .8 * (1 - (v / top) ** 3) : -Math.min(14, (v - top) * 2)) - 1; k.vx += ux * af * dt; k.vz += uz * af * dt;
+      const a = k.drift * GR * 1.1 * (k.gr || 1) * (.52 + .5 * o) * ld, ux = k.vx / (v || 1), uz = k.vz / (v || 1); k.vx += -uz * a * dt; k.vz += ux * a * dt; al = a; af = (v < top ? power * .8 * (1 - (v / top) ** 3) : -Math.min(14, (v - top) * 2)) - 1; k.vx += ux * af * dt; k.vz += uz * af * dt;
     } else {
-      const tgt = steer * yawMax(vf); k.r += (tgt - k.r) * (1 - Math.exp(-dt * (k.bt > 0 ? 4 : 17))); // front tyres bite within about 60 ms
-      const cap = GRIP * 1.12 * ld; al = clamp(-vl * (k.bt > 0 ? 4 : 17), -cap, cap); vf += af * dt; vl += al * dt; k.vx = fx * vf + rx * vl; k.vz = fz * vf + rz * vl;
+      const tgt = steer * yawMax(vf) * (k.gr || 1); k.r += (tgt - k.r) * (1 - Math.exp(-dt * (k.bt > 0 ? 4 : 17))); // front tyres bite within about 60 ms
+      const cap = GR * (k.gr || 1) * 1.12 * ld; al = clamp(-vl * (k.bt > 0 ? 4 : 17), -cap, cap); vf += af * dt; vl += al * dt; k.vx = fx * vf + rx * vl; k.vz = fz * vf + rz * vl;
     }
   } else if (k.spin > 0) { const q = Math.exp(-dt * (on ? 1.9 : .2)); k.vx *= q; k.vz *= q; k.r *= Math.exp(-dt * 2); }
   else k.r += (steer * .5 - k.r) * (1 - Math.exp(-dt * 3)); // little control in the air
@@ -75,7 +76,7 @@ function drive(k, steer, top, power, dt) {
     const [a, b] = WH[w], g = ground(k.p.x + s2 * b + c2 * a, k.p.z - c2 * b + s2 * a, k.i).y, y = k.p.y + k.pit * b + k.rol * a, gv = k.gp[w] === null ? 0 : clamp((g - k.gp[w]) / dt, -30, 30); k.gp[w] = g;
     const x = g + REST - y; if (x > 0) { const f = Math.max(0, SPR * x + DMP * (gv - (k.vy + k.pv * b + k.rv * a))); sum += f; tp += f * b; tr += f * a; } if (g - y > lift) { lift = g - y; lv = gv; }
   }
-  k.vy += (sum - GRAV) * dt; k.pv += (tp / 1.25 + af * .5 * (on ? 1 : 0) - k.pv * 2.2) * dt; k.rv += (tr / .95 + al * .2 * (on ? 1 : 0) - k.rv * 2.6) * dt;
+  k.vy += (sum - GRAV) * dt; k.pv += (tp / 1.25 + af * .72 * (on ? 1 : 0) - k.pv * 2.2) * dt; k.rv += (tr / .95 + al * .46 * (on ? 1 : 0) - k.rv * 2.6) * dt;
   k.p.y += k.vy * dt; k.pit = clamp(k.pit + k.pv * dt, -.6, .6); k.rol = clamp(k.rol + k.rv * dt, -.4, .4);
   if (lift > .34) { k.p.y += lift - .34; if (k.vy < lv) k.vy = lv; }
   k.load = damp(k.load, sum / GRAV, 40, dt); const wasAir = k.air; k.air = sum > 0 ? 0 : k.air + dt; if (!sum) { k.pit = damp(k.pit, clamp(k.vy * .012, -.2, .2), 1.5, dt); k.rol = damp(k.rol, 0, 2, dt); }

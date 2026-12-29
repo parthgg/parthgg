@@ -48,9 +48,9 @@ function tagKart(k) { const g = k.car.g, o = g.getObjectByName('tag'); if (o) { 
 /* ---- events: items thrown, hits ---- */
 function netEvent(m, from) { // from: player number of the sender, null when it came from the host
   if (m.n !== NET.n || !NET.racing || G.st === 'menu') return false; const k = Number.isInteger(m.k) && karts[m.k]; if (!k || k === P || (from != null && k.pid !== from) || !Number.isFinite(m.i)) return false;
-  if (m.e === 'use') { if (![m.s, m.d, m.v, m.c].every(Number.isFinite) || shots.length + traps.length > 40 || (m.it !== 'ball' && m.it !== 'trap')) return false; const d = clamp(m.d, -WID, WID), s = mod(m.s, LEN * 99); if (m.it === 'ball') { const v = clamp(m.v, 30, 130); addShot(k, s + v * clamp(G.clock - m.c, 0, .4), d, v, m.i); } else addTrap(k, s, d, m.i); return true; }
+  if (m.e === 'use') { if (![m.s, m.d, m.v, m.c].every(Number.isFinite) || shots.length + traps.length > 40 || !['ball', 'trap', 'pulse'].includes(m.it)) return false; if (m.it === 'pulse') { ring(k); return true; } const d = clamp(m.d, -WID, WID), s = mod(m.s, LEN * 99); if (m.it === 'ball') { const v = clamp(m.v, 30, 130); addShot(k, s + v * clamp(G.clock - m.c, 0, .4), d, v, m.i); } else addTrap(k, s, d, m.i); return true; }
   if (m.e === 'strike') { const q = Number.isInteger(m.q) && karts[m.q]; if (!q || q === k) return false; for (const o of shots) if (o.i === m.i) o.t = 0; if (!q.net) struck(q, m.i, k); return true; } // the thrower's phone decides that a ball hit; the phone driving the target spins it
-  if (m.e === 'hit') { for (const o of shots) if (o.i === m.i) o.t = 0; for (const o of traps) if (o.i === m.i) o.t = 0; if (m.ok) { k.spin = 1.1; k.boost = 0; spark(k.p, [C.yel, '#ffcf6a'], 16, 7, 8); if (Math.floor(m.i / 1000) === P.slot) say('Got ' + nameOf(k) + '!'); } return true; }
+  if (m.e === 'hit') { for (const o of shots) if (o.i === m.i) o.t = 0; for (const o of traps) if (o.i === m.i) o.t = 0; if (m.ok) { k.spin = 1.1; k.boost = 0; spark(k.p, [C.yel, '#ffcf6a'], 16, 7, 8); if (Math.floor(m.i / 1000) === P.slot) { goal('hits'); say('Got ' + nameOf(k) + '!'); } } return true; }
   return false;
 }
 

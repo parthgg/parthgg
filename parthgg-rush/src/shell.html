@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>PARTHGG Rush</title>
-<meta name="claude:search" content="A 3D kart racing game for phones and computers, played sideways in landscape. Tilt the phone to steer, or use touch, keyboard or a game controller. Six racers, eight racetracks (Button Bay seaside hills, Dice Canyon desert, Neon Arcade night city, and five big maps: Rocket Mesa western desert, Frost Peak snowy mountain, Candy Coast sweets, Tiki Cove tropical ruins, Backyard RC giant garden), drifting with three boost levels, slipstream, ramp tricks, solid collisions, crates and bumpers to crash into, online multiplayer rooms with a code for up to six friends, coins and items over three laps. Also called a kart racer or arcade racing game.">
+<meta name="claude:search" content="A 3D kart racing game for phones and computers, played sideways in landscape. Tilt the phone to steer, or use touch, keyboard or a game controller. Six racers, eight racetracks (Button Bay seaside hills, Dice Canyon desert, Neon Arcade night city, and five big maps: Rocket Mesa western desert, Frost Peak snowy mountain, Candy Coast sweets, Tiki Cove tropical ruins, Backyard RC giant garden), drifting with three boost levels, slipstream, ramp tricks, solid collisions, crates and bumpers to crash into, online multiplayer rooms with a code for up to six friends, coins, items, stars, map challenges and garage upgrades over three laps. Also called a kart racer or arcade racing game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:Unbounded;font-weight:900;src:url(data:font/woff2;base64,%%F9%%) format('woff2')}
@@ -83,6 +83,9 @@ h1{-webkit-text-stroke:10px #1f2a9a;paint-order:stroke fill;text-shadow:0 6px 0 
 /* map picker */
 #trkB{display:grid;grid-template-columns:34px 1fr auto;gap:9px;align-items:center;text-align:start;padding:3px 12px 3px 9px;font-size:14px}#trkB svg{width:34px;height:34px;display:block}#trkB span{font-size:12px;color:#ffd23a}#trkB:disabled span{color:#c3ceff}
 .modal#maps .panel{max-width:720px;gap:8px}#mapL{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#mapL button{background:#1a2458;border-radius:14px;padding:7px 6px;display:grid;justify-items:center;gap:2px;font-size:13px;line-height:1.2;border:3px solid transparent}#mapL svg{width:min(78px,19cqh);height:min(78px,19cqh)}#mapL small{font-size:11px;color:#c3ceff}#mapL [aria-pressed=true]{border-color:#ffd23a}
+#mapL em{font-style:normal;color:#ffd23a;letter-spacing:.05em;display:block;font-size:13px}.bank button{padding:6px 12px;min-height:36px}.stN{color:#ffd23a;white-space:nowrap}#goal{font-size:12px;color:#ffd23a}
+#resG{display:flex;flex-wrap:wrap;gap:5px}#resG span{font-size:12px;padding:2px 9px;border-radius:10px;background:#1a2458;color:#c3ceff}#resG .got{background:#ffd23a;color:#1f2350}#resG .old{color:#ffd23a}
+#garC{color:#ffd23a}#garL{display:grid;gap:7px}#garL>div{display:grid;grid-template-columns:1fr auto 104px;gap:0 14px;align-items:center;background:#1a2458;border-radius:14px;padding:8px 10px 8px 14px}#garL small{grid-row:2;color:#c3ceff;font-size:12px}#garL i{grid-row:1/3;grid-column:2;display:flex;gap:4px}#garL u{width:18px;height:12px;border-radius:4px;background:#34408a}#garL .on{background:#ffd23a}#garL button{grid-row:1/3;grid-column:3;min-height:44px;padding:4px 6px}#garL button:disabled{opacity:.5}
 /* rooms */
 .starts{display:grid;grid-template-columns:3fr 2fr;gap:6px}[data-room] .starts{grid-template-columns:1fr}[data-room] #friends,[data-room] #about,body:not([data-room]) #room{display:none}
 #racers button:disabled{opacity:.45}[data-room=guest] #trk button,[data-room=guest] #cls button{cursor:default}
@@ -96,7 +99,7 @@ h1{-webkit-text-stroke:10px #1f2a9a;paint-order:stroke fill;text-shadow:0 6px 0 
 <div id="stage">
 <canvas id="c" aria-label="Race track"></canvas>
 <main id="menu">
-  <h1>PARTHGG<br><span>RUSH</span></h1><div class="bank"><i class="coin"></i><span id="bank">0</span></div>
+  <h1>PARTHGG<br><span>RUSH</span></h1><div class="bank"><i class="coin"></i><span id="bank">0</span><span class="stN">★ <b id="starN">0</b>/24</span><button id="garB" class="alt">Garage</button></div>
   <div id="sheet" class="panel">
     <div id="racers"></div><p id="about"></p>
     <div id="trk" class="seg" role="group" aria-label="Racetrack"></div>
@@ -109,7 +112,7 @@ h1{-webkit-text-stroke:10px #1f2a9a;paint-order:stroke fill;text-shadow:0 6px 0 
 <div id="hud">
   <div id="touch"></div>
   <div id="rank">6th</div>
-  <div class="stat"><span>Lap <b id="lap">1/3</b></span><span id="time">0:00.00</span><span><i class="coin"></i><b id="coins">0</b></span></div>
+  <div class="stat"><span>Lap <b id="lap">1/3</b></span><span id="time">0:00.00</span><span><i class="coin"></i><b id="coins">0</b></span><span id="goal"></span></div>
   <div id="bar"><div id="fill"></div></div><div id="tb"><i id="bub"></i></div>
   <button id="pause" aria-label="Pause"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 1h4v16H3zM11 1h4v16h-4z" fill="#fff0d6"/></svg></button>
   <svg id="map" viewBox="0 0 100 100" aria-hidden="true"><path id="mapP" fill="none" stroke="#fff0d6" stroke-width="4" stroke-linejoin="round" opacity=".85"/></svg>
@@ -124,10 +127,11 @@ h1{-webkit-text-stroke:10px #1f2a9a;paint-order:stroke fill;text-shadow:0 6px 0 
   <p>Hold the phone sideways and turn it like a wheel, or drag to steer. The kart accelerates by itself.</p><p>Hold Drift while turning. Sparks go blue, orange, purple: let go for a bigger boost. Press Drift in the air for a trick.</p><p class="kb">Keyboard: arrows steer, Space drifts, Shift boosts, E uses an item.</p>
   <button id="resume" class="go">Keep racing</button><div class="two three"><button id="restart" class="alt">Restart</button><button id="quit" class="alt">Quit</button><button class="mute alt"></button></div><div class="two three"><button id="smart" class="alt"></button><button id="sens" class="alt"></button><button id="gfx" class="alt"></button></div></div></div>
 <div id="maps" class="modal" hidden><div class="panel"><div class="mpHead"><h2>Pick a map</h2><button id="mapX" class="alt">Close</button></div><div id="mapL"></div></div></div>
+<div id="gar" class="modal" hidden><div class="panel"><div class="mpHead"><h2>Garage</h2><b id="garC"></b><button id="garX" class="alt">Close</button></div><p>Upgrades work for every racer. In rooms with friends everyone gets a standard kart.</p><div id="garL"></div></div></div>
 <div id="mp" class="modal" hidden><div class="panel"><div class="mpHead"><h2>Play with friends</h2><button id="mpX" class="alt">Close</button></div><div class="mpCols">
   <div><p>Make a room and send your friends the code. Up to 6 players.</p><button id="mpName" class="alt">Name</button><button id="mpMake" class="go">Make a room</button><p id="mpNote" role="status"></p></div>
   <div><div id="mpCode" role="status" aria-label="Room code">·····</div><div id="keys"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button><button data-n="c" aria-label="Clear">Clear</button><button data-n="0">0</button><button data-n="x" aria-label="Delete last number">Del</button></div><button id="mpJoin" class="go">Join</button></div></div></div></div>
-<section id="res" class="modal"><div class="panel"><h2 id="resT"></h2><p id="resS"></p><ol id="resL"></ol><div class="two"><button id="again" class="go">Again</button><button id="home" class="alt">Change racer</button></div></div></section>
+<section id="res" class="modal"><div class="panel"><h2 id="resT"></h2><p id="resS"></p><p id="resG"></p><ol id="resL"></ol><div class="two"><button id="again" class="go">Again</button><button id="home" class="alt">Change racer</button></div></div></section>
 <div id="load">Loading race…</div>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@%%V%%/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@%%V%%/examples/jsm/"}}</script>
