@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>PARTHGG Rush</title>
-<meta name="claude:search" content="A 3D kart racing game for phones and computers, played sideways in landscape. Tilt the phone to steer, or use touch, keyboard or a game controller. Six racers, eight racetracks (Button Bay seaside hills, Dice Canyon desert, Neon Arcade night city, and five big maps: Rocket Mesa western desert, Frost Peak snowy mountain, Candy Coast sweets, Tiki Cove tropical ruins, Backyard RC giant garden), drifting with three boost levels, slipstream, ramp tricks, solid collisions, crates and bumpers to crash into, online multiplayer rooms with a code for up to six friends, coins, items, stars, map challenges and garage upgrades over three laps. Also called a kart racer or arcade racing game.">
+<meta name="claude:search" content="A 3D kart racing game for phones and computers, played sideways in landscape. Tilt the phone to steer, or use touch, keyboard or a game controller. Six racers, eight racetracks (Button Bay seaside hills, Dice Canyon desert, Neon Arcade night city, and five big maps: Rocket Mesa western desert, Frost Peak snowy mountain, Candy Coast sweets, Tiki Cove tropical ruins, Backyard RC giant garden), drifting with three boost levels, slipstream, ramp tricks, solid collisions, crates and bumpers to crash into, online multiplayer rooms with a code for up to six friends, coins, items, takedowns, racer powers, stars, map challenges and garage upgrades over three laps. Also called a kart racer or arcade racing game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:Unbounded;font-weight:900;src:url(data:font/woff2;base64,%%F9%%) format('woff2')}
@@ -80,6 +80,7 @@ h1{position:absolute;margin:0;left:calc(18px + var(--l));top:calc(12px + var(--t
 h1{-webkit-text-stroke:10px #1f2a9a;paint-order:stroke fill;text-shadow:0 6px 0 #1f2a9a;color:#ffd23a}h1 span{color:#fff}
 #rank{-webkit-text-stroke:8px #1f2a9a;paint-order:stroke fill;color:#ffd23a}#say,#big,#kmh{-webkit-text-stroke:8px #1f2a9a;paint-order:stroke fill;text-shadow:none}#big{color:#ffd23a}
 .btn{border-width:3px;border-color:#fff}#boost.full{background:linear-gradient(#ffe45a,#ff9d1e)}#item,[data-ctl=tilt] #item{border-radius:22px}
+#power{width:84px;height:84px;right:calc(24px + var(--r));bottom:calc(142px + var(--b));font-size:11px;line-height:1.1;text-align:center;color:#c3ceff;background:radial-gradient(circle,#0b1034 57%,transparent 58%),conic-gradient(#c05cff var(--p,0%),rgba(11,16,52,.55) 0)}#power span{max-width:58px}#power.full{background:linear-gradient(#d98aff,#8a3aff);color:#fff;text-shadow:none}
 /* map picker */
 #trkB{display:grid;grid-template-columns:34px 1fr auto;gap:9px;align-items:center;text-align:start;padding:3px 12px 3px 9px;font-size:14px}#trkB svg{width:34px;height:34px;display:block}#trkB span{font-size:12px;color:#ffd23a}#trkB:disabled span{color:#c3ceff}
 .modal#maps .panel{max-width:720px;gap:8px}#mapL{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#mapL button{background:#1a2458;border-radius:14px;padding:7px 6px;display:grid;justify-items:center;gap:2px;font-size:13px;line-height:1.2;border:3px solid transparent}#mapL svg{width:min(78px,19cqh);height:min(78px,19cqh)}#mapL small{font-size:11px;color:#c3ceff}#mapL [aria-pressed=true]{border-color:#ffd23a}
@@ -118,13 +119,14 @@ h1{-webkit-text-stroke:10px #1f2a9a;paint-order:stroke fill;text-shadow:0 6px 0 
   <svg id="map" viewBox="0 0 100 100" aria-hidden="true"><path id="mapP" fill="none" stroke="#fff0d6" stroke-width="4" stroke-linejoin="round" opacity=".85"/></svg>
   <div id="speed"><b id="kmh">0</b>km/h</div>
   <button id="item" class="btn"><svg id="itemIco" viewBox="0 0 48 48"></svg><span id="itemN">Item</span></button>
+  <button id="power" class="btn"><span id="powerN">Power</span></button>
   <button id="boost" class="btn">Boost</button>
   <button id="drift" class="btn">Drift</button>
   <div id="knob"><i></i></div>
 </div>
 <div id="say" role="status"></div><div id="big"></div>
 <div id="pauseBox" class="modal" hidden><div class="panel"><h2>Paused</h2>
-  <p>Hold the phone sideways and turn it like a wheel, or drag to steer. The kart accelerates by itself.</p><p>Hold Drift while turning. Sparks go blue, orange, purple: let go for a bigger boost. Press Drift in the air for a trick.</p><p class="kb">Keyboard: arrows steer, Space drifts, Shift boosts, E uses an item.</p>
+  <p>Hold the phone sideways and turn it like a wheel, or drag to steer. The kart accelerates by itself.</p><p>Hold Drift while turning. Sparks go blue, orange, purple: let go for a bigger boost. Press Drift in the air for a trick. Ram rivals hard to take them down.</p><p class="kb">Keyboard: arrows steer, Space drifts, Shift boosts, E uses an item, Q uses your power.</p>
   <button id="resume" class="go">Keep racing</button><div class="two three"><button id="restart" class="alt">Restart</button><button id="quit" class="alt">Quit</button><button class="mute alt"></button></div><div class="two three"><button id="smart" class="alt"></button><button id="sens" class="alt"></button><button id="gfx" class="alt"></button></div></div></div>
 <div id="maps" class="modal" hidden><div class="panel"><div class="mpHead"><h2>Pick a map</h2><button id="mapX" class="alt">Close</button></div><div id="mapL"></div></div></div>
 <div id="gar" class="modal" hidden><div class="panel"><div class="mpHead"><h2>Garage</h2><b id="garC"></b><button id="garX" class="alt">Close</button></div><p>Upgrades work for every racer. In rooms with friends everyone gets a standard kart.</p><div id="garL"></div></div></div>
