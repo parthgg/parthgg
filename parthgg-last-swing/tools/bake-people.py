@@ -90,26 +90,47 @@ def hero():
     j = {'hip': (J('upperleg01.L') * [0, 1, 1] + J('spine05') * [0, 1, 1]) / 2, 'spine': J('spine04'), 'chest': J('spine02'), 'head': J('neck02'), 'eye': ey, 'crown': [0, v[:, 1].max(), 0]}
     for S in 'LR': j |= {'a' + S: J('upperarm01.' + S), 'f' + S: J('lowerarm01.' + S), 'h' + S: J('wrist.' + S), 'k' + S: J(f'finger3-1.{S}'), 't' + S: J('upperleg01.' + S), 's' + S: J('lowerleg01.' + S), 'o' + S: J('foot.' + S)}
     write('hero.bin', {'n': n, 'joints': {k: [round(float(x), 4) for x in q_] for k, q_ in j.items()}}, {'p': np.round(v * 10000).astype(np.int16), 'c': cav, 'si': ix.astype(np.uint8), 'sw': wq.astype(np.uint8), 'i': t.astype(np.uint16)}); print({k: np.round(q_, 3).tolist() for k, q_ in j.items()})
-def person(id, sex, eth, outfit, tex, hair, htex, shoes, skint, extra={}):
-    u = f'macrodetails/universal-{sex}-young-averagemuscle-averageweight'; p = shape({f'macrodetails/{eth}-{sex}-young': 1, u: 1, **extra}); T = curl(p, .55)
+FACE = (.735, .365, 1.0, .665) # part of the skin photo (from the top left) that holds the face; it gets its own full-size tile
+def sides(n, k): return {f'{a}/{c}-{n}': k for a, c in ((n.split(':')[0], 'l'), (n.split(':')[0], 'r'))}
+def both(g, n, k): return {f'{g}/l-{n}': k, f'{g}/r-{n}': k}
+def person(id, sex, eth, age, outfit, tex, hair, htex, shoes, skint, brow, eye, extra={}, grey=0, smile=.25):
+    from PIL import ImageEnhance, ImageOps
+    ages = {'young': {'young': 1}, 'mid': {'young': .45, 'old': .55}, 'old': {'young': .1, 'old': .9}}[age]; mix = {}
+    for a, k in ages.items(): mix[f'macrodetails/{eth}-{sex}-{a}'] = k; mix[f'macrodetails/universal-{sex}-{a}-averagemuscle-averageweight'] = k
+    mix[f'expression/units/{eth}/mouth-corner-puller'] = smile
+    for S_ in ('left', 'right'): mix[f'expression/units/{eth}/eyebrows-{S_}-inner-up'] = .45; mix[f'expression/units/{eth}/eye-{S_}-slit'] = smile * .5
+    bad = [k for k in extra if k not in TM['targets']]; assert not bad, bad
+    p = shape({**mix, **extra}); T = curl(p, .55)
     for S, sg in (('L', 1), ('R', -1)):
         d = joint(p, f'lowerarm01.{S}') - joint(p, f'upperarm01.{S}'); a = np.arctan2(abs(d[0]), -d[1]); T[f'upperarm01.{S}'] = rot([0, 0, 1], -sg * (a - .17)); T[f'lowerarm01.{S}'] = rot([1, 0, 0], -.25)
-    M = pose(p, T); at = Image.new('RGBA', (1024, 1024), (128, 128, 128, 255)); P, Nn, U, K, I = [], [], [], [], []; base = 0; gone = np.zeros(NV, bool); L = [(outfit, tex, (0, 0, 512)), (shoes, f'outfit_{shoes[6:]}.jpg', (512, 512, 256)), (hair, htex, (0, 512, 512)), ('body_male1591' if sex == 'male' else 'body_female1605', skint, (512, 0, 512)), ('eyes_low-poly', 'eyes_brown.png', (768, 512, 256))]
+    M = pose(p, T); AW, AH = 2048, 1024; at = Image.new('RGBA', (AW, AH), (128, 128, 128, 255)); P, Nn, U, K, I = [], [], [], [], []; base = 0; gone = np.zeros(NV, bool)
+    L = [(outfit, tex, (0, 0, 1024)), (shoes, f'outfit_{shoes[6:]}.jpg', (1536, 512, 256)), (hair, htex, (1536, 0, 512)), ('body_male1591' if sex == 'male' else 'body_female1605', skint, (1024, 512, 512)), ('eyes_low-poly', f'eyes_{eye}.png', (1792, 512, 256)), (f'eyebrows_eyebrow{brow:03d}', f'eyebrows_eyebrow{brow:03d}.png', (1536, 768, 256)), ('eyelashes_eyelashes01', 'eyelashes_eyelashes01.png', (1792, 768, 256))]
     cloth = [load(f'proxies/{x[0]}.pack')[1]['deleteVerts'] for x in L[:3]]; [gone.__setitem__(c.astype(int), True) for c in cloth if len(c)]
     for f, tx, (x, y, z) in L:
-        m, a, q, w = fit(f'proxies/{f}.pack', p); t, tu = tris(a); r = a['refs'].reshape(-1, 3).astype(int)
-        if f.startswith('body'): dead = gone[r].all(1); k = ~dead[t].all(1); t, tu = t[k], tu[k]
-        q = skin(q, w, M); nn = normals(q, t); uv = a['uvs'].reshape(-1, 2); im = Image.open(os.path.join(A, 'textures', tx)).convert('RGBA').resize((z, z), Image.LANCZOS); at.paste(im, (x, y))
-        key, inv = np.unique(t.ravel() * 1000000 + tu.ravel(), return_inverse=True); vi, ui = key // 1000000, key % 1000000; P.append(q[vi]); Nn.append(nn[vi]); c = np.clip(uv[ui], 0, 1); U.append(np.c_[(x + 1 + c[:, 0] * (z - 2)) / 1024, (y + 1 + (1 - c[:, 1]) * (z - 2)) / 1024])
+        m, a, q, w = fit(f'proxies/{f}.pack', p); t, tu = tris(a); r = a['refs'].reshape(-1, 3).astype(int); body = f.startswith('body')
+        if body: dead = gone[r].all(1); k = ~dead[t].all(1); t, tu = t[k], tu[k]
+        q = skin(q, w, M); nn = normals(q, t); uv = a['uvs'].reshape(-1, 2); src = Image.open(os.path.join(A, 'textures', tx)).convert('RGBA')
+        if f.startswith(('hair', 'eyebrows')) and grey: g = ImageOps.colorize(ImageOps.autocontrast(src.convert('L')), (70, 68, 66), (225, 222, 216)); g.putalpha(src.getchannel('A')); src = Image.blend(src, g, grey)
+        if f.startswith(('hair', 'eyebrows', 'eyelashes')): # spread colour under the transparent edge so no pale fringe shows
+            al = src.getchannel('A'); rgb = np.asarray(src.convert('RGB'), float); mk = (np.asarray(al) > 60)[..., None]; mean = (rgb * mk).sum((0, 1)) / max(mk.sum(), 1); src = Image.fromarray(np.where(mk, rgb, mean).astype(np.uint8)).convert('RGB'); src.putalpha(al.point(lambda v: min(255, int(v * (1.05 if 'brow' in f else 1.4)))) if not f.startswith('hair') else al)
+            if 'brow' in f: c_ = np.asarray(src, float).copy(); c_[..., :3] = c_[..., :3] * .55 + np.array([74, 56, 46]) * (.55 if not grey else 1.2) + 14; src = Image.fromarray(c_.clip(0, 255).astype(np.uint8))
+        at.paste(src.resize((z, z), Image.LANCZOS), (x, y)); uvt = np.c_[np.clip(uv[:, 0], 0, 1), 1 - np.clip(uv[:, 1], 0, 1)]; inF = np.zeros(len(tu), bool)
+        if body: c = uvt[tu]; inF = ((c[..., 0] > FACE[0] + .004) & (c[..., 0] < FACE[2]) & (c[..., 1] > FACE[1] + .004) & (c[..., 1] < FACE[3] - .004)).all(1); W_, H_ = src.size; at.paste(src.crop((int(FACE[0] * W_), int(FACE[1] * H_), int(FACE[2] * W_), int(FACE[3] * H_))).resize((512, 512), Image.LANCZOS), (1024, 0))
+        flag = np.repeat(inF, 3); key, inv = np.unique(np.stack([t.ravel(), tu.ravel(), flag], 1), axis=0, return_inverse=True); inv = inv.ravel(); vi, ui, fl = key.T; P.append(q[vi]); Nn.append(nn[vi]); c = uvt[ui]; g = (c - [FACE[0], FACE[1]]) / [FACE[2] - FACE[0], FACE[3] - FACE[1]]
+        U.append(np.where(fl[:, None] > 0, np.c_[(1024 + g[:, 0] * 512) / AW, g[:, 1] * 512 / AH], np.c_[(x + 1 + c[:, 0] * (z - 2)) / AW, (y + 1 + c[:, 1] * (z - 2)) / AH]))
         S = lambda *b: w[:, [i for i, n in enumerate(names) if n.startswith(b)]].sum(1); K.append(np.stack([S('upperleg', 'lowerleg', 'foot', 'toe'), S('lowerleg', 'foot', 'toe'), S('upperarm', 'lowerarm', 'wrist', 'metacarpal', 'finger'), S('lowerarm', 'wrist', 'metacarpal', 'finger')], 1)[vi]); I.append(inv.reshape(-1, 3) + base); base += len(key)
     P, Nn, U, K, I = map(np.concatenate, (P, Nn, U, K, I)); y0 = P[:, 1].min(); jj = lambda b: [round(float(v), 3) for v in (skin(joint(p, b)[None], np.eye(NB)[[names.index(b)]], M)[0] - [0, y0, 0]) * .1]
-    P = (P - [0, y0, 0]) * .1; write(f'{id}.bin', {'n': len(P), 'hip': jj('upperleg01.L'), 'knee': jj('lowerleg01.L'), 'sho': jj('upperarm01.L'), 'elb': jj('lowerarm01.L')}, {'p': np.round(P * 10000).astype(np.int16), 'nr': np.round(Nn * 127).astype(np.int8), 'uv': np.round(U * 65535).astype(np.uint16), 'k': np.round(K.clip(0, 1) * 255).astype(np.uint8), 'i': I.astype(np.uint16)}); at.save(os.path.join(OUT, f'{id}.webp'), quality=78, method=6); print(id, len(I), 'tris', os.path.getsize(os.path.join(OUT, f'{id}.webp')))
-os.makedirs(OUT, exist_ok=True); hero()
-if len(sys.argv) > 3: sys.exit()
+    P = (P - [0, y0, 0]) * .1; write(f'{id}.bin', {'n': len(P), 'hip': jj('upperleg01.L'), 'knee': jj('lowerleg01.L'), 'ank': jj('foot.L'), 'sho': jj('upperarm01.L'), 'elb': jj('lowerarm01.L'), 'wri': jj('wrist.L'), 'neck': jj('neck01'), 'head': jj('head'), 'eyeb': jj('eye.L'), 'top': round(float(P[:, 1].max()), 3)}, {'p': np.round(P * 10000).astype(np.int16), 'nr': np.round(Nn * 127).astype(np.int8), 'uv': np.round(U * 65535).astype(np.uint16), 'k': np.round(K.clip(0, 1) * 255).astype(np.uint8), 'i': I.astype(np.uint32)}); at.save(os.path.join(OUT, f'{id}.webp'), quality=80, method=4); print(id, len(I), 'tris', os.path.getsize(os.path.join(OUT, f'{id}.webp')))
+os.makedirs(OUT, exist_ok=True); None if len(sys.argv) > 3 and sys.argv[3] != 'hero' else hero()
+only = sys.argv[3].split(',') if len(sys.argv) > 3 else None
+def go(id, *a, **k): (only is None or id in only) and person(id, *a, **k)
 tall = lambda s, k: {f'macrodetails/height/{s}-young-averagemuscle-averageweight-maxheight': k}
-person('p0', 'male', 'caucasian', 'outfit_male_casualsuit03', 'outfit_male_casualsuit03.jpg', 'hair_short02', 'hair_short02.png', 'shoes_shoes02', 'skin_young_caucasian_male.jpg', tall('male', .3))
-person('p1', 'female', 'african', 'outfit_female_casualsuit01', 'outfit_female_casualsuit01_solid.jpg', 'hair_ponytail01', 'hair_ponytail01.png', 'shoes_shoes01', 'skin_young_african_female.jpg')
-person('p2', 'male', 'african', 'outfit_male_casualsuit06', 'outfit_male_casualsuit06_solid.jpg', 'hair_short04', 'hair_short04.png', 'shoes_shoes05', 'skin_young_african_male.jpg', tall('male', .4))
-person('p3', 'female', 'asian', 'outfit_female_casualsuit02', 'outfit_female_casualsuit02_solid.jpg', 'hair_bob01', 'hair_bob01.png', 'shoes_shoes03', 'skin_young_asian_female.jpg')
-person('p4', 'male', 'asian', 'outfit_male_worksuit01', 'outfit_male_worksuit01.jpg', 'hair_short03', 'hair_short03.png', 'shoes_shoes04', 'skin_middleage_asian_male.jpg')
-person('p5', 'male', 'caucasian', 'outfit_male_elegantsuit01', 'outfit_male_elegantsuit01.jpg', 'hair_short01', 'hair_short01.png', 'shoes_shoes02', 'skin_middleage_caucasian_male.jpg', tall('male', .2))
+N_ = lambda **k: {a.replace('__', '/').replace('_', '-'): v for a, v in k.items()}
+go('p0', 'male', 'caucasian', 'young', 'outfit_male_casualsuit03', 'outfit_male_casualsuit03.jpg', 'hair_short02', 'hair_short02.png', 'shoes_shoes02', 'skin_young_caucasian_male.jpg', 1, 'brown', {**tall('male', .3), **N_(head__head_rectangular=.5, chin__chin_width_incr=.4, nose__nose_hump_incr=.4)})
+go('p1', 'female', 'african', 'young', 'outfit_female_casualsuit01', 'outfit_female_casualsuit01_solid.jpg', 'hair_braid01', 'hair_braid01.png', 'shoes_shoes01', 'skin_young_african_female.jpg', 4, 'darkbrown', {**N_(head__head_oval=.5), **both('cheek', 'cheek-bones-incr', .4)})
+go('p2', 'male', 'african', 'young', 'outfit_male_casualsuit06', 'outfit_male_casualsuit06_solid.jpg', 'hair_afro01', 'hair_afro01.png', 'shoes_shoes05', 'skin_young_african_male.jpg', 8, 'blackbrown', {**tall('male', .4), **N_(head__head_square=.4, chin__chin_prominent_incr=.3)})
+go('p3', 'female', 'asian', 'young', 'outfit_female_casualsuit02', 'outfit_female_casualsuit02_solid.jpg', 'hair_toigo_blunt_bob_with_bangs', 'hair_toigo_blunt_bob_with_bangs.png', 'shoes_shoes03', 'skin_young_asian_female.jpg', 5, 'blackbrown', N_(head__head_round=.35))
+go('p4', 'male', 'asian', 'mid', 'outfit_male_worksuit01', 'outfit_male_worksuit01.jpg', 'hair_short04', 'hair_short04.png', 'shoes_shoes04', 'skin_middleage_asian_male.jpg', 2, 'darkbrown', {**N_(head__head_square=.4, head__head_fat_incr=.3)}, grey=.15)
+go('p5', 'male', 'caucasian', 'mid', 'outfit_male_elegantsuit01', 'outfit_male_elegantsuit01.jpg', 'hair_short01', 'hair_short01.png', 'shoes_shoes02', 'skin_middleage_caucasian_male.jpg', 7, 'bluegreen', {**tall('male', .2), **N_(head__head_oval=.3, chin__chin_cleft_incr=.5)}, grey=.45)
+go('p6', 'female', 'caucasian', 'young', 'outfit_female_elegantsuit01', 'outfit_female_elegantsuit01.jpg', 'hair_long01', 'hair_long01.png', 'shoes_shoes06', 'skin_young_caucasian_female.jpg', 6, 'green', {**N_(head__head_diamond=.4), **both('cheek', 'cheek-bones-incr', .3)})
+go('p7', 'female', 'caucasian', 'old', 'outfit_female_casualsuit01', 'outfit_female_casualsuit01_solid.jpg', 'hair_ponytail01', 'hair_ponytail01.png', 'shoes_shoes01', 'skin_old_caucasian_female.jpg', 9, 'lightblue', N_(head__head_fat_incr=.3), grey=.9)
