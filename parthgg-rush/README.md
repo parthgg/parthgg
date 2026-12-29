@@ -43,7 +43,7 @@ Edit the files in `src/`, then run `npm run build` to remake `index.html`. The b
 | `src/car.js` | The six racers and their karts |
 | `src/solid.js` | Collisions, bumper posts, crates, cones, balls |
 | `src/net.js` | Rooms, connections, friends' karts |
-| `src/ui.js` | Menu screens, paint shop, racer portraits, turntable |
+| `src/ui.js` | Menu and loading screens, paint shop, racer portraits, turntable |
 | `src/race.js` | Rules, items, stars, upgrades, rivals, camera, other sounds, controls |
 
 ## Test
