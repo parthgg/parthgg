@@ -17,7 +17,7 @@ Host this folder on any web server (GitHub Pages works). On your own computer: `
 | Zip forward | E or right click | Zip | RB |
 | Trick | F | Trick | X |
 
-Fly into a wall to run along it. Let go of a swing on the way up to fly further.
+On a phone the game always plays in landscape, however you hold it. Fly into a wall to run along it. Let go of a swing on the way up to fly further.
 
 ## Files
 
