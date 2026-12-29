@@ -27,13 +27,14 @@ const g1 = { s: 0, d: 0, y: 0, i: 0 };
 function takeSnap(k, q) { // q: [slot, flag, clock, ...state]
   const c = q[2], a = q.slice(3); if (k.sn && c <= k.sn.c) return; a[3] = clamp(a[3], -90, 90); a[5] = clamp(a[5], -90, 90); a[4] = clamp(a[4], -40, 40); a[7] = clamp(a[7], -12, 12);
   if (Math.abs(a[0]) > 2000 || Math.abs(a[2]) > 2000 || Math.abs(a[1]) > 500 || Math.abs(a[10]) > LEN * (LAPS + 6)) return; const g = ground(a[0], a[2], idx(a[10]), g1); k.sn = { c, a, off: clamp(a[1] - g.y, -.5, 30) };
-  k.spin = Math.min(WRECK, a[11]); { const q = Math.round(a[14]) || 0; if (q & 2) { if (!k.wreck) wreckFx(k); } else k.wreck = 0; k.pT = q & 4 ? .5 : 0; a[14] = q & 1; } k.boost = clamp(a[12], 0, 5); k.inv = clamp(a[13], 0, 2); k.shield = a[14] ? 1 : 0; k.drift = Math.sign(a[15]); k.lvl = clamp(Math.round(a[16]), 0, 3); k.coins = clamp(Math.round(a[17]), 0, 999); if (a[18] > 0 && !k.fin && a[10] > LEN * LAPS - 40) k.fin = a[18]; }
+  k.spin = Math.min(WRECK, a[11]); { const q = Math.round(a[14]) || 0; if (q & 2) { if (!k.wreck) wreckFx(k); } else k.wreck = 0; k.pT = q & 4 ? .5 : 0; a[14] = q & 1; k.sn.w = q & 2; } k.boost = clamp(a[12], 0, 5); k.inv = clamp(a[13], 0, 2); k.shield = a[14] ? 1 : 0; k.drift = Math.sign(a[15]); k.lvl = clamp(Math.round(a[16]), 0, 3); k.coins = clamp(Math.round(a[17]), 0, 999); if (a[18] > 0 && !k.fin && a[10] > LEN * LAPS - 40) k.fin = a[18]; }
 function stepNet(k, dt) {
   const S = k.sn; k.inv = Math.max(0, k.inv - dt); k.boost = Math.max(0, k.boost - dt); if (k.spin > 0) k.spin = Math.max(0, k.spin - dt); stepPower(k, dt);
   if (!S) { drive(k, 0, .01, 0, dt); return; }
   // where that kart should be right now, judging by its last message
-  const a = S.a, age = clamp(G.clock - S.c, 0, .4), old = G.clock - S.c > .8, q = a[11] > 0 ? 0 : a[7] * age * .5, c = Math.cos(q), s = Math.sin(q), vx = old ? 0 : a[3] * c - a[5] * s, vz = old ? 0 : a[3] * s + a[5] * c, tx = a[0] + vx * age, tz = a[2] + vz * age, ex = tx - k.p.x, ez = tz - k.p.z;
-  const s0 = k.s; if (ex * ex + ez * ez > 100) { k.p.x = tx; k.p.z = tz; k.vx = vx; k.vz = vz; k.psi = a[6]; k.i = idx(a[10]); k.s = mod(a[10], LEN); } else { const f = 1 - Math.exp(-dt * 9), h = 1 - Math.exp(-dt * 10); k.vx += (vx - k.vx) * h; k.vz += (vz - k.vz) * h; k.p.x += k.vx * dt + ex * f; k.p.z += k.vz * dt + ez * f; }
+  let a = S.a, age = clamp(G.clock - S.c, 0, .4); if (S.w && age > a[11]) { const i = idx(a[10]), x = F.tx[i], z = F.tz[i], v = cls().v * .85, t = a[11]; a = S.b ||= Object.assign([...a], { 0: a[0] + a[3] * t, 2: a[2] + a[5] * t, 3: x * v, 5: z * v, 6: Math.atan2(x, -z), 7: 0, 11: 0 }); age -= t; k.wreck = 0; } // it is back in the race by now: revive() on its own phone does the same
+  const old = G.clock - S.c > .8, q = a[11] > 0 ? 0 : a[7] * age * .5, c = Math.cos(q), s = Math.sin(q), vx = old ? 0 : a[3] * c - a[5] * s, vz = old ? 0 : a[3] * s + a[5] * c, tx = a[0] + vx * age, tz = a[2] + vz * age, ex = tx - k.p.x, ez = tz - k.p.z;
+  const s0 = k.s; if (ex * ex + ez * ez > 576) { k.p.x = tx; k.p.z = tz; k.vx = vx; k.vz = vz; k.psi = a[6]; k.i = idx(a[10]); k.s = mod(a[10], LEN); } else { const f = 1 - Math.exp(-dt * 9), h = 1 - Math.exp(-dt * 10); k.vx += (vx - k.vx) * h; k.vz += (vz - k.vz) * h; k.p.x += k.vx * dt + ex * f; k.p.z += k.vz * dt + ez * f; }
   k.r = a[7]; k.psi = wrap(k.psi + (old ? 0 : a[7] * dt) + wrap(a[6] + a[7] * age - k.psi) * (1 - Math.exp(-dt * 12)));
   const g = ground(k.p.x, k.p.z, k.i, g1), up = a[20] ? Math.max(0, S.off + a[4] * age - GRAV * .5 * age * age) : S.off; k.p.y = Math.max(g.y - .1, damp(k.p.y, g.y + up, a[20] ? 25 : 40, dt)); k.vy = a[4]; k.pit = damp(k.pit, a[8], 15, dt); k.rol = damp(k.rol, a[9], 15, dt); k.stv = damp(k.stv, a[19], 15, dt);
   k.i = g.i; k.s = g.s; k.d = g.d; k.adv = sd(g.s, s0); k.dist = a[10] + sd(g.s, mod(a[10], LEN)); k.h = Math.max(0, k.p.y - g.y); k.air = a[20] ? k.air + dt : 0; k.v = k.vx * Math.sin(k.psi) - k.vz * Math.cos(k.psi); k.wa -= Math.hypot(k.vx, k.vz) * dt / .58;
@@ -61,6 +62,7 @@ function fromGuest(g, m) {
   if (m.t === 'hi') { if (g.in) return; if (m.v !== NVER) return put1(g.c, { t: 'no', m: 'You and your friend have different versions. Both reload the page.' }); if ([...NET.guests.values()].filter(q => q.in).length >= MAXP - 1) return put1(g.c, { t: 'no', m: 'That room is full.' }); g.in = true; g.pid = NET.nextPid++; g.name = cleanName(m.name); if (g.name === 'Player') g.name = 'Player ' + (g.pid + 1); g.own = Array.isArray(m.own) ? m.own.filter(i => IDS.includes(i)) : []; const free = i => IDS.includes(i) && !taken(i); g.pick = free(m.pick) ? m.pick : g.own.find(free) || IDS.find(free); sfx.item(); return lobby(); }
   if (!g.in) return;
   if (m.t === 'pick') { if (IDS.includes(m.id) && !taken(m.id) && !NET.wait.size) { g.pick = m.id; lobby(); } return; }
+  if (m.t === 'skin') { const s = cleanSkin(m.s); if (s + '' !== cleanSkin(g.skin) + '') { g.skin = s; lobby(); } return; }
   if (m.t === 'rdy') { g.rdy = !!m.r; return lobby(); }
   if (m.t === 'load') { if (m.n === NET.n && NET.wait.delete(g.pid) && !NET.wait.size) goAll(); return; }
   if (m.n !== NET.n || !NET.racing) return; const k = karts.find(q => q.pid === g.pid); if (!k || G.st === 'menu') return;
@@ -72,7 +74,7 @@ function fromHost(m) {
   if (!m || typeof m !== 'object') return; NET.seen = pnow();
   if (m.t === 'p') return put1(NET.up, { t: 'o', x: m.x }); if (m.t === 'o') { if (Number.isFinite(m.x)) NET.rtt = lerp(NET.rtt, clamp(pnow() - m.x, 0, 2), .3); return; }
   if (m.t === 'no') return leave(String(m.m).slice(0, 90));
-  if (m.t === 'lobby') { if (!(m.q > NET.lq) || !Array.isArray(m.l)) return; NET.lq = m.q; NET.me = m.you; NET.list = m.l.slice(0, MAXP).filter(p => IDS.includes(p.id) && Number.isFinite(p.p)).map(p => ({ p: p.p, n: cleanName(p.n), id: p.id, r: !!p.r })); NET.busy = !!m.racing; const me = NET.list.find(p => p.p === NET.me); if (me) save.pick = me.id; useTrack(m.trk, m.cls); $('maps').hidden = true; NET.joined?.(); if (G.st === 'menu' && !NET.grid) { setup(); renderMenu(); } return; }
+  if (m.t === 'lobby') { if (!(m.q > NET.lq) || !Array.isArray(m.l)) return; NET.lq = m.q; NET.me = m.you; NET.list = m.l.slice(0, MAXP).filter(p => IDS.includes(p.id) && Number.isFinite(p.p)).map(p => ({ p: p.p, n: cleanName(p.n), id: p.id, r: !!p.r, s: cleanSkin(p.s) })); NET.busy = !!m.racing; const me = NET.list.find(p => p.p === NET.me); if (me) { save.pick = me.id; const s = mySkin(me.id); if (s + '' !== me.s + '') put1(NET.up, { t: 'skin', s }); } useTrack(m.trk, m.cls); if (view === 'map') go2('hub'); NET.joined?.(); if (G.st === 'menu' && !NET.grid) { setup(); renderMenu(); } return; }
   if (m.t === 'start') { const g = m.g; if (!Array.isArray(g) || g.length !== 6 || new Set(g.map(q => q?.id)).size !== 6 || !g.every(q => IDS.includes(q.id)) || !g.some(q => q.p === NET.me)) return; NET.n = m.n; NET.grid = g.map(q => ({ id: q.id, p: Number.isFinite(q.p) ? q.p : null })); NET.racing = false; $('pauseBox').hidden = true; useTrack(m.trk, m.cls); show('menu'); renderMenu(); note('Getting the track ready…'); setTimeout(() => { if (!NET.on) return; readyTrack(); setup(); put1(NET.up, { t: 'load', n: NET.n }); }, 30); return; }
   if (m.t === 'go') { if (m.n !== NET.n || !NET.grid) return; NET.racing = true; NET.sAt = pnow(); start(3.6 - clamp(NET.rtt / 2, 0, .5)); return; }
   if (m.t === 'end') { NET.grid = null; NET.racing = false; NET.busy = false; menu(); return; }
@@ -85,7 +87,7 @@ function fromHost(m) {
 
 /* ---- room ---- */
 const taken = id => save.pick === id || [...NET.guests.values()].some(g => g.in && g.pick === id);
-function lobby() { if (!NET.host) return; NET.list = [{ p: 0, n: cleanName(save.name), id: save.pick, r: true }, ...[...NET.guests.values()].filter(g => g.in).map(g => ({ p: g.pid, n: g.name, id: g.pick, r: !!g.rdy }))]; NET.seq++; for (const g of NET.guests.values()) if (g.in) put1(g.c, { t: 'lobby', q: NET.seq, you: g.pid, l: NET.list, trk: save.trk, cls: save.cls, racing: NET.racing }); if (G.st === 'menu') { if (!NET.grid) setup(); renderMenu(); } }
+function lobby() { if (!NET.host) return; NET.list = [{ p: 0, n: cleanName(save.name), id: save.pick, r: true, s: mySkin(save.pick) }, ...[...NET.guests.values()].filter(g => g.in).map(g => ({ p: g.pid, n: g.name, id: g.pick, r: !!g.rdy, s: cleanSkin(g.skin) }))]; NET.seq++; for (const g of NET.guests.values()) if (g.in) put1(g.c, { t: 'lobby', q: NET.seq, you: g.pid, l: NET.list, trk: save.trk, cls: save.cls, racing: NET.racing }); if (G.st === 'menu') { if (!NET.grid) setup(); renderMenu(); } }
 function useTrack(t, c) { if (Number.isInteger(t) && TRACKS[t]) save.trk = t; if (Number.isInteger(c) && CLS[c]) save.cls = c; }
 function readyTrack() { if (TH !== TRACKS[save.trk]) loadTrack(save.trk); }
 const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -132,9 +134,9 @@ addEventListener('pagehide', () => { try { NET.peer?.destroy(); } catch {} });
 /* ---- screens ---- */
 let codeIn = ''; const showCode = () => { $('mpCode').textContent = codeIn.padEnd(5, '·'); };
 function renderRoom() {
-  if (!NET.on) { $('play').textContent = 'Race'; $('play').disabled = false; return; } const mine = NET.list.find(p => p.p === NET.me), rd = NET.list.filter(p => p.r).length;
-  $('roomCode').textContent = NET.code; $('who').replaceChildren(...NET.list.map(p => { const e = document.createElement('span'); e.style.setProperty('--k', RACERS[p.id].car); e.textContent = (p.p === NET.me ? 'You' : p.n) + (p.p === 0 ? ' (host)' : p.r ? ' ✓' : ''); return e; }));
-  $('play').disabled = NET.wait.size > 0; $('play').textContent = NET.host ? 'Start race' : mine?.r ? 'Ready ✓' : 'I’m ready';
+  if (!NET.on) { $('playT').textContent = 'Race'; $('play').disabled = false; return; } const mine = NET.list.find(p => p.p === NET.me), rd = NET.list.filter(p => p.r).length;
+  $('roomCode').textContent = NET.code; $('who').replaceChildren(...NET.list.map(p => { const e = document.createElement('span'); e.style.setProperty('--k', colOf(p.id)); e.textContent = (p.p === NET.me ? 'You' : p.n) + (p.p === 0 ? ' (host)' : p.r ? ' ✓' : ''); return e; }));
+  $('play').disabled = NET.wait.size > 0; $('playT').textContent = NET.host ? 'Start' : mine?.r ? 'Ready ✓' : 'I’m ready';
   note(NET.host ? NET.list.length < 2 ? 'Send friends the code or the invite. Computer racers fill empty places.' : `${rd} of ${NET.list.length} ready` : NET.busy ? 'A race is on. You are in the next one.' : 'The host starts the race.');
 }
 async function roomPlay() { audioInit(); if (NET.host) { if (save.ctl === 'tilt' && TOUCH && !tiltOn) { const ok = await tryTilt(); if (ok === null) return; } hostStart(); return; } const me = NET.list.find(p => p.p === NET.me), r = !me?.r; if (r && save.ctl === 'tilt' && TOUCH && !tiltOn) { const ok = await tryTilt(); if (ok === null) return; } wide(); put1(NET.up, { t: 'rdy', r }); }

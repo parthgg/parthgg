@@ -15,7 +15,7 @@ function ramCheck(a, b, nx, nz, h, before) {
   if (G.st !== 'race') return; const ia = -(before[0] * nx + before[1] * nz), ib = before[2] * nx + before[3] * nz, aFirst = ia >= ib, k = aFirst ? a : b, o = aFirst ? b : a; if (k.net && o.net || k.spin > 0 || o.fin || G.clock - (k.ramT ?? -9) < .5) return;
   const v = Math.hypot(k.vx, k.vz), power = active(k, 'pip') || active(k, 'joy'), side = Math.abs(nx * Math.sin(k.psi) - nz * Math.cos(k.psi)) < .6; let need = power ? .6 : side ? k.boost > 0 ? 3.2 : 5 : k.boost > 0 ? 4.5 : 8; if (!power && v < 22) return;
   if (o.pin !== undefined && G.t - o.pin < .25) need *= .7; if (!k.me && k.pid == null) { need *= 1.6;  if (o.pid != null || o.me) { if (G.clock - (o.downT ?? -9) < 10) return; } } // computer racers go easier on people
-  if (h < need) return; k.ramT = G.clock; const [vx, vz] = aFirst ? before : [before[2], before[3]]; if (!k.net) { k.vx = vx * .97; k.vz = vz * .97; } const s = aFirst ? -1 : 1, i = (k.slot || 0) * 1000 + (NET.iid = (NET.iid + 1) % 1000);
+  need *= (1 - .05 * lvOf(k, 'str')) * (1 + .09 * lvOf(o, 'str')); if (h < need) return; k.ramT = G.clock; const [vx, vz] = aFirst ? before : [before[2], before[3]]; if (!k.net) { k.vx = vx * .97; k.vz = vz * .97; } const s = aFirst ? -1 : 1, i = (k.slot || 0) * 1000 + (NET.iid = (NET.iid + 1) % 1000);
   if (o.net) netEv({ e: 'strike', k: k.slot, q: o.slot, i, w: 1, x: r3(nx * s), z: r3(nz * s) }); else downed(o, i, k, nx * s, nz * s); }
 /* the wreck is thrown aside, off the attacker's line */
 function downed(o, i, own, dx, dz) { const ok = crashOut(o, dx, dz, own); netEv({ e: 'hit', k: o.slot, i, ok: ok ? 1 : 0, w: 1 }); if (ok) { o.foe = own; if (!own.net) reward(own, o); if (o.me) say(nameOf(own) + ' took you down!'); } }

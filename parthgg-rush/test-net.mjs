@@ -26,6 +26,7 @@ await Promise.all(P.map((p, i) => p.evaluate(i => { __g.save.name = 'Friend ' + 
 await H.evaluate(() => __g.makeRoom()); await wait(H, () => __g.NET.on); const code = await H.evaluate(() => __g.NET.code);
 await Promise.all(P.slice(1).map(p => p.evaluate(c => __g.joinRoom(c), code))); await Promise.all(P.slice(1).map(p => wait(p, () => document.body.dataset.room === 'guest')));
 await wait(H, n => __g.NET.list.length === n, NP); console.log('room', code, 'players', JSON.stringify(await H.evaluate(() => __g.NET.list)));
+await P[1].evaluate(() => __g.repaint([6, 2, 2])); await Promise.all(P.map(p => wait(p, () => __g.NET.list.some(p => p.s + '' === '6,2,2') && who.innerHTML.includes('#2f7bff')))); console.log('paint seen by everyone');
 const state = p => p.evaluate(() => ({ st: __g.G.st, on: __g.NET.on, clock: +__g.G.clock.toFixed(2), karts: __g.karts.map(k => [k.id, k.pid, k.net ? 'net' : 'own', Math.round(k.dist), +k.fin.toFixed(2)].join(':')), s: window.__st && { ...__st, kk: +__st.kk.toFixed(2), jump: +__st.jump.toFixed(2) } }));
 await Promise.all(P.map(p => p.evaluate(`(${drive})()`)));
 if (mode === 'race') {
