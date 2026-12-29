@@ -1,5 +1,5 @@
 // Multiplayer checks: real phone-to-phone connections between separate browser windows, through a local matching server.
-// Usage: node test-net.mjs [mode] [players] [lag ms] [full]. Modes: race (last lap only, or all three with 'full'), bump, drop, ui. Needs: npm install
+// Usage: node test-net.mjs [mode] [players] [lag ms] [full]. Modes: race (last lap only, or all three with 'full'), bump, items, drop, ui. Needs: npm install
 import { createRequire } from 'module'; import fs from 'fs';
 const req = createRequire(import.meta.url), { chromium } = req('playwright'), { PeerServer } = req('peer');
 const mode = process.argv[2] || 'race', NP = +process.argv[3] || 3, LAG = +process.argv[4] || 0, PORT = 9100 + Math.floor(Math.random() * 800);
@@ -34,6 +34,13 @@ if (mode === 'race') {
   await Promise.all(P.map(p => wait(p, () => __g.G.st === 'done', null, 110000))); await sleep(4); for (const p of P) console.log(JSON.stringify(await state(p)), await p.evaluate(() => resT.textContent + ' | ' + [...resL.children].map(l => l.innerText.replace(/\n/g, ' ')).join(' / ') + ' | ' + again.textContent + ' ' + again.disabled));
   await H.evaluate(() => again.onclick()); await Promise.all(P.map(p => wait(p, () => __g.G.st === 'race'))); console.log('second race started for all', JSON.stringify((await Promise.all(P.map(state))).map(s => s.karts)));
 }
+if (mode === 'items') { // friends on a big map; shockwave and triple shot must land on the other phone
+  await H.evaluate(() => { __g.save.trk = 6; __g.renderMenu(); __g.loadTrack(6); __g.setup(); }); await H.evaluate(() => __g.hostStart()); await Promise.all(P.map(p => wait(p, () => __g.G.st === 'race', null, 70000))); await Promise.all(P.map(p => p.evaluate(drive))); await sleep(2);
+  console.log('map', JSON.stringify(await Promise.all(P.map(p => p.evaluate(() => [__g.TH().n, Math.round(__g.LEN)]))))); const out = [];
+  for (const it of ['pulse', 'triple', 'pulse', 'triple', 'pulse']) {
+    await P[1].evaluate(() => { __g.P.inv = __g.P.spin = __g.P.shield = 0; const h = __g.karts.find(k => k.pid === 0); __g.P.item = null; __g.spawn(__g.P, h.dist + 9, h.d); __g.P.vx = h.vx; __g.P.vz = h.vz; }); await sleep(.35);
+    await H.evaluate(it => { const g = __g, k = g.P; k.spin = 0; k.item = it; k.uses = it === 'triple' ? 3 : 1; const n = k.uses; for (let i = 0; i < n; i++) g.use(k); }, it); let hit = false; for (let i = 0; i < 12 && !hit; i++) { await sleep(.1); hit = await P[1].evaluate(() => __g.P.spin > 0); } out.push(it + (hit ? ' hit' : ' MISS')); await sleep(2.2); }
+  console.log('items on the friend', out.join(', ')); for (const p of P) console.log('errors', JSON.stringify(await p.evaluate(() => [window.__st.bad, window.__st.err]))); }
 if (mode === 'bump') { // two friends side by side leaning on each other, and a thrown ball
   await H.evaluate(() => { __g.save.cls = 0; __g.hostStart(); }); await Promise.all(P.map(p => wait(p, () => __g.G.st === 'race'))); await sleep(3);
   const place = (p, d, lane) => p.evaluate(([d, lane]) => { const g = __g, P = g.P; window.__lane = lane; g.karts.forEach(k => { if (k.pid == null && !k.net) g.spawn(k, 700, 0); }); g.spawn(P, 60, d); const f = P.psi; P.vx = Math.sin(f) * 28; P.vz = -Math.cos(f) * 28; }, [d, lane]);

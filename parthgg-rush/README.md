@@ -1,6 +1,6 @@
 # PARTHGG Rush
 
-A 3D kart racer that runs in a phone browser. Six racers, three tracks (Button Bay, Dice Canyon, Neon Arcade), three laps, items, drifting and solid collisions. Always landscape; tilt the phone or drag to steer.
+A 3D kart racer that runs in a phone browser. Six racers, eight maps (Button Bay, Dice Canyon, Neon Arcade and five big ones: Rocket Mesa, Frost Peak, Candy Coast, Tiki Cove, Backyard RC), three laps, items, drifting and solid collisions. Always landscape; tilt the phone or drag to steer.
 
 ## Play
 
@@ -36,11 +36,13 @@ Edit the files in `src/`, then run `npm run build` to remake `index.html`. The b
 | `src/shell.html` | Page, menus, buttons and styles |
 | `src/head.js` | Setup, saved progress, renderer, sharpness |
 | `src/phys.js` | Track maths, tyres, suspension, driving |
-| `src/world.js` | The three tracks, scenery, sky, lighting |
+| `src/world.js` | The first three maps, scenery, sky, lighting |
+| `src/maps.js` | The five big maps, their landmarks, and the textured materials (rock, wood, metal, brick, ice), all drawn by code |
+| `src/motor.js` | Motor and exhaust sound, gearbox |
 | `src/car.js` | The six racers and their karts |
 | `src/solid.js` | Collisions, bumper posts, crates, cones, balls |
 | `src/net.js` | Rooms, connections, friends' karts |
-| `src/race.js` | Rules, items, rivals, camera, sound, controls |
+| `src/race.js` | Rules, items, stars, garage, rivals, camera, other sounds, controls |
 
 ## Test
 
