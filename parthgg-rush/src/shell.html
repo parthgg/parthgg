@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>PARTHGG Rush</title>
-<meta name="claude:search" content="A 3D kart racing game for phones and computers, played sideways in landscape. Tilt the phone to steer, or use touch, keyboard or a game controller. Six racers, three cartoon racetracks (Button Bay seaside hills, Dice Canyon desert, Neon Arcade night city), drifting with three boost levels, slipstream, ramp tricks, solid collisions, crates and bumpers to crash into, coins and items over three laps. Also called a kart racer or arcade racing game.">
+<meta name="claude:search" content="A 3D kart racing game for phones and computers, played sideways in landscape. Tilt the phone to steer, or use touch, keyboard or a game controller. Six racers, three cartoon racetracks (Button Bay seaside hills, Dice Canyon desert, Neon Arcade night city), drifting with three boost levels, slipstream, ramp tricks, solid collisions, crates and bumpers to crash into, online multiplayer rooms with a code for up to six friends, coins and items over three laps. Also called a kart racer or arcade racing game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:Unbounded;font-weight:900;src:url(data:font/woff2;base64,%%F9%%) format('woff2')}
@@ -80,6 +80,14 @@ h1{position:absolute;margin:0;left:calc(18px + var(--l));top:calc(12px + var(--t
 h1{-webkit-text-stroke:10px #1f2a9a;paint-order:stroke fill;text-shadow:0 6px 0 #1f2a9a;color:#ffd23a}h1 span{color:#fff}
 #rank{-webkit-text-stroke:8px #1f2a9a;paint-order:stroke fill;color:#ffd23a}#say,#big,#kmh{-webkit-text-stroke:8px #1f2a9a;paint-order:stroke fill;text-shadow:none}#big{color:#ffd23a}
 .btn{border-width:3px;border-color:#fff}#boost.full{background:linear-gradient(#ffe45a,#ff9d1e)}#item,[data-ctl=tilt] #item{border-radius:22px}
+/* rooms */
+.starts{display:grid;grid-template-columns:3fr 2fr;gap:6px}[data-room] .starts{grid-template-columns:1fr}[data-room] #friends,[data-room] #about,body:not([data-room]) #room{display:none}
+#racers button:disabled{opacity:.45}[data-room=guest] #trk button,[data-room=guest] #cls button{cursor:default}
+#room>div{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:6px}#room small{font-size:11px;line-height:1.1;max-width:44px}#roomCode{font-weight:900;font-size:23px;letter-spacing:.06em;color:#ffd23a}#room .alt{padding:6px 10px;font-size:12px}@container (max-width:760px){#roomCode{font-size:19px;letter-spacing:.03em}}
+#who{margin:5px 0 0;display:flex;flex-wrap:wrap;gap:4px}#who span{font-size:11px;padding:2px 8px;border-radius:10px;background:#1a2458;border-left:5px solid var(--k)}
+.mpHead{display:flex;justify-content:space-between;align-items:center;gap:10px}.mpCols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.mpCols>div{display:grid;gap:7px;align-content:start}#mpNote{min-height:1.3em;color:#ffd23a}
+#mpCode{font-weight:900;font-size:26px;letter-spacing:.22em;text-align:center;line-height:1.2;color:#ffd23a}#keys{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#keys button{background:#1a2458;border-radius:12px;font-size:16px;min-height:44px}#keys button:active{background:var(--cob)}#keys [data-n=c],#keys [data-n=x]{font-size:12px}
+.modal#mp .panel{max-width:640px;gap:4px;padding-top:8px;padding-bottom:8px}#mp .go{font-size:17px;min-height:46px;padding:6px 12px}
 </style></head>
 <body data-st="load">
 <div id="stage">
@@ -90,7 +98,8 @@ h1{-webkit-text-stroke:10px #1f2a9a;paint-order:stroke fill;text-shadow:0 6px 0 
     <div id="racers"></div><p id="about"></p>
     <div id="trk" class="seg" role="group" aria-label="Racetrack"></div>
     <div class="pair"><div id="cls" class="seg" role="group" aria-label="Speed"></div><div id="ctl" class="seg" role="group" aria-label="Steering"></div></div>
-    <button id="play" class="go">Race</button>
+    <div id="room"><div><small>Room code</small><b id="roomCode"></b><button id="invite" class="alt">Invite</button><button id="leave" class="alt">Leave</button></div><p id="who"></p></div>
+    <div class="starts"><button id="play" class="go">Race</button><button id="friends" class="alt">With friends</button></div>
     <p id="note" role="status"></p>
   </div>
 </main>
@@ -111,6 +120,9 @@ h1{-webkit-text-stroke:10px #1f2a9a;paint-order:stroke fill;text-shadow:0 6px 0 
 <div id="pauseBox" class="modal" hidden><div class="panel"><h2>Paused</h2>
   <p>Hold the phone sideways and turn it like a wheel, or drag to steer. The kart accelerates by itself.</p><p>Hold Drift while turning. Sparks go blue, orange, purple: let go for a bigger boost. Press Drift in the air for a trick.</p><p class="kb">Keyboard: arrows steer, Space drifts, Shift boosts, E uses an item.</p>
   <button id="resume" class="go">Keep racing</button><div class="two three"><button id="restart" class="alt">Restart</button><button id="quit" class="alt">Quit</button><button class="mute alt"></button></div><div class="two three"><button id="smart" class="alt"></button><button id="sens" class="alt"></button><button id="gfx" class="alt"></button></div></div></div>
+<div id="mp" class="modal" hidden><div class="panel"><div class="mpHead"><h2>Play with friends</h2><button id="mpX" class="alt">Close</button></div><div class="mpCols">
+  <div><p>Make a room and send your friends the code. Up to 6 players.</p><button id="mpName" class="alt">Name</button><button id="mpMake" class="go">Make a room</button><p id="mpNote" role="status"></p></div>
+  <div><div id="mpCode" role="status" aria-label="Room code">·····</div><div id="keys"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button><button data-n="c" aria-label="Clear">Clear</button><button data-n="0">0</button><button data-n="x" aria-label="Delete last number">Del</button></div><button id="mpJoin" class="go">Join</button></div></div></div></div>
 <section id="res" class="modal"><div class="panel"><h2 id="resT"></h2><p id="resS"></p><ol id="resL"></ol><div class="two"><button id="again" class="go">Again</button><button id="home" class="alt">Change racer</button></div></div></section>
 <div id="load">Loading race…</div>
 </div>

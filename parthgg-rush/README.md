@@ -10,6 +10,23 @@ Tilt steering only works over **https**, so host the folder somewhere (GitHub Pa
 
 To try it on a computer: `npm start`, then open the address it prints.
 
+## Play with friends
+
+Up to six players, each on their own phone:
+
+1. Tap **With friends**, then **Make a room**.
+2. Tap **Invite**, or read out the 5-number code. Friends open the same web page, tap **With friends** and type it.
+3. Everyone picks a different racer. The room's creator picks the track and speed, then starts the race. Computer racers fill empty places.
+
+How it works: phones connect directly to each other (WebRTC). [PeerJS](https://peerjs.com) and its free public service introduce them by room code; nothing else is stored anywhere. Each phone drives its own kart, so steering never waits for the network, and the creator's phone runs the computer racers. If someone's phone goes quiet, the computer drives for them until they come back. If the creator leaves, everyone else finishes against the computer.
+
+Good to know:
+
+- It has to be on a public web page. It does not work inside a Claude artifact, which blocks these connections.
+- The free matching service is sometimes down, and some mobile networks block direct connections. Wi-Fi is the safest choice.
+- Players in a room can technically see each other's internet address, as with any direct connection. Share codes with people you know.
+- There is no cheat protection.
+
 ## Change it
 
 Edit the files in `src/`, then run `npm run build` to remake `index.html`. The build itself needs only Node.
@@ -22,12 +39,13 @@ Edit the files in `src/`, then run `npm run build` to remake `index.html`. The b
 | `src/world.js` | The three tracks, scenery, sky, lighting |
 | `src/car.js` | The six racers and their karts |
 | `src/solid.js` | Collisions, bumper posts, crates, cones, balls |
+| `src/net.js` | Rooms, connections, friends' karts |
 | `src/race.js` | Rules, items, rivals, camera, sound, controls |
 
 ## Test
 
-`npm install`, `npx playwright install chromium`, then `npm test`. It plays full simulated races and reports any karts that overlap or get stuck.
+`npm install`, `npx playwright install chromium`, then `npm test`. It plays full simulated races and reports any karts that overlap or get stuck. `npm run test:net` checks multiplayer: several browser windows join a room through a local matching server, race, drop out and come back.
 
 ## Credits
 
-[three.js](https://threejs.org) (MIT). Unbounded typeface (SIL Open Font License).
+[three.js](https://threejs.org) (MIT). [PeerJS](https://peerjs.com) (MIT). Unbounded typeface (SIL Open Font License).

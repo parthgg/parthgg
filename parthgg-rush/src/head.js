@@ -12,9 +12,10 @@ const C = { cob: '#1f3bea', org: '#ff5410', cream: '#fff0d6', yel: '#ffc414', in
 const TEST = location.hash === '#test', TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window, uT = { value: 0 };
 
 /* ================= saved progress (same key as version 1, so coins and racers carry over) ================= */
-let save = { coins: 0, bt: {}, trk: 0, own: ['pip', 'bitsy', 'dicey'], pick: 'pip', cls: 1, mute: false, sharp: false, pr: 0, ctl: 'tilt', smart: true, sens: 1 };
+let save = { coins: 0, bt: {}, trk: 0, own: ['pip', 'bitsy', 'dicey'], pick: 'pip', cls: 1, mute: false, name: 'Player', sharp: false, pr: 0, ctl: 'tilt', smart: true, sens: 1 };
 try { Object.assign(save, JSON.parse(localStorage.getItem('parthgg-rush') || '{}')); } catch {}
-const store = () => { try { localStorage.setItem('parthgg-rush', JSON.stringify(save)); } catch {} };
+let ownPicks = null; // while in a friend's room: this player's own track, speed and racer, which stay the saved ones
+const store = () => { try { localStorage.setItem('parthgg-rush', JSON.stringify({ ...save, ...ownPicks })); } catch {} };
 
 /* ================= renderer ================= */
 const canvas = $('c'), R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });

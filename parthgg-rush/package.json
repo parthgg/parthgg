@@ -7,12 +7,15 @@
   "scripts": {
     "build": "node build.mjs",
     "start": "npx --yes serve .",
-    "test": "node test.mjs coll 0 && node test.mjs coll 1 && node test.mjs coll 2 && node test.mjs touch && node test.mjs resp"
+    "test": "node test.mjs coll 0 && node test.mjs coll 1 && node test.mjs coll 2 && node test.mjs touch && node test.mjs resp",
+    "test:net": "node test-net.mjs race 3 && node test-net.mjs drop 3"
   },
   "dependencies": {
     "three": "0.187.0"
   },
   "devDependencies": {
-    "playwright": "^1.50.0"
+    "playwright": "^1.50.0",
+    "peer": "^1.0.2",
+    "peerjs": "1.5.5"
   }
 }
