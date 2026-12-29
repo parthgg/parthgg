@@ -1,8 +1,8 @@
 /* ================= track centre line ================= */
-const WID = 11, LAPS = 3, N = 1200; // half width of the road, laps per race, samples along the track
-let LEN = 1, DS = 1, F, pads = [], ramps = []; const RL = 10, RH = 2.3, RW = 5; // ramp length, height, half width
+const LAPS = 3; let WID = 11, N = 1200; // half width of the road, laps per race, samples along the track
+let BOX = {}, LEN = 1, DS = 1, F, pads = [], ramps = []; const RL = 10, RH = 2.3, RW = 5; // ramp length, height, half width
 function setTrack(pts) {
-  const curve = new T.CatmullRomCurve3(pts.map(p => V(...p)), true, 'centripetal'); curve.arcLengthDivisions = 2400; LEN = curve.getLength(); DS = LEN / N;
+  const curve = new T.CatmullRomCurve3(pts.map(p => V(...p)), true, 'centripetal'); curve.arcLengthDivisions = 2400; LEN = curve.getLength(); WID = TH.wid || 11; N = TH.big ? Math.round(LEN) : 1200; DS = LEN / N; { const x = pts.map(p => p[0]), z = pts.map(p => p[2]); BOX = TH.big ? { x0: Math.min(...x) - 230, x1: Math.max(...x) + 230, z0: Math.min(...z) - 230, z1: Math.max(...z) + 230 } : { x0: -260, x1: 480, z0: -460, z1: 480 }; BOX.cx = TH.big ? (BOX.x0 + BOX.x1) / 2 : 100; BOX.cz = TH.big ? (BOX.z0 + BOX.z1) / 2 : 0; BOX.r = TH.big ? Math.max(BOX.x1 - BOX.x0, BOX.z1 - BOX.z0) / 2 - 370 : 0; BOX.k = TH.big ? LEN / 1200 : 1; }
   F = { p: [], t: [], r: [], u: [], k: [], hx: [], hz: [], tx: [], tz: [], bank: [] };
   for (let i = 0; i < N; i++) F.p.push(curve.getPointAt(i / N));
   for (let i = 0; i < N; i++) F.t.push(F.p[(i + 1) % N].clone().sub(F.p[mod(i - 1, N)]).normalize());
@@ -10,7 +10,7 @@ function setTrack(pts) {
   for (let i = 0; i < N; i++) { const r = V().crossVectors(F.t[i], V(0, 1, 0)).normalize(); flat.push(r); raw.push(F.t[(i + 2) % N].clone().sub(F.t[mod(i - 2, N)]).dot(r) / (4 * DS)); F.hx.push(r.x); F.hz.push(r.z); const q = Math.hypot(F.t[i].x, F.t[i].z); F.tx.push(F.t[i].x / q); F.tz.push(F.t[i].z / q); }
   for (let i = 0; i < N; i++) { let s = 0; for (let j = -10; j <= 10; j++) s += raw[mod(i + j, N)]; F.k.push(s / 21); }
   for (let i = 0; i < N; i++) { const b = clamp(F.k[i] * 5, -.13, .13); F.bank.push(-Math.tan(b)); const r = flat[i].clone().applyAxisAngle(F.t[i], b); F.r.push(r); F.u.push(V().crossVectors(r, F.t[i]).normalize()); }
-  pads = [.08, .2, .37, .6, .69, .87].map((f, i) => ({ s: straight(f), d: [0, -5, 5, 0, -5, 5][i] })); ramps = [.13, .42, .9].map(f => ({ s: straight(f, 70), d: 0 }));
+  pads = (TH.big ? [.035, .08, .16, .245, .33, .41, .59, .68, .76, .85, .95] : [.08, .2, .37, .6, .69, .87]).map((f, i) => ({ s: straight(f), d: [0, -5, 5, 0, -5, 5][i % 6] })); ramps = (TH.big ? [.06, .205, .37, .635, .8, .92] : [.13, .42, .9]).map(f => ({ s: straight(f, 70), d: 0 }));
 }
 const fr = { p: V(), t: V(), r: V(), u: V(), k: 0 };
 function at(s, o = fr) { const x = mod(s, LEN) / DS, i = Math.floor(x) % N, j = (i + 1) % N, f = x - Math.floor(x); for (const q of ['p', 't', 'r', 'u']) o[q].lerpVectors(F[q][i], F[q][j], f); o.t.normalize(); o.r.normalize(); o.u.normalize(); o.k = lerp(F.k[i], F.k[j], f); return o; }

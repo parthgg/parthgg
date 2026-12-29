@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>PARTHGG Rush</title>
-<meta name="claude:search" content="A 3D kart racing game for phones and computers, played sideways in landscape. Tilt the phone to steer, or use touch, keyboard or a game controller. Six racers, three cartoon racetracks (Button Bay seaside hills, Dice Canyon desert, Neon Arcade night city), drifting with three boost levels, slipstream, ramp tricks, solid collisions, crates and bumpers to crash into, online multiplayer rooms with a code for up to six friends, coins and items over three laps. Also called a kart racer or arcade racing game.">
+<meta name="claude:search" content="A 3D kart racing game for phones and computers, played sideways in landscape. Tilt the phone to steer, or use touch, keyboard or a game controller. Six racers, eight racetracks (Button Bay seaside hills, Dice Canyon desert, Neon Arcade night city, and five big maps: Rocket Mesa western desert, Frost Peak snowy mountain, Candy Coast sweets, Tiki Cove tropical ruins, Backyard RC giant garden), drifting with three boost levels, slipstream, ramp tricks, solid collisions, crates and bumpers to crash into, online multiplayer rooms with a code for up to six friends, coins and items over three laps. Also called a kart racer or arcade racing game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:Unbounded;font-weight:900;src:url(data:font/woff2;base64,%%F9%%) format('woff2')}
@@ -80,6 +80,9 @@ h1{position:absolute;margin:0;left:calc(18px + var(--l));top:calc(12px + var(--t
 h1{-webkit-text-stroke:10px #1f2a9a;paint-order:stroke fill;text-shadow:0 6px 0 #1f2a9a;color:#ffd23a}h1 span{color:#fff}
 #rank{-webkit-text-stroke:8px #1f2a9a;paint-order:stroke fill;color:#ffd23a}#say,#big,#kmh{-webkit-text-stroke:8px #1f2a9a;paint-order:stroke fill;text-shadow:none}#big{color:#ffd23a}
 .btn{border-width:3px;border-color:#fff}#boost.full{background:linear-gradient(#ffe45a,#ff9d1e)}#item,[data-ctl=tilt] #item{border-radius:22px}
+/* map picker */
+#trkB{display:grid;grid-template-columns:34px 1fr auto;gap:9px;align-items:center;text-align:start;padding:3px 12px 3px 9px;font-size:14px}#trkB svg{width:34px;height:34px;display:block}#trkB span{font-size:12px;color:#ffd23a}#trkB:disabled span{color:#c3ceff}
+.modal#maps .panel{max-width:720px;gap:8px}#mapL{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#mapL button{background:#1a2458;border-radius:14px;padding:7px 6px;display:grid;justify-items:center;gap:2px;font-size:13px;line-height:1.2;border:3px solid transparent}#mapL svg{width:min(78px,19cqh);height:min(78px,19cqh)}#mapL small{font-size:11px;color:#c3ceff}#mapL [aria-pressed=true]{border-color:#ffd23a}
 /* rooms */
 .starts{display:grid;grid-template-columns:3fr 2fr;gap:6px}[data-room] .starts{grid-template-columns:1fr}[data-room] #friends,[data-room] #about,body:not([data-room]) #room{display:none}
 #racers button:disabled{opacity:.45}[data-room=guest] #trk button,[data-room=guest] #cls button{cursor:default}
@@ -120,6 +123,7 @@ h1{-webkit-text-stroke:10px #1f2a9a;paint-order:stroke fill;text-shadow:0 6px 0 
 <div id="pauseBox" class="modal" hidden><div class="panel"><h2>Paused</h2>
   <p>Hold the phone sideways and turn it like a wheel, or drag to steer. The kart accelerates by itself.</p><p>Hold Drift while turning. Sparks go blue, orange, purple: let go for a bigger boost. Press Drift in the air for a trick.</p><p class="kb">Keyboard: arrows steer, Space drifts, Shift boosts, E uses an item.</p>
   <button id="resume" class="go">Keep racing</button><div class="two three"><button id="restart" class="alt">Restart</button><button id="quit" class="alt">Quit</button><button class="mute alt"></button></div><div class="two three"><button id="smart" class="alt"></button><button id="sens" class="alt"></button><button id="gfx" class="alt"></button></div></div></div>
+<div id="maps" class="modal" hidden><div class="panel"><div class="mpHead"><h2>Pick a map</h2><button id="mapX" class="alt">Close</button></div><div id="mapL"></div></div></div>
 <div id="mp" class="modal" hidden><div class="panel"><div class="mpHead"><h2>Play with friends</h2><button id="mpX" class="alt">Close</button></div><div class="mpCols">
   <div><p>Make a room and send your friends the code. Up to 6 players.</p><button id="mpName" class="alt">Name</button><button id="mpMake" class="go">Make a room</button><p id="mpNote" role="status"></p></div>
   <div><div id="mpCode" role="status" aria-label="Room code">·····</div><div id="keys"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button><button data-n="c" aria-label="Clear">Clear</button><button data-n="0">0</button><button data-n="x" aria-label="Delete last number">Del</button></div><button id="mpJoin" class="go">Join</button></div></div></div></div>

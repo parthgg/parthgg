@@ -3,7 +3,7 @@
    Phones connect directly to each other (WebRTC). The room's creator is the host: every guest talks to the host, who passes messages on.
    Each phone drives its own kart, so steering never waits for the network. The host also drives the computer racers.
    Messages from other phones are never trusted: everything is checked and limited before it is used. */
-const PEER_JS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', PEER_SRI = 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu', PRE = 'parthgg-rush-v1-', NVER = 1, MAXP = 6;
+const PEER_JS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', PEER_SRI = 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu', PRE = 'parthgg-rush-v1-', NVER = 2, MAXP = 6;
 const NET = { on: false, host: false, racing: false, code: '', me: 0, peer: null, up: null, guests: new Map(), list: [], grid: null, n: 0, wait: new Set(), rdy: false, lq: -1, seq: 0, acc: 0, rtt: .08, iid: 0, sAt: 0, seen: 0, nextPid: 1 };
 const cleanName = s => String(s ?? '').replace(/[^\p{L}\p{N} _.\-!]/gu, '').trim().slice(0, 12) || 'Player', nums = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFinite), pnow = () => performance.now() / 1000;
 const nameOf = k => NET.list.find(p => p.p === k.pid)?.n || RACERS[k.id].name;
@@ -72,7 +72,7 @@ function fromHost(m) {
   if (!m || typeof m !== 'object') return; NET.seen = pnow();
   if (m.t === 'p') return put1(NET.up, { t: 'o', x: m.x }); if (m.t === 'o') { if (Number.isFinite(m.x)) NET.rtt = lerp(NET.rtt, clamp(pnow() - m.x, 0, 2), .3); return; }
   if (m.t === 'no') return leave(String(m.m).slice(0, 90));
-  if (m.t === 'lobby') { if (!(m.q > NET.lq) || !Array.isArray(m.l)) return; NET.lq = m.q; NET.me = m.you; NET.list = m.l.slice(0, MAXP).filter(p => IDS.includes(p.id) && Number.isFinite(p.p)).map(p => ({ p: p.p, n: cleanName(p.n), id: p.id, r: !!p.r })); NET.busy = !!m.racing; const me = NET.list.find(p => p.p === NET.me); if (me) save.pick = me.id; useTrack(m.trk, m.cls); NET.joined?.(); if (G.st === 'menu' && !NET.grid) { setup(); renderMenu(); } return; }
+  if (m.t === 'lobby') { if (!(m.q > NET.lq) || !Array.isArray(m.l)) return; NET.lq = m.q; NET.me = m.you; NET.list = m.l.slice(0, MAXP).filter(p => IDS.includes(p.id) && Number.isFinite(p.p)).map(p => ({ p: p.p, n: cleanName(p.n), id: p.id, r: !!p.r })); NET.busy = !!m.racing; const me = NET.list.find(p => p.p === NET.me); if (me) save.pick = me.id; useTrack(m.trk, m.cls); $('maps').hidden = true; NET.joined?.(); if (G.st === 'menu' && !NET.grid) { setup(); renderMenu(); } return; }
   if (m.t === 'start') { const g = m.g; if (!Array.isArray(g) || g.length !== 6 || new Set(g.map(q => q?.id)).size !== 6 || !g.every(q => IDS.includes(q.id)) || !g.some(q => q.p === NET.me)) return; NET.n = m.n; NET.grid = g.map(q => ({ id: q.id, p: Number.isFinite(q.p) ? q.p : null })); NET.racing = false; $('pauseBox').hidden = true; useTrack(m.trk, m.cls); show('menu'); renderMenu(); note('Getting the track ready…'); setTimeout(() => { if (!NET.on) return; readyTrack(); setup(); put1(NET.up, { t: 'load', n: NET.n }); }, 30); return; }
   if (m.t === 'go') { if (m.n !== NET.n || !NET.grid) return; NET.racing = true; NET.sAt = pnow(); start(3.6 - clamp(NET.rtt / 2, 0, .5)); return; }
   if (m.t === 'end') { NET.grid = null; NET.racing = false; NET.busy = false; menu(); return; }
