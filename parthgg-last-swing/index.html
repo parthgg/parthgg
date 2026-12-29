@@ -91,11 +91,11 @@ try { Object.assign(save, JSON.parse(localStorage.getItem('parthgg-swing') || '{
 const store = () => { try { localStorage.setItem('parthgg-swing', JSON.stringify(save)); } catch {} };
 const paint = () => new Promise(r => { requestAnimationFrame(() => setTimeout(r)); setTimeout(r, 200); });
 /* packed models: a small header, then plain number arrays */
-const bin = async f => { const b = await (await fetch(f)).arrayBuffer(), n = new DataView(b).getUint32(0, true), m = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), K = { int16: Int16Array, uint16: Uint16Array, uint8: Uint8Array, int8: Int8Array }; m.a = {}; for (const [k, t, o, c] of m.arrays) m.a[k] = new K[t](b, 4 + n + o, c); return m; };
+const bin = async f => { const b = Uint8Array.from(atob((await (await fetch(f)).json())[0].d), c => c.charCodeAt(0)).buffer, n = new DataView(b).getUint32(0, true), m = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), K = { int16: Int16Array, uint16: Uint16Array, uint8: Uint8Array, int8: Int8Array }; m.a = {}; for (const [k, t, o, c] of m.arrays) m.a[k] = new K[t](b, 4 + n + o, c); return m; };
 const tex = async (f, srgb = true) => { const t = await new T.TextureLoader().loadAsync(f); if (srgb) t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; return t; };
 const geo = (m, k = 1) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(Float32Array.from(m.a.p, v => v / 10000 * k), 3)); if (m.a.nr) g.setAttribute('normal', new T.BufferAttribute(Float32Array.from(m.a.nr, v => v / 127), 3)); if (m.a.uv) g.setAttribute('uv', new T.BufferAttribute(m.a.uv, 2, true)); g.setIndex(new T.BufferAttribute(m.a.i, 1)); return g; };
 await paint();
-const FILES = Promise.all([tex('tex/sky.webp', false), bin('ppl/hero.bin'), bin('ppl/props.bin'), tex('ppl/props_a.webp'), tex('ppl/props_n.webp', false), ...[0, 1, 2, 3, 4, 5].flatMap(i => [bin(`ppl/p${i}.bin`), tex(`ppl/p${i}.webp`)])]); FILES.catch(() => {});
+const FILES = Promise.all([tex('tex/sky.webp', false), bin('ppl/hero.json'), bin('ppl/props.json'), tex('ppl/props_a.webp'), tex('ppl/props_n.webp', false), ...[0, 1, 2, 3, 4, 5].flatMap(i => [bin(`ppl/p${i}.json`), tex(`ppl/p${i}.webp`)])]); FILES.catch(() => {});
 
 /* ================= renderer, light and air ================= */
 const R = new T.WebGLRenderer({ canvas: $('c'), antialias: false, powerPreference: 'high-performance' });

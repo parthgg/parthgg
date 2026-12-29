@@ -23,7 +23,7 @@ Fly into a wall to run along it. Let go of a swing on the way up to fly further.
 
 - `index.html`: the whole game, no build step.
 - `tex/`: scanned materials (`NAME_a` is colour, `NAME_n` is normal and roughness) and the photographed sky.
-- `ppl/`: the hero's body (`hero.bin`), six pedestrians (`p0` to `p5`) and scanned street props.
+- `ppl/`: the hero's body (`hero.json`), six pedestrians (`p0` to `p5`) and scanned street props.
 - `tools/`: the scripts that made those files from their free sources. The game does not need them.
 
 ## Credits
