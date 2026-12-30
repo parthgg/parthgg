@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Raat Riders art style</title>
+<meta name="claude:search" content="Raat Riders art style: a realistic 3D night street in an Indian city, for an open-world two-wheeler game. View seven riders up close or on a scooter, switch evening or night, rain, snow or fog, and turn each lighting effect on or off.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Baloo+Paaji+2:wght@700&family=Khand:wght@500;600;700&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<style>
+:root{color-scheme:dark;--ink:#f6f1e8;--dim:#c9c1b6;--red:#d92b1c;--pane:rgba(14,11,13,.72)}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;overflow:hidden;background:#0b090b;color:var(--ink);font:16px/1.45 Mukta,system-ui,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:600 17px/1 Khand,sans-serif;color:var(--ink);background:none;border:0;min-height:44px;padding:0 13px;cursor:pointer;border-radius:3px;white-space:nowrap}button:hover{background:rgba(255,255,255,.12)}button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:1px}
+button[aria-pressed=true]{background:var(--ink);color:#141012}
+.ui{position:fixed;opacity:0;transition:opacity .8s}.in .ui{opacity:1}.set{display:flex;background:var(--pane);border-radius:5px;padding:2px}
+#top{top:16px;left:20px}h1{font:700 40px/.85 Khand,sans-serif;margin:0;text-shadow:0 2px 14px #000a}#top p{margin:6px 0 0;font-size:14px;color:var(--dim);text-shadow:0 1px 6px #000}
+#right{top:14px;right:16px;display:flex;flex-direction:column;align-items:flex-end;gap:7px}#panel{background:var(--pane);border-radius:5px;padding:8px 14px;width:232px;max-height:calc(100vh - 250px);overflow:auto}#panel[hidden],#who[hidden]{display:none}
+#fx label{display:flex;align-items:center;gap:10px;min-height:32px;font-size:15px;cursor:pointer}#fx input{width:18px;height:18px;margin:0;accent-color:var(--red)}
+#who{left:20px;bottom:150px;max-width:330px;text-shadow:0 1px 10px #000,0 0 3px #000a}#who h2{font:700 50px/.9 Khand,sans-serif;margin:0}#hi{font:700 24px/1.2 "Baloo Paaji 2","Baloo 2",sans-serif;color:var(--dim)}#who p{margin:4px 0 0}#jb{font-weight:600}
+#bot{left:0;right:0;bottom:0;padding:44px 16px 14px;background:linear-gradient(transparent,rgba(6,4,6,.82));display:flex;flex-direction:column;gap:9px;pointer-events:none}#bot>*{pointer-events:auto}
+#riders{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}#riders button{flex:1 0 auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-height:54px;padding:0 14px;background:var(--pane)}#riders b{font:700 20px/1 Khand,sans-serif}#riders span{font:400 13px/1 Mukta,sans-serif;opacity:.8}#riders button[aria-pressed=true]{background:var(--ink)}
+#rows{display:flex;gap:8px;flex-wrap:wrap}
+#load{position:fixed;inset:0;background:#0b090b;display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px 12vh;transition:opacity .8s;z-index:9}#load.off{opacity:0}#load strong{font:700 clamp(64px,17vw,190px)/.8 Khand,sans-serif}#load p{color:var(--dim);margin:18px 0 12px}#track{height:4px;background:#2b2527;max-width:560px}#bar{height:100%;background:var(--red);transform:scaleX(0);transform-origin:0 0;transition:transform .2s}
+@media(max-width:700px){h1{font-size:31px}#top{left:14px;top:12px}#top p{display:none}#rows{gap:6px}#right{right:10px;top:10px}#who{left:14px;bottom:212px;max-width:78vw}#who h2{font-size:40px}#bot{padding:36px 10px 10px}#rows .set{flex:1 1 auto}#rows button{flex:1 0 auto;padding:0 7px;font-size:16px}#panel{max-height:46vh}}
+@media(max-height:480px){#who{bottom:122px}#who #ab{display:none}#riders button{min-height:44px}#riders span{display:none}#bot{padding-top:16px}#rows{flex-wrap:nowrap;overflow-x:auto}#panel{max-height:52vh}}
+@media(prefers-reduced-motion:reduce){.ui,#load,#bar{transition:none}}
+</style></head><body><canvas id="c" aria-label="3D night street. Drag to look around."></canvas>
+<div id="load"><strong>Raat Riders</strong><p id="lt">Switching on the street lights</p><div id="track"><div id="bar"></div></div></div>
+<header id="top" class="ui"><h1>Raat Riders</h1><p>Art style, first look. Drag to look around.</p></header>
+<div id="right" class="ui"><div class="set"><button id="snd" aria-pressed="false">Sound off</button><button id="horn">Horn</button><button id="more" aria-expanded="false">Effects</button></div><div id="panel" hidden><div id="fx"></div></div></div>
+<section id="who" class="ui" hidden><h2 id="nm"></h2><div id="hi"></div><p id="jb"></p><p id="ab"></p></section>
+<footer id="bot" class="ui"><div id="rows"><div class="set"><button data-v="crew">Crew</button><button data-v="full">Full body</button><button data-v="face">Face</button><button data-v="ride">Ride</button><button data-v="street">Street</button></div><div class="set"><button data-s="evening">Evening</button><button data-s="night">Night</button></div><div class="set"><button data-w="clear">After rain</button><button data-w="rain">Rain</button><button data-w="snow">Snow</button><button data-w="fog">Fog</button></div></div><nav id="riders" aria-label="Riders"></nav></footer>
+<script type="module" src="js/main.js"></script></body></html>
