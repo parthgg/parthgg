@@ -1,26 +1,25 @@
 // Riding, crashing and falling. Plain numbers only, so it runs without a screen (see tools/test-phys.mjs).
 // Units: metres, seconds, radians. +z is forward, +x is left, +y is up.
-export const G = 9.81, MARKET = { kerb: 7.02, wall: 9.52, block: 48 }, HIGHWAY = { kerb: 99, wall: 14.42, block: 96 };
+import { Grid, SIZE, along, signal } from './city.js';
+export const G = 9.81;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 
-// ---------- the street as solid shapes. `fixed` repeats every block; `movers` are vehicles with their own speed
+// ---------- the city as solid shapes, sorted into squares. `movers` are the vehicles near the player, each with its own speed
 export class Ground {
-  constructor(fixed = [], place = MARKET) { Object.assign(this, place); this.fixed = fixed.map(b => ({ y0: 0, vx: 0, vz: 0, ...b, c: Math.cos(b.r || 0), s: Math.sin(b.r || 0) })); this.movers = []; }
-  height(x) { return Math.abs(x) > this.kerb ? .15 : 0; }
+  constructor(city) { this.city = city; this.grid = new Grid(8); this.movers = []; for (const o of city.solids) { const b = { y0: 0, vx: 0, vz: 0, ...o, c: Math.cos(o.r || 0), s: Math.sin(o.r || 0) }, ex = Math.abs(b.c) * b.hx + Math.abs(b.s) * b.hz + 1.5, ez = Math.abs(b.s) * b.hx + Math.abs(b.c) * b.hz + 1.5; this.grid.add(b, b.x - ex, b.z - ez, b.x + ex, b.z + ez); } this.height = city.height; }
   // height of a low divider a person can climb over, or 0
-  climb(x, z) { let h = 0; for (const b of this.fixed) if (b.low) { let e = z - b.z; e -= Math.round(e / this.block) * this.block; if (Math.abs(x - b.x) < b.hx + .2 && Math.abs(e) < b.hz + .1) h = b.h; } return h; }
+  climb(x, z) { let h = 0; for (const b of this.grid.at(x, z)) if (b.low) { const dx = x - b.x, dz = z - b.z; if (Math.abs(dx * b.c - dz * b.s) < b.hx + .2 && Math.abs(dx * b.s + dz * b.c) < b.hz + .1) h = b.h; } return h; }
   // deepest contact of a ball with walls and solids: { nx, ny, nz, d, vx, vz } or null
   hit(x, y, z, r, skip) {
-    let best = null; const WALL = this.wall, BLOCK = this.block, put = (nx, ny, nz, d, b) => { if (d > 0 && (!best || d > best.d)) best = { nx, ny, nz, d, vx: b ? b.vx : 0, vz: b ? b.vz : 0, b }; };
-    if (x + r > WALL) put(-1, 0, 0, x + r - WALL); if (x - r < -WALL) put(1, 0, 0, -WALL - (x - r));
-    const one = (b, dz) => {
-      const dx = x - b.x, R = r + b.hx + b.hz; if (dx * dx + dz * dz > R * R || b === skip || (skip === 'low' && b.low)) return; const lx = dx * b.c - dz * b.s, lz = dx * b.s + dz * b.c, my = (b.y0 + b.h) / 2, hy = (b.h - b.y0) / 2, ly = y - my;
+    let best = null; const put = (nx, ny, nz, d, b) => { if (d > 0 && (!best || d > best.d)) best = { nx, ny, nz, d, vx: b ? b.vx : 0, vz: b ? b.vz : 0, b }; };
+    const one = b => {
+      const dx = x - b.x, dz = z - b.z, R = r + b.hx + b.hz; if (dx * dx + dz * dz > R * R || b === skip || (skip === 'low' && b.low)) return; const lx = dx * b.c - dz * b.s, lz = dx * b.s + dz * b.c, my = (b.y0 + b.h) / 2, hy = (b.h - b.y0) / 2, ly = y - my;
       const qx = Math.abs(lx) - b.hx, qy = Math.abs(ly) - hy, qz = Math.abs(lz) - b.hz; let nx = 0, ny = 0, nz = 0, d;
       if (qx < 0 && qy < 0 && qz < 0) { if (ly > 0 && qy > qx && qy > qz) { ny = 1; d = r - qy; } else if (qx > qz) { nx = Math.sign(lx) || 1; d = r - qx; } else { nz = Math.sign(lz) || 1; d = r - qz; } }
       else { const ax = Math.max(qx, 0) * Math.sign(lx), ay = Math.max(qy, 0) * Math.sign(ly), az = Math.max(qz, 0) * Math.sign(lz), l = Math.hypot(ax, ay, az); if (l >= r || l < 1e-9) return; nx = ax / l; ny = ay / l; nz = az / l; d = r - l; }
       put(nx * b.c + nz * b.s, ny, -nx * b.s + nz * b.c, d, b);
     };
-    for (const b of this.fixed) { const e = z - b.z; one(b, e - Math.round(e / BLOCK) * BLOCK); }; for (const b of this.movers) one(b, z - b.z); return best;
+    for (const b of this.grid.at(x, z)) one(b); for (const b of this.movers) one(b); return best;
   }
 }
 
@@ -34,10 +33,10 @@ export class Points {
   }
   touch(g, dt) { // contacts, with sliding friction
     const p = this.p, o = this.o; for (let k = 0; k < this.n; k++) {
-      const i = k * 3, r = this.rad[k]; let q = g.hit(p[i], p[i + 1], p[i + 2], r), gy = g.height(p[i]) + r - p[i + 1];
+      const i = k * 3, r = this.rad[k]; let q = g.hit(p[i], p[i + 1], p[i + 2], r), gy = g.height(p[i], p[i + 2]) + r - p[i + 1];
       for (let m = 0; m < 2; m++) { let nx, ny, nz, d, vx = 0, vz = 0; if (m === 0) { if (!q) continue; ({ nx, ny, nz, d, vx, vz } = q); } else { if (gy <= 0) continue; nx = nz = 0; ny = 1; d = gy; }
         d = Math.min(d, .25); let tx = p[i] - o[i] - vx * dt, ty = p[i + 1] - o[i + 1], tz = p[i + 2] - o[i + 2]; const vn = tx * nx + ty * ny + tz * nz; if (-vn / dt > this.hitV) this.hitV = -vn / dt; tx -= vn * nx; ty -= vn * ny; tz -= vn * nz; const tl = Math.hypot(tx, ty, tz), f = tl > 1e-9 ? Math.min(1, this.fr * (d + Math.max(0, -vn) * .12) / tl) : 0;
-        p[i] += nx * d - tx * f; p[i + 1] += ny * d - ty * f; p[i + 2] += nz * d - tz * f; if (m === 0) gy = g.height(p[i]) + r - p[i + 1]; }
+        p[i] += nx * d - tx * f; p[i + 1] += ny * d - ty * f; p[i + 2] += nz * d - tz * f; if (m === 0) gy = g.height(p[i], p[i + 2]) + r - p[i + 1]; }
     }
   }
   begin(dt) { const { p, o, v } = this; for (let i = 0; i < p.length; i++) { if (i % 3 === 1) v[i] -= G * dt; o[i] = p[i]; p[i] += v[i] * dt; } }
@@ -100,19 +99,19 @@ export class Bike {
   // returns null, or what caused the crash
   step(dt, inp, g, mu) {
     const s = clamp(inp.steer, -1, 1), v0 = this.v, av = Math.abs(this.v), lim = mu * G; let a = 0;
-    if (inp.gas > 0 && this.v > -.1) a += inp.gas * Math.min(3.9, 56 / Math.max(av, 1)) * clamp((23.4 - this.v) / 3, 0, 1); if (inp.gas > 0 && this.v <= -.1) a += 4;
-    if (inp.brake > 0) { if (this.v > .25) a -= inp.brake * Math.min(7.2, lim * .86); else a -= inp.brake * clamp((this.v + 1.5) * 3, 0, 1.6); } a = clamp(a, -lim * .9, lim * .8);
-    const drag = .0042 * av * av + (av > .05 ? .16 + (inp.gas ? 0 : .45) : 0); this.v += (a - Math.sign(this.v) * drag) * dt; if (!inp.gas && !inp.brake && Math.abs(this.v) < .06) this.v = 0; this.acc += ((this.v - v0) / dt - this.acc) * Math.min(1, dt * 12);
+    if (inp.gas > 0 && this.v > -.1) a += inp.gas * Math.min(6.4, 142 / Math.max(av, 1)) * clamp((37 - this.v) / 3, 0, 1); if (inp.gas > 0 && this.v <= -.1) a += 4;
+    if (inp.brake > 0) { if (this.v > .25) a -= inp.brake * Math.min(8.6, lim * .88); else a -= inp.brake * clamp((this.v + 1.5) * 3, 0, 1.6); } a = clamp(a, -lim * .9, lim * .8);
+    const drag = .0026 * av * av + (av > .05 ? .16 + (inp.gas ? 0 : .45) : 0); this.v += (a - Math.sign(this.v) * drag) * dt; if (!inp.gas && !inp.brake && Math.abs(this.v) < .06) this.v = 0; this.acc += ((this.v - v0) / dt - this.acc) * Math.min(1, dt * 12);
     // above walking pace the scooter turns by leaning; below it, by turning the handlebar
-    const fast = smooth(1.8, 4.6, av), most = Math.min(.74, Math.atan(mu * .92)), want = s * lerp(.05, most, fast); this.leanV += ((want - this.lean) * 46 - this.leanV * 11.5) * dt; this.lean += this.leanV * dt;
-    const bar = s * .62, slow = this.v * Math.tan(bar) / 1.265, lean = G * Math.tan(this.lean) / Math.max(av, 1.8); this.yawRate = lerp(slow, lean, fast); this.yaw += this.yawRate * dt; this.steer += (lerp(bar, clamp(Math.atan(1.265 * this.yawRate / Math.max(av, 2)), -.5, .5), fast) - this.steer) * Math.min(1, dt * 11);
+    const fast = smooth(1.8, 4.6, av), most = Math.min(.74, Math.atan(mu * .92)), want = s * lerp(.05, most, fast); this.leanV += ((want - this.lean) * 92 - this.leanV * 16.5) * dt; this.lean += this.leanV * dt;
+    const bar = s * .62, slow = this.v * Math.tan(bar) / 1.265, lean = G * Math.tan(this.lean) / Math.max(av, 1.8); this.yawRate = lerp(slow, lean, fast); this.yaw += this.yawRate * dt; this.steer += (lerp(bar, clamp(Math.atan(1.265 * this.yawRate / Math.max(av, 2)), -.5, .5), fast) - this.steer) * Math.min(1, dt * 16);
     // the tyres share their grip between turning and braking; ask for too much and they let go
     this.use = Math.hypot(a, this.yawRate * this.v * fast) / lim; this.slip = clamp(this.slip + (this.use > 1 ? (this.use - 1) * 6.5 : -1.6) * dt, 0, 1.01); if (this.slip >= 1 && av > 3) return { why: 'slide', v: av, side: Math.sign(this.lean) || 1 };
     this.x += this.fx * this.v * dt; this.z += this.fz * this.v * dt; this.spin += this.v * dt / .232;
     // kerbs and suspension
-    const hf = g.height(this.x + this.fx * .69), hr = g.height(this.x - this.fx * .575), h = (hf + hr) / 2; if (this.hf !== undefined && hf > this.hf + .05) { this.v *= 1 - .22 * Math.abs(this.fx); this.bump = av * .05; } this.hf = hf; this.vy += ((h - this.y) * 420 - this.vy * 30) * dt; this.y += this.vy * dt; this.pitch += (Math.atan((hf - hr) / 1.265) + clamp(this.acc, -7, 4) * .007 - this.pitch) * Math.min(1, dt * 14);
+    const hf = g.height(this.x + this.fx * .69, this.z + this.fz * .69), hr = g.height(this.x - this.fx * .575, this.z - this.fz * .575), h = (hf + hr) / 2; if (this.hf !== undefined && hf > this.hf + .05) { this.v *= 1 - .22 * Math.abs(this.fx); this.bump = av * .05; } this.hf = hf; this.vy += ((h - this.y) * 420 - this.vy * 30) * dt; this.y += this.vy * dt; this.pitch += (Math.atan((hf - hr) / 1.265) + clamp(this.acc, -7, 4) * .007 - this.pitch) * Math.min(1, dt * 14);
     // walls, poles and other vehicles
-    for (const [px, py, pz, r] of PROBES) { const w = this.at(px, py, pz), q = g.hit(w[0], w[1], w[2], r); if (!q) continue; const nl = Math.hypot(q.nx, q.nz); if (nl < .3) continue; const nx = q.nx / nl, nz = q.nz / nl; this.x += nx * q.d; this.z += nz * q.d; const rvx = this.fx * this.v - q.vx, rvz = this.fz * this.v - q.vz, vn = -(rvx * nx + rvz * nz); if (vn <= 0) continue; if (vn > 4.3) return { why: 'hit', v: vn, nx, nz, vx: q.vx, vz: q.vz, b: q.b };
+    for (const [px, py, pz, r] of PROBES) { const w = this.at(px, py, pz), q = g.hit(w[0], w[1], w[2], r); if (!q) continue; const nl = Math.hypot(q.nx, q.nz); if (nl < .3) continue; const nx = q.nx / nl, nz = q.nz / nl; this.x += nx * q.d; this.z += nz * q.d; const rvx = this.fx * this.v - q.vx, rvz = this.fz * this.v - q.vz, vn = -(rvx * nx + rvz * nz); if (vn <= 0) continue; if (vn > 6) return { why: 'hit', v: vn, nx, nz, vx: q.vx, vz: q.vz, b: q.b };
       const kx = this.fx * this.v + nx * vn * 1.05, kz = this.fz * this.v + nz * vn * 1.05, nv = kx * this.fx + kz * this.fz; if (vn > .8) this.knock = Math.max(this.knock || 0, vn); this.yaw += clamp(kx * this.fz - kz * this.fx, -3, 3) / Math.max(av, 2) * .5; this.v = Math.abs(nv) < .1 ? 0 : nv; }
     return null;
   }
@@ -126,14 +125,25 @@ export function fall(bike, why, P, rnd = Math.random) {
   return { rider, hull };
 }
 
-// ---------- traffic: everyone keeps left and brakes for whatever is in front
-export const SIZE = { auto: [.66, 1.36, 1.75], taxi: [.86, 2.02, 1.5], bus: [1.27, 5.05, 3.2], truck: [1.25, 4.2, 3.0] };
-export const LANES = { market: [['auto', 1.75, 6], ['taxi', 1.75, 7], ['auto', 1.75, 6.4]], highway: [['taxi', 3.35, 16], ['truck', 10.75, 9.5], ['taxi', 7.05, 13.5], ['auto', 10.75, 9], ['bus', 7.05, 12], ['taxi', 3.35, 17], ['bus', 10.75, 10], ['truck', 7.05, 11.5]] };
+// ---------- traffic: follows the lanes, stops at red lights, brakes for whatever is in front
 export class Traffic {
-  constructor(g, lanes = LANES.market, range = 70) { this.g = g; this.range = range; this.list = []; const n = lanes.length; for (const d of [1, -1]) lanes.forEach(([kind, x, want], i) => { const [hx, hz, h] = SIZE[kind], b = { kind, tint: this.list.length, x: d * x, z: ((i + (d < 0 ? .5 : .2)) / n * 2 - 1) * range, hx, hz, h, y0: 0, r: d > 0 ? 0 : Math.PI, d, v: want, want, vx: 0, vz: 0, spin: 0 }; if (d > 0 && b.z > -12 && b.z < 22) b.z += 34; b.c = Math.cos(b.r); b.s = Math.sin(b.r); this.list.push(b); }); g.movers = this.list; }
-  step(dt, cz, blocks) { // cz: where the player is; blocks: [x, z, size, speedZ] of people and scooters
-    for (const b of this.list) { let gap = 99, lead = 0; for (const [x, z, r, vz] of blocks) if (Math.abs(x - b.x) < b.hx + .3 + r) { const q = (z - b.z) * b.d - b.hz - r; if (q > -.6 && q < gap) { gap = q; lead = (vz || 0) * b.d; } } for (const o of this.list) if (o !== b && o.x === b.x) { const q = (o.z - b.z) * b.d - b.hz - o.hz; if (q > -1 && q < gap) { gap = q; lead = o.v; } }
-      const safe = Math.sqrt(Math.max(0, 2 * 4.2 * (gap - 1.6))) + Math.max(0, lead) * .8, tgt = Math.min(b.want, safe); b.stuck = tgt < 1 ? (b.stuck || 0) + dt : 0; b.v += clamp(tgt - b.v, -6.5 * dt, 1.8 * dt); if (b.v < .02) b.v = 0; b.vz = b.v * b.d; b.z += b.vz * dt; b.spin += b.v * dt / .2; const R = this.range; if (b.z - cz > R || b.z - cz < -R) { const z = b.z - Math.sign(b.z - cz) * 2 * R; if (!this.list.some(o => o !== b && o.x === b.x && Math.abs(o.z - z) < o.hz + b.hz + 4)) b.z = z; }
-    }
+  constructor(g, n = 60, far = 200, rnd = Math.random) { this.g = g; this.city = g.city; this.far = far; this.rnd = rnd; this.list = []; this.time = 0; this.bag = Object.entries(this.city.mix).flatMap(([k, c]) => Array(c).fill(k)); this.want = n; }
+  // drop a vehicle on a random lane, not too close to the player and not on top of another
+  spawn(b, px, pz, lo, hi) {
+    const o = [0, 0], q = [0, 0]; for (let k = 0; k < 14; k++) { const L = this.local, p = L[Math.floor(this.rnd() * L.length)]; if (!p) return false; const at = this.rnd() * p.l; along(p, at, o); const d = Math.hypot(o[0] - px, o[1] - pz); if (d < lo || d > hi) continue; const [hx, hz, h] = SIZE[b.kind]; if (hz > 3 && p.R.w < 6) continue; if (at < hz || at > p.l - hz) continue; if (this.list.some(c => c !== b && c.p && Math.abs(c.x - o[0]) < 16 && Math.hypot(c.x - o[0], c.z - o[1]) < c.hz + hz + 5)) continue;
+      const small = b.kind === 'moto'; Object.assign(b, { p, at, hx, hz, h, y0: 0, x: o[0], z: o[1], off: small ? (this.rnd() - .5) * 1.7 : (this.rnd() - .5) * .3, k: (small ? 1.12 : hz > 3 ? .8 : 1) * (.85 + this.rnd() * .3), stuck: 0, spin: 0, vx: 0, vz: 0, nx: null, go: 0 }); b.v = p.v * b.k * .8; for (const c of this.list) if (c !== b && c.p === p) { const q = c.at - at - c.hz - hz; if (q > 0) b.v = Math.min(b.v, Math.sqrt(Math.max(0, 9 * (q - 1.4))) + c.v); else if (q > -20 && c.at < at) c.v = Math.min(c.v, Math.sqrt(Math.max(0, 9 * (at - c.at - c.hz - hz - 1.4))) + b.v); } this.turn(b); this.place(b, 0); return true; } return false;
+  }
+  turn(b) { const N = b.p.next; b.nx = N.length ? N[Math.floor(this.rnd() * N.length)] : null; }
+  place(b, dt) { const a = [0, 0], c = [0, 0], k = Math.min(b.hz * .6, 2.6), ahead = b.at + k, behind = b.at - k; if (ahead > b.p.l && b.nx) along(b.nx, ahead - b.p.l, a); else along(b.p, ahead, a); if (behind < 0 && b.pv) along(b.pv, b.pv.l + behind, c); else along(b.p, Math.max(0, behind), c); const ex = a[0] - c[0], ez = a[1] - c[1]; if (Math.hypot(ex, ez) > .2) b.r = Math.atan2(ex, ez); b.c = Math.cos(b.r); b.s = Math.sin(b.r); b.x = (a[0] + c[0]) / 2 + b.c * b.off; b.z = (a[1] + c[1]) / 2 - b.s * b.off; b.vx = b.s * b.v; b.vz = b.c * b.v; b.spin += b.v * dt / .2; }
+  step(dt, px, pz, blocks = []) { // blocks: [x, z, size, vx, vz] of people and scooters
+    this.time += dt; if (!this.local || (this.next -= dt) < 0) { this.next = .7; const o = [0, 0]; this.local = []; for (const p of this.city.lanes) { let d = 1e9; for (let s = 0; s <= p.l; s += Math.max(12, p.l / 8)) { along(p, s, o); d = Math.min(d, Math.hypot(o[0] - px, o[1] - pz)); } if (d < this.far) for (let k = Math.max(1, Math.round(Math.min(p.l, this.far) / 25 * (p.R.w > 6 ? 1.6 : .8))); k > 0; k--) this.local.push(p); } }
+    while (this.list.length < this.want) { const b = { kind: this.bag[Math.floor(this.rnd() * this.bag.length)], tint: Math.floor(this.rnd() * 999) }; if (!this.spawn(b, px, pz, 15, this.far)) break; this.list.push(b); } if (this.list.length > this.want) this.list.length = this.want;
+    const L = this.list; for (const b of L) { let gap = 99, lim = 99; const fx = b.s, fz = b.c, left = b.p.l - b.at; const see = (q, v) => { gap = Math.min(gap, q); v = Math.max(0, v); lim = Math.min(lim, q < 1.4 ? v * .8 : Math.sqrt(8 * Math.max(0, q - 1.4 - b.v * .12) + v * v)); };
+      for (const [x, z, r, vx, vz] of blocks) { const dx = x - b.x, dz = z - b.z; if (Math.abs(dx) > 45 || Math.abs(dz) > 45) continue; const f = dx * fx + dz * fz, l = dx * fz - dz * fx; if (f > 0 && Math.abs(l) < b.hx + .3 + r) see(f - b.hz - r, vx * fx + vz * fz); }
+      for (const o of L) { if (o === b) continue; const dx = o.x - b.x, dz = o.z - b.z; if (Math.abs(dx) > 42 || Math.abs(dz) > 42) continue; if (o.p === b.p) { if (o.at > b.at && Math.abs(o.off - b.off) < o.hx + b.hx + .15) see(o.at - b.at - o.hz - b.hz, o.v); continue; } if (o.p === b.nx) { see(left + o.at - o.hz - b.hz, o.v); continue; } if (b.p.turn && o.p.turn && o.nx === b.nx) { const q = left - (o.p.l - o.at); if (q > 0 || (q === 0 && o.off > b.off)) see(q - o.hz - b.hz, o.v); continue; } if (b.go > 0) continue; const f = dx * fx + dz * fz; if (f < 0 || f > 24) continue; const l = Math.abs(dx * fz - dz * fx), cr = Math.abs(o.s * fz - o.c * fx), co = Math.abs(o.s * fx + o.c * fz); if (l < b.hx + cr * o.hz + co * o.hx + .15 && (b.p.turn || cr > .35 || left < 12)) { const q = f - b.hz - co * o.hz - cr * o.hx; if (q < 9 && !(o.p.turn && b.p.turn && o.at > b.at && q < -1)) see(q, 0); } }
+      let tgt = b.p.v * b.k; if (b.nx) { const c = b.nx.v; if (c < tgt) tgt = Math.min(tgt, Math.sqrt(c * c + 6 * Math.max(0, left - 1))); const n = b.p.to; if (n?.lights && signal(n, b.p.phase, this.time) !== 2) { const q = left - b.hz - .6; if (q > -1 && q > b.v * b.v / 15 - 1) see(q + 1.4, 0); } } else tgt = Math.min(tgt, Math.sqrt(8 * Math.max(0, left - 2)));
+      tgt = Math.min(tgt, lim); b.stuck = tgt < .6 && gap < 8 ? b.stuck + dt : 0; b.go -= dt; if (b.stuck > 7) { b.go = 3; b.stuck = 0; } b.v += clamp(tgt - b.v, -8 * dt, 3 * dt); if (b.v < .03) b.v = 0; b.at += b.v * dt; if (b.at > b.p.l && b.nx) { b.at -= b.p.l; b.pv = b.p; b.p = b.nx; this.turn(b); }
+      this.place(b, dt); if (Math.hypot(b.x - px, b.z - pz) > this.far + 25) { b.pv = null; this.spawn(b, px, pz, this.far * .6, this.far + 15); } }
+    this.g.movers = L.filter(b => Math.abs(b.x - px) < 34 && Math.abs(b.z - pz) < 34);
   }
 }

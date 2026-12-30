@@ -2,8 +2,8 @@
 import * as T from 'three';
 export const U = { // every shader reads these
   time: { value: 0 }, wet: { value: .6 }, rain: { value: 0 }, snow: { value: 0 }, shift: { value: 0 }, lamp: { value: 1 }, night: { value: 1 },
-  // set by the place you are in. lampP: lamp x, height, spacing, power. roadP: half width, where lanes start, lane width, lanes each way
-  lampP: { value: new T.Vector4(6.85, 5.7, 16, 46) }, shopX: { value: 9.7 }, roadP: { value: new T.Vector4(7, 0, 3.4, 2) },
+  // city: every street lamp and shopfront drawn from above into one picture (alpha: how far from the kerb). cityP: centre x, z, 1 / size, strength
+  city: { value: null }, cityP: { value: new T.Vector4(0, 0, 1 / 1160, 1.55) },
   refl: { value: null }, reflM: { value: new T.Matrix4() }, reflOn: { value: 1 }, sss: { value: 1 }, noiseOn: { value: 1 }, nrm: { value: 1 }, rgh: { value: 1 }, aoOn: { value: 1 }, eye: { value: new T.Vector3() }
 };
 export const NOISE = /* glsl */`
@@ -11,23 +11,14 @@ float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); 
 vec2 h22(vec2 p){ float n = h21(p); return vec2(n, h21(p + n + 7.1)); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
 float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * vn(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= .5; } return s; }`;
-// Street lamps repeat every 16 m and shopfronts every 8 m, so their light is worked out rather than placed.
-export const STREETLIGHT = /* glsl */`
-uniform float uTime, uWet, uRain, uSnow, uShift, uLamp, uNight, uNoise, uNrm, uRgh, uAo, uShopX; uniform vec4 uLampP, uRoadP;
-vec3 shopCol(float id){ float h = h21(vec2(id, 3.7)); return h < .22 ? vec3(1., .42, .12) : h < .42 ? vec3(1., .72, .38) : h < .58 ? vec3(.15, .75, 1.) : h < .74 ? vec3(1., .16, .30) : h < .88 ? vec3(.55, 1., .62) : vec3(.85, .35, 1.); }
-vec3 streetLight(vec3 p, vec3 n){
-  vec3 c = vec3(0.); float z = p.z - uShift;
-  for (int s = -1; s <= 1; s += 2) for (int k = 0; k < 2; k++) {
-    float sx = float(s), off = s > 0 ? 0. : uLampP.z * .5, lz = (floor((z - off) / uLampP.z) + float(k)) * uLampP.z + off; vec3 L = vec3(sx * uLampP.x, uLampP.y, lz + uShift) - p; float d2 = dot(L, L); vec3 l = L * inversesqrt(d2);
-    c += vec3(1., .60, .27) * uLampP.w * uLamp * max(dot(n, l) * .85 + .15, 0.) / (d2 + 1.) * smoothstep(.05, .75, l.y);
-  }
-  float side = p.x < 0. ? -1. : 1.; for (int k = -1; k <= 1; k++) {
-    float id = floor(z / 8.) + float(k); vec3 L = vec3(side * uShopX, 2.6, id * 8. + 4. + uShift) - p; float d2 = dot(L, L); vec3 l = L * inversesqrt(d2);
-    c += shopCol(mod(id, 6.) + side * 11.) * 6.5 * uLamp * max(dot(n, l) * .7 + .3, 0.) / (d2 + .8);
-  }
-  return c;
-}`;
-const bindU = s => Object.assign(s.uniforms, { uTime: U.time, uWet: U.wet, uRain: U.rain, uSnow: U.snow, uShift: U.shift, uLamp: U.lamp, uNight: U.night, uNoise: U.noiseOn, uNrm: U.nrm, uRgh: U.rgh, uAo: U.aoOn, uLampP: U.lampP, uShopX: U.shopX, uRoadP: U.roadP });
+// Light from lamps and shops is read from the city picture, so a thousand lamps cost the same as one.
+export const CITYLIGHT = /* glsl */`
+uniform sampler2D tCity; uniform vec4 uCityP;
+vec4 cityAt(vec2 p){ return texture2D(tCity, (p - uCityP.xy) * uCityP.z + .5); }`;
+export const STREETLIGHT = CITYLIGHT + /* glsl */`
+uniform float uTime, uWet, uRain, uSnow, uShift, uLamp, uNight, uNoise, uNrm, uRgh, uAo;
+vec3 streetLight(vec3 p, vec3 n){ vec3 c = cityAt(p.xz + n.xz * 2.2).rgb; float h = max(p.y - 5.5, 0.); return c * uLamp * uCityP.w * (.62 + .38 * n.y) / (1. + h * h * .035); }`;
+const bindU = s => Object.assign(s.uniforms, { uTime: U.time, uWet: U.wet, uRain: U.rain, uSnow: U.snow, uShift: U.shift, uLamp: U.lamp, uNight: U.night, uNoise: U.noiseOn, uNrm: U.nrm, uRgh: U.rgh, uAo: U.aoOn, tCity: U.city, uCityP: U.cityP });
 const VP = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;').replace('#include <project_vertex>', `#include <project_vertex>
   vec4 wpp = vec4(transformed, 1.); vec3 wnn = objectNormal;
   #ifdef USE_INSTANCING
@@ -36,21 +27,25 @@ const VP = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '
   vWP = (modelMatrix * wpp).xyz; vWN = normalize(mat3(modelMatrix) * wnn);`); };
 const HEAD = '#include <common>\nvarying vec3 vWP; varying vec3 vWN;\n' + NOISE + STREETLIGHT;
 // weathering for everything outdoors: grime, rain darkening, settled snow, lamp light
-export function outdoor(m, { grime = .5, lit = 1, wet = 1, snow = 1, scale = 1, still = false } = {}) {
+export function outdoor(m, { grime = .5, lit = 1, wet = 1, snow = 1, scale = 1, still = false, attr = false, tint = false, wear = false } = {}) {
   m.onBeforeCompile = s => {
     bindU(s); VP(s);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', HEAD)
+    if (attr) { // colour and finish stored on each corner, so many materials become one draw. pbr: roughness, metalness, glow / 8, takes the vehicle's own paint colour
+      s.vertexShader = s.vertexShader.replace('varying vec3 vWN;', `varying vec3 vWN; attribute vec3 col; attribute vec4 pbr; ${tint ? 'attribute vec3 tint;' : ''} varying vec3 vCol; varying vec4 vPbr;`).replace('#include <begin_vertex>', `#include <begin_vertex>\n vCol = col * col; vPbr = pbr; ${tint ? 'vCol = mix(vCol, vCol * tint, step(.5, pbr.w));' : ''}`);
+      s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= vCol; vec3 glowC = vCol * vPbr.z * 8.;').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor *= vPbr.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vPbr.y;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += glowC;');
+    }
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', HEAD + (attr ? 'varying vec3 vCol; varying vec4 vPbr;' : ''))
       .replace('#include <map_fragment>', `#include <map_fragment>
   vec3 q = vWP; ${still ? '' : 'q.z -= uShift;'} float gr = uNoise > .5 ? fbm(q.xz * .9 + q.y * vec2(.7, .35)) : .5; float gr2 = uNoise > .5 ? vn(vec2(q.x + q.z, q.y * .22) * 5.) : .5;
   diffuseColor.rgb *= mix(1., .42 + .8 * gr + .3 * gr2, ${grime.toFixed(2)});
-  float snowK = smoothstep(.45, .8, vWN.y + (gr - .5) * .7) * uSnow * ${snow.toFixed(2)}; diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .35 * uWet * ${wet.toFixed(2)}), vec3(.80, .85, .93), snowK);`)
+  ${wear ? 'if (gr * .6 + vn(q.xz * 7.) * .5 < .33) discard;' : ''} float snowK = smoothstep(.45, .8, vWN.y + (gr - .5) * .7) * uSnow * ${snow.toFixed(2)}; diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .35 * uWet * ${wet.toFixed(2)}), vec3(.80, .85, .93), snowK);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
   if (uRgh < .5) roughnessFactor = .8; roughnessFactor = mix(roughnessFactor, roughnessFactor * (.32 + .3 * gr), uWet * ${wet.toFixed(2)}); roughnessFactor = mix(roughnessFactor, .92, snowK);`)
       .replace('#include <normal_fragment_maps>', `vec3 nFlat = normal;\n#include <normal_fragment_maps>\n normal = normalize(mix(nFlat, normal, uNrm));`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   vec3 wn = normalize((vec4(normal, 0.) * viewMatrix).xyz); totalEmissiveRadiance += diffuseColor.rgb * streetLight(vWP, wn) * ${(.32 * lit).toFixed(3)};`)
       .replace('#include <aomap_fragment>', 'if (uAo > .5) {\n#include <aomap_fragment>\n}');
-  }; m.customProgramCacheKey = () => ['o', grime, lit, wet, snow, still].join(); return m;
+  }; m.customProgramCacheKey = () => ['o', grime, lit, wet, snow, still, attr, tint, wear].join(); return m;
 }
 // The road: asphalt, puddles from noise, ripples, tyre-packed snow, and a mirrored view of the street blurred by roughness.
 export function road(m) {
@@ -60,10 +55,10 @@ export function road(m) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', HEAD + `varying vec4 vRef; uniform sampler2D tRefl; uniform float uReflOn; float gPud, gSnow; vec2 gRip;
 vec2 ripple(vec2 p, float t){ vec2 g = vec2(0.); for (int k = 0; k < 2; k++) { vec2 c = floor(p), f = fract(p) - .5; vec2 r = h22(c + float(k) * 19.); float ph = fract(t * (.8 + r.x * .5) + r.y); vec2 o = f - (r - .5) * .5; float d = length(o), w = d - ph * .45; g += normalize(o + 1e-4) * sin(w * 60.) * exp(-abs(w) * 26.) * (1. - ph); p = p * 1.37 + 5.3; } return g; }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
-  vec2 rp = vec2(vWP.x, vWP.z - uShift); float n1 = uNoise > .5 ? fbm(rp * vec2(.55, .32) + 3.) : .5, n2 = uNoise > .5 ? fbm(rp * 2.6) : .5; float ax = abs(rp.x), hw = uRoadP.x, lc = (ax - uRoadP.y) / uRoadP.z, li = floor(lc + .5), ld = abs(lc - li) * uRoadP.z, mid = abs(fract(lc) - .5) * uRoadP.z;
-  gPud = smoothstep(.53 - .12 * uRain, .62, n1 + .08 * n2 + .07 * smoothstep(hw - 1.1, hw + .1, ax)) * smoothstep(.15, .55, uWet); float tyre = smoothstep(.42, .16, abs(mid + .12 * sin(rp.y * .15) - .1) - .30) * step(lc, uRoadP.w);
-  gSnow = uSnow * smoothstep(.32, .52, n1 * .5 + n2 * .35 + .22 * smoothstep(hw * .35, hw + .1, ax) - tyre * .28 + .12); 
-  diffuseColor.rgb *= .55 + .6 * n2; float solid = max(step(uRoadP.w - .5, lc), step(.5, uRoadP.y) * step(li, .5)); float lane = smoothstep(.08, .06, ld) * step(-.2, lc) * step(li, uRoadP.w + .1) * mix(step(fract(rp.y / 6.), .5), 1., solid); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .60, .52), lane * smoothstep(.25, .6, n2) * .75);
+  vec2 rp = vec2(vWP.x, vWP.z - uShift); float n1 = uNoise > .5 ? fbm(rp * vec2(.55, .32) + 3.) : .5, n2 = uNoise > .5 ? fbm(rp * 2.6) : .5; float mid = cityAt(rp).a;
+  gPud = smoothstep(.53 - .12 * uRain, .62, n1 + .08 * n2 + .07 * smoothstep(.22, .02, mid)) * smoothstep(.15, .55, uWet);
+  gSnow = uSnow * smoothstep(.34, .52, n1 * .5 + n2 * .4 + .30 * smoothstep(.45, .05, mid) - .10 * smoothstep(.2, .7, mid) + .02);
+  diffuseColor.rgb *= .55 + .6 * n2;
   diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .5 * uWet), diffuseColor.rgb * .35, gPud); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.74, .79, .87) * (.75 + .35 * n2), gSnow);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
   roughnessFactor = mix(roughnessFactor, .34 + .22 * n2, uWet); roughnessFactor = mix(roughnessFactor, .03, gPud); roughnessFactor = mix(roughnessFactor, .9, gSnow); if (uRgh < .5) roughnessFactor = .5;`)
