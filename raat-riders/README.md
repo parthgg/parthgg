@@ -1,6 +1,6 @@
-# Raat Riders (रात): art style
+# Raat Riders (रात)
 
-A realistic night street with seven riders and a scooter. This is the look for the open-world game; there is no gameplay yet.
+Ride a scooter through an Indian city at night, on a six-lane highway or a market street. Crash and the rider falls, gets up, lifts the scooter and rides on. Missions, fights and multiplayer are not built yet.
 
 ## Run it
 
@@ -13,17 +13,30 @@ Open http://localhost:8000. Opening `index.html` directly as a file will not wor
 
 Drag to look around, scroll or pinch to zoom, keys 1 to 7 pick a rider. "Effects" switches each lighting effect on and off.
 
+## Riding
+
+| Action | Keyboard | Phone |
+|---|---|---|
+| Steer, gas, brake | W A S D or arrows, Space to brake | Left pad, Gas, Brake |
+| Get on or off | E | Button on screen |
+| Horn, reset, run, exit | H, R, Shift, Esc | Horn and Exit buttons |
+
+Physics checks: `node tools/test-phys.mjs`
+
 ## Files
 
 | Path | What it does |
 |---|---|
 | `js/main.js` | Scene, riders, lights, camera, controls |
+| `js/play.js` | Riding, walking, traffic, chase camera, controls |
+| `js/phys.js` | Physics: scooter, falling rider, collisions, traffic, lanes and sizes for each place |
+| `js/body.js` | Poses the riders |
 | `js/materials.js` | Skin, cloth, wet road, snow, shop interiors |
 | `js/post.js` | Ambient occlusion, motion blur, depth of field, bloom, colour grade |
-| `js/street.js` | The street, signs, lamps, cables |
+| `js/street.js` | The market street and the highway |
 | `js/weather.js` | Sky, rain, snow, dust, steam, exhaust |
 | `js/sound.js` | All sound, generated in code. Put real recordings in `SAMPLES` to replace a sound |
-| `tools/` | Blender scripts that build the riders, scooter and auto-rickshaw |
+| `tools/` | Blender scripts that build the riders, scooter, auto-rickshaw, taxi, bus and truck |
 
 ## Credits
 

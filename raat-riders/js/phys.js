@@ -1,25 +1,26 @@
 // Riding, crashing and falling. Plain numbers only, so it runs without a screen (see tools/test-phys.mjs).
 // Units: metres, seconds, radians. +z is forward, +x is left, +y is up.
-export const G = 9.81, BLOCK = 48, KERB = 4.32, WALL = 6.82;
+export const G = 9.81, MARKET = { kerb: 7.02, wall: 9.52, block: 48 }, HIGHWAY = { kerb: 99, wall: 14.42, block: 96 };
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-const wrap = z => z - Math.round(z / BLOCK) * BLOCK;
 
 // ---------- the street as solid shapes. `fixed` repeats every block; `movers` are vehicles with their own speed
 export class Ground {
-  constructor(fixed = []) { this.fixed = fixed.map(b => ({ y0: 0, vx: 0, vz: 0, ...b, c: Math.cos(b.r || 0), s: Math.sin(b.r || 0) })); this.movers = []; }
-  height(x) { return Math.abs(x) > KERB ? .15 : 0; }
+  constructor(fixed = [], place = MARKET) { Object.assign(this, place); this.fixed = fixed.map(b => ({ y0: 0, vx: 0, vz: 0, ...b, c: Math.cos(b.r || 0), s: Math.sin(b.r || 0) })); this.movers = []; }
+  height(x) { return Math.abs(x) > this.kerb ? .15 : 0; }
+  // height of a low divider a person can climb over, or 0
+  climb(x, z) { let h = 0; for (const b of this.fixed) if (b.low) { let e = z - b.z; e -= Math.round(e / this.block) * this.block; if (Math.abs(x - b.x) < b.hx + .2 && Math.abs(e) < b.hz + .1) h = b.h; } return h; }
   // deepest contact of a ball with walls and solids: { nx, ny, nz, d, vx, vz } or null
   hit(x, y, z, r, skip) {
-    let best = null; const put = (nx, ny, nz, d, b) => { if (d > 0 && (!best || d > best.d)) best = { nx, ny, nz, d, vx: b ? b.vx : 0, vz: b ? b.vz : 0, b }; };
+    let best = null; const WALL = this.wall, BLOCK = this.block, put = (nx, ny, nz, d, b) => { if (d > 0 && (!best || d > best.d)) best = { nx, ny, nz, d, vx: b ? b.vx : 0, vz: b ? b.vz : 0, b }; };
     if (x + r > WALL) put(-1, 0, 0, x + r - WALL); if (x - r < -WALL) put(1, 0, 0, -WALL - (x - r));
     const one = (b, dz) => {
-      const dx = x - b.x, R = r + b.hx + b.hz; if (dx * dx + dz * dz > R * R || b === skip) return; const lx = dx * b.c - dz * b.s, lz = dx * b.s + dz * b.c, my = (b.y0 + b.h) / 2, hy = (b.h - b.y0) / 2, ly = y - my;
+      const dx = x - b.x, R = r + b.hx + b.hz; if (dx * dx + dz * dz > R * R || b === skip || (skip === 'low' && b.low)) return; const lx = dx * b.c - dz * b.s, lz = dx * b.s + dz * b.c, my = (b.y0 + b.h) / 2, hy = (b.h - b.y0) / 2, ly = y - my;
       const qx = Math.abs(lx) - b.hx, qy = Math.abs(ly) - hy, qz = Math.abs(lz) - b.hz; let nx = 0, ny = 0, nz = 0, d;
       if (qx < 0 && qy < 0 && qz < 0) { if (ly > 0 && qy > qx && qy > qz) { ny = 1; d = r - qy; } else if (qx > qz) { nx = Math.sign(lx) || 1; d = r - qx; } else { nz = Math.sign(lz) || 1; d = r - qz; } }
       else { const ax = Math.max(qx, 0) * Math.sign(lx), ay = Math.max(qy, 0) * Math.sign(ly), az = Math.max(qz, 0) * Math.sign(lz), l = Math.hypot(ax, ay, az); if (l >= r || l < 1e-9) return; nx = ax / l; ny = ay / l; nz = az / l; d = r - l; }
       put(nx * b.c + nz * b.s, ny, -nx * b.s + nz * b.c, d, b);
     };
-    for (const b of this.fixed) one(b, wrap(z - b.z)); for (const b of this.movers) one(b, z - b.z); return best;
+    for (const b of this.fixed) { const e = z - b.z; one(b, e - Math.round(e / BLOCK) * BLOCK); }; for (const b of this.movers) one(b, z - b.z); return best;
   }
 }
 
@@ -99,7 +100,7 @@ export class Bike {
   // returns null, or what caused the crash
   step(dt, inp, g, mu) {
     const s = clamp(inp.steer, -1, 1), v0 = this.v, av = Math.abs(this.v), lim = mu * G; let a = 0;
-    if (inp.gas > 0 && this.v > -.1) a += inp.gas * Math.min(3.7, 34 / Math.max(av, 1)) * clamp((18.4 - this.v) / 3, 0, 1); if (inp.gas > 0 && this.v <= -.1) a += 4;
+    if (inp.gas > 0 && this.v > -.1) a += inp.gas * Math.min(3.9, 56 / Math.max(av, 1)) * clamp((23.4 - this.v) / 3, 0, 1); if (inp.gas > 0 && this.v <= -.1) a += 4;
     if (inp.brake > 0) { if (this.v > .25) a -= inp.brake * Math.min(7.2, lim * .86); else a -= inp.brake * clamp((this.v + 1.5) * 3, 0, 1.6); } a = clamp(a, -lim * .9, lim * .8);
     const drag = .0042 * av * av + (av > .05 ? .16 + (inp.gas ? 0 : .45) : 0); this.v += (a - Math.sign(this.v) * drag) * dt; if (!inp.gas && !inp.brake && Math.abs(this.v) < .06) this.v = 0; this.acc += ((this.v - v0) / dt - this.acc) * Math.min(1, dt * 12);
     // above walking pace the scooter turns by leaning; below it, by turning the handlebar
@@ -125,11 +126,14 @@ export function fall(bike, why, P, rnd = Math.random) {
   return { rider, hull };
 }
 
-// ---------- autos driving on the left, braking for whatever is in front
+// ---------- traffic: everyone keeps left and brakes for whatever is in front
+export const SIZE = { auto: [.66, 1.36, 1.75], taxi: [.86, 2.02, 1.5], bus: [1.27, 5.05, 3.2], truck: [1.25, 4.2, 3.0] };
+export const LANES = { market: [['auto', 1.75, 6], ['taxi', 1.75, 7], ['auto', 1.75, 6.4]], highway: [['taxi', 3.35, 16], ['truck', 10.75, 9.5], ['taxi', 7.05, 13.5], ['auto', 10.75, 9], ['bus', 7.05, 12], ['taxi', 3.35, 17], ['bus', 10.75, 10], ['truck', 7.05, 11.5]] };
 export class Traffic {
-  constructor(g, n = 4) { this.g = g; this.list = []; for (let i = 0; i < n; i++) { const d = i % 2 ? -1 : 1; const b = { x: d * 1.75, z: d * (20 + i * 15), hx: .66, hz: 1.36, h: 1.75, y0: 0, r: d > 0 ? 0 : Math.PI, d, v: 6, want: 5.5 + (i * 37 % 10) * .22, vx: 0, vz: 0, spin: 0 }; b.c = Math.cos(b.r); b.s = Math.sin(b.r); this.list.push(b); } g.movers = this.list; }
+  constructor(g, lanes = LANES.market, range = 70) { this.g = g; this.range = range; this.list = []; const n = lanes.length; for (const d of [1, -1]) lanes.forEach(([kind, x, want], i) => { const [hx, hz, h] = SIZE[kind], b = { kind, tint: this.list.length, x: d * x, z: ((i + (d < 0 ? .5 : .2)) / n * 2 - 1) * range, hx, hz, h, y0: 0, r: d > 0 ? 0 : Math.PI, d, v: want, want, vx: 0, vz: 0, spin: 0 }; if (d > 0 && b.z > -12 && b.z < 22) b.z += 34; b.c = Math.cos(b.r); b.s = Math.sin(b.r); this.list.push(b); }); g.movers = this.list; }
   step(dt, cz, blocks) { // cz: where the player is; blocks: [x, z, size, speedZ] of people and scooters
-    for (const b of this.list) { let gap = 99, lead = 0; for (const [x, z, r, vz] of blocks) if (Math.abs(x - b.x) < .95 + r) { const q = (z - b.z) * b.d - b.hz - r; if (q > -.6 && q < gap) { gap = q; lead = (vz || 0) * b.d; } } for (const o of this.list) if (o !== b && o.d === b.d) { const q = (o.z - b.z) * b.d - 2.8; if (q > -1 && q < gap) { gap = q; lead = o.v; } }
-      const safe = Math.sqrt(Math.max(0, 2 * 4.2 * (gap - 1.6))) + Math.max(0, lead) * .8, tgt = Math.min(b.want, safe); b.stuck = tgt < 1 ? (b.stuck || 0) + dt : 0; b.v += clamp(tgt - b.v, -6.5 * dt, 1.8 * dt); if (b.v < .02) b.v = 0; b.vz = b.v * b.d; b.z += b.vz * dt; b.spin += b.v * dt / .2; if (b.z - cz > 70) b.z -= 140; if (b.z - cz < -70) b.z += 140; }
+    for (const b of this.list) { let gap = 99, lead = 0; for (const [x, z, r, vz] of blocks) if (Math.abs(x - b.x) < b.hx + .3 + r) { const q = (z - b.z) * b.d - b.hz - r; if (q > -.6 && q < gap) { gap = q; lead = (vz || 0) * b.d; } } for (const o of this.list) if (o !== b && o.x === b.x) { const q = (o.z - b.z) * b.d - b.hz - o.hz; if (q > -1 && q < gap) { gap = q; lead = o.v; } }
+      const safe = Math.sqrt(Math.max(0, 2 * 4.2 * (gap - 1.6))) + Math.max(0, lead) * .8, tgt = Math.min(b.want, safe); b.stuck = tgt < 1 ? (b.stuck || 0) + dt : 0; b.v += clamp(tgt - b.v, -6.5 * dt, 1.8 * dt); if (b.v < .02) b.v = 0; b.vz = b.v * b.d; b.z += b.vz * dt; b.spin += b.v * dt / .2; const R = this.range; if (b.z - cz > R || b.z - cz < -R) { const z = b.z - Math.sign(b.z - cz) * 2 * R; if (!this.list.some(o => o !== b && o.x === b.x && Math.abs(o.z - z) < o.hz + b.hz + 4)) b.z = z; }
+    }
   }
 }

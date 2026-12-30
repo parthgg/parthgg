@@ -2,6 +2,8 @@
 import * as T from 'three';
 export const U = { // every shader reads these
   time: { value: 0 }, wet: { value: .6 }, rain: { value: 0 }, snow: { value: 0 }, shift: { value: 0 }, lamp: { value: 1 }, night: { value: 1 },
+  // set by the place you are in. lampP: lamp x, height, spacing, power. roadP: half width, where lanes start, lane width, lanes each way
+  lampP: { value: new T.Vector4(6.85, 5.7, 16, 46) }, shopX: { value: 9.7 }, roadP: { value: new T.Vector4(7, 0, 3.4, 2) },
   refl: { value: null }, reflM: { value: new T.Matrix4() }, reflOn: { value: 1 }, sss: { value: 1 }, noiseOn: { value: 1 }, nrm: { value: 1 }, rgh: { value: 1 }, aoOn: { value: 1 }, eye: { value: new T.Vector3() }
 };
 export const NOISE = /* glsl */`
@@ -11,21 +13,21 @@ float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); re
 float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * vn(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= .5; } return s; }`;
 // Street lamps repeat every 16 m and shopfronts every 8 m, so their light is worked out rather than placed.
 export const STREETLIGHT = /* glsl */`
-uniform float uTime, uWet, uRain, uSnow, uShift, uLamp, uNight, uNoise, uNrm, uRgh, uAo;
+uniform float uTime, uWet, uRain, uSnow, uShift, uLamp, uNight, uNoise, uNrm, uRgh, uAo, uShopX; uniform vec4 uLampP, uRoadP;
 vec3 shopCol(float id){ float h = h21(vec2(id, 3.7)); return h < .22 ? vec3(1., .42, .12) : h < .42 ? vec3(1., .72, .38) : h < .58 ? vec3(.15, .75, 1.) : h < .74 ? vec3(1., .16, .30) : h < .88 ? vec3(.55, 1., .62) : vec3(.85, .35, 1.); }
 vec3 streetLight(vec3 p, vec3 n){
   vec3 c = vec3(0.); float z = p.z - uShift;
   for (int s = -1; s <= 1; s += 2) for (int k = 0; k < 2; k++) {
-    float sx = float(s), off = s > 0 ? 0. : 8., lz = (floor((z - off) / 16.) + float(k)) * 16. + off; vec3 L = vec3(sx * 4.15, 5.7, lz + uShift) - p; float d2 = dot(L, L); vec3 l = L * inversesqrt(d2);
-    c += vec3(1., .60, .27) * 30. * uLamp * max(dot(n, l) * .85 + .15, 0.) / (d2 + 1.) * smoothstep(.05, .75, l.y);
+    float sx = float(s), off = s > 0 ? 0. : uLampP.z * .5, lz = (floor((z - off) / uLampP.z) + float(k)) * uLampP.z + off; vec3 L = vec3(sx * uLampP.x, uLampP.y, lz + uShift) - p; float d2 = dot(L, L); vec3 l = L * inversesqrt(d2);
+    c += vec3(1., .60, .27) * uLampP.w * uLamp * max(dot(n, l) * .85 + .15, 0.) / (d2 + 1.) * smoothstep(.05, .75, l.y);
   }
   float side = p.x < 0. ? -1. : 1.; for (int k = -1; k <= 1; k++) {
-    float id = floor(z / 8.) + float(k); vec3 L = vec3(side * 7.0, 2.6, id * 8. + 4. + uShift) - p; float d2 = dot(L, L); vec3 l = L * inversesqrt(d2);
+    float id = floor(z / 8.) + float(k); vec3 L = vec3(side * uShopX, 2.6, id * 8. + 4. + uShift) - p; float d2 = dot(L, L); vec3 l = L * inversesqrt(d2);
     c += shopCol(mod(id, 6.) + side * 11.) * 6.5 * uLamp * max(dot(n, l) * .7 + .3, 0.) / (d2 + .8);
   }
   return c;
 }`;
-const bindU = s => Object.assign(s.uniforms, { uTime: U.time, uWet: U.wet, uRain: U.rain, uSnow: U.snow, uShift: U.shift, uLamp: U.lamp, uNight: U.night, uNoise: U.noiseOn, uNrm: U.nrm, uRgh: U.rgh, uAo: U.aoOn });
+const bindU = s => Object.assign(s.uniforms, { uTime: U.time, uWet: U.wet, uRain: U.rain, uSnow: U.snow, uShift: U.shift, uLamp: U.lamp, uNight: U.night, uNoise: U.noiseOn, uNrm: U.nrm, uRgh: U.rgh, uAo: U.aoOn, uLampP: U.lampP, uShopX: U.shopX, uRoadP: U.roadP });
 const VP = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;').replace('#include <project_vertex>', `#include <project_vertex>
   vec4 wpp = vec4(transformed, 1.); vec3 wnn = objectNormal;
   #ifdef USE_INSTANCING
@@ -58,10 +60,10 @@ export function road(m) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', HEAD + `varying vec4 vRef; uniform sampler2D tRefl; uniform float uReflOn; float gPud, gSnow; vec2 gRip;
 vec2 ripple(vec2 p, float t){ vec2 g = vec2(0.); for (int k = 0; k < 2; k++) { vec2 c = floor(p), f = fract(p) - .5; vec2 r = h22(c + float(k) * 19.); float ph = fract(t * (.8 + r.x * .5) + r.y); vec2 o = f - (r - .5) * .5; float d = length(o), w = d - ph * .45; g += normalize(o + 1e-4) * sin(w * 60.) * exp(-abs(w) * 26.) * (1. - ph); p = p * 1.37 + 5.3; } return g; }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
-  vec2 rp = vec2(vWP.x, vWP.z - uShift); float n1 = uNoise > .5 ? fbm(rp * vec2(.55, .32) + 3.) : .5, n2 = uNoise > .5 ? fbm(rp * 2.6) : .5; float ax = abs(rp.x);
-  gPud = smoothstep(.53 - .12 * uRain, .62, n1 + .08 * n2 + .07 * smoothstep(3.2, 4.4, ax)) * smoothstep(.15, .55, uWet); float tyre = smoothstep(.42, .16, abs(ax - 2.1 + .12 * sin(rp.y * .15)) - .28);
-  gSnow = uSnow * smoothstep(.32, .52, n1 * .5 + n2 * .35 + .22 * smoothstep(1.5, 4.4, ax) - tyre * .28 + .12); 
-  diffuseColor.rgb *= .55 + .6 * n2; float lane = smoothstep(.075, .06, ax) * step(fract(rp.y / 6.), .5) + smoothstep(.06, .045, abs(ax - 4.15)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .60, .52), lane * smoothstep(.25, .6, n2) * .75);
+  vec2 rp = vec2(vWP.x, vWP.z - uShift); float n1 = uNoise > .5 ? fbm(rp * vec2(.55, .32) + 3.) : .5, n2 = uNoise > .5 ? fbm(rp * 2.6) : .5; float ax = abs(rp.x), hw = uRoadP.x, lc = (ax - uRoadP.y) / uRoadP.z, li = floor(lc + .5), ld = abs(lc - li) * uRoadP.z, mid = abs(fract(lc) - .5) * uRoadP.z;
+  gPud = smoothstep(.53 - .12 * uRain, .62, n1 + .08 * n2 + .07 * smoothstep(hw - 1.1, hw + .1, ax)) * smoothstep(.15, .55, uWet); float tyre = smoothstep(.42, .16, abs(mid + .12 * sin(rp.y * .15) - .1) - .30) * step(lc, uRoadP.w);
+  gSnow = uSnow * smoothstep(.32, .52, n1 * .5 + n2 * .35 + .22 * smoothstep(hw * .35, hw + .1, ax) - tyre * .28 + .12); 
+  diffuseColor.rgb *= .55 + .6 * n2; float solid = max(step(uRoadP.w - .5, lc), step(.5, uRoadP.y) * step(li, .5)); float lane = smoothstep(.08, .06, ld) * step(-.2, lc) * step(li, uRoadP.w + .1) * mix(step(fract(rp.y / 6.), .5), 1., solid); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .60, .52), lane * smoothstep(.25, .6, n2) * .75);
   diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .5 * uWet), diffuseColor.rgb * .35, gPud); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.74, .79, .87) * (.75 + .35 * n2), gSnow);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
   roughnessFactor = mix(roughnessFactor, .34 + .22 * n2, uWet); roughnessFactor = mix(roughnessFactor, .03, gPud); roughnessFactor = mix(roughnessFactor, .9, gSnow); if (uRgh < .5) roughnessFactor = .5;`)
