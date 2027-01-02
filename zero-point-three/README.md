@@ -6,7 +6,8 @@ the 0.3 seconds before your finger lifts. 1920×1080, 60 fps, 120 BPM.
 Colour runs from a cobalt night to daybreak. Every background is a slow mesh gradient, and the spark carries the hot
 spectrum (amber, coral, pink, violet) into whatever it touches. The palette lives at the top of `src/core.js`.
 
-**Watch:** [`zero-point-three.mp4`](zero-point-three.mp4)
+**Watch:** [`zero-point-three.mp4`](zero-point-three.mp4)  
+**Captions and portfolio copy:** [`CASE-STUDY.md`](CASE-STUDY.md)
 
 | Time | Shot |
 |---|---|
