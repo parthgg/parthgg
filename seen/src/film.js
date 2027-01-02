@@ -49,7 +49,7 @@ function sceneB(t){bgB(t);const z=io(seg(t,6.75,7.7)),s=lerp(1,.40,z),dx=Math.si
   const w=1-E(t,3.42,.34,soft);if(w>0){g.save();g.globalAlpha=w;g.translate(960,540);g.scale(1.03,1.03);g.translate(-960,-540);const b=seen(t,LIME,{w:1,white:'#fff',look:1,lid:.42*E(t,3.15,.2),bl:[3.3]});g.restore()}
   const bu=1-E(t,3.9,.3);if(bu>0&&a<=1)box(r[0],r[1],r[2],r[3],LIME,bu,Math.round(r[2])+' × '+Math.round(r[3]));
   for(const[i,c]of CO.entries()){if(t<3.9)continue;let[x,y]=c.p(t);if(t>5.34){const q=c[3];x=r[0]+(q%2)*r[2];y=r[1]+(q>1)*r[3];const k=1-z;x=960+(x-960)*s;y=540+(y-545)*s}cursor(g,x,y,{col:c[1],label:c[0],s:1.15,alpha:1-E(t,7.0,.4)})}
-  g.save();rise(g,'That’s all your cold email gets',90,1036,46,700,'#fff',t,3.2,{at:[0,.15,.3,.45,.75,1.1],out:5.2});rise(g,'when it sounds like everybody else’s.',90,1036,46,700,'#fff',t,5.35,{at:[0,.15,.25,.6,.85,1.3],out:6.85});g.restore();rulers(t,'#fff','Seen / 02 the usual')}
+  g.save();rise(g,'That’s all your cold email gets',90,1036,46,700,'#fff',t,3.2,{at:[0,.15,.3,.45,.75,1.1],out:4.92});rise(g,'when it sounds like everybody else’s.',90,1036,46,700,'#fff',t,5.35,{at:[0,.15,.25,.6,.85,1.3],out:6.85});g.restore();rulers(t,'#fff','Seen / 02 the usual')}
 // ---- chase
 function chase(t){rise(g,'But you don’t have to',252,330,74,700,INK,t,8.22,{at:[0,.12,.24,.44,.56],out:10.75,ls:-1.5});
   const Z=400,L=layout('CHASE',Z,900,-8),x0=960-L.w/2+10,st=E(t,10.0,.45,soft),run=seg(t,8.95,9.15)*(1-E(t,10.15,.35)),cx=PT(t);
