@@ -2,3 +2,4 @@ node_modules/
 build/
 audio/vo/
 audio/*.wav
+audio/sfx/

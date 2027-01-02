@@ -25,7 +25,9 @@ Shots are written in story time; `src/timing.js` maps that to real seconds, so t
 sound reads the same map). The map and truck are in `src/truck.js`.
 
 Everything is code: Canvas 2D and Three.js drawn frame by frame in headless Chromium, with motion blur built from
-several sub-frames. Music and effects are synthesised in `audio/sound.py`. The voice is Kokoro (`af_heart`), a synthetic voice.
+several sub-frames. The music is synthesised in `audio/sound.py`. Sound effects are
+recordings from [Mixkit](https://mixkit.co/free-sound-effects/) (Mixkit Sound Effects Free License); `audio/get_sfx.py` lists and
+downloads them, since the licence doesn't allow redistributing the files. The voice is Kokoro (`af_heart`), a synthetic voice.
 
 ## Build
 
@@ -34,6 +36,7 @@ npm install
 npx esbuild src/main.js --bundle --format=iife --outfile=build/film.js
 node render.mjs --out build/frames            # add --draft --frames 75,312 for quick stills
 KOKORO_DIR=/path/to/kokoro python3 audio/vo.py
+python3 audio/get_sfx.py
 python3 audio/sound.py
 ffmpeg -i audio/mix.wav -af loudnorm=I=-14:TP=-1.2:LRA=7 -ar 48000 audio/master.wav
 ffmpeg -framerate 60 -i build/frames/%04d.jpg -i audio/master.wav -c:v libx264 -crf 20 -maxrate 11M -bufsize 22M -preset medium \
