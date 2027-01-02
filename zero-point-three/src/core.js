@@ -16,7 +16,7 @@ export const mono=(s,w=500)=>`${w} ${s}px GeistMono`;
 export const serif=s=>`italic 400 ${s}px Serif`;
 export const rr=(g,x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,Math.max(0,Math.min(r,w/2,h/2)))};
 // counters step once per frame, so motion blur never averages two different numbers
-const held=new Map();export const clock={t:0};export const newFrame=t=>{held.clear();clock.t=t},hold=(k,v)=>held.has(k)?held.get(k):(held.set(k,v),v);
+const held=new Map();export const clock={t:0,T:0};export const newFrame=t=>{held.clear();clock.t=t},hold=(k,v)=>held.has(k)?held.get(k):(held.set(k,v),v);
 export const money=n=>'$'+Math.round(n).toLocaleString('en-US');
 export function txt(g,s,x,y,font,color,align='left',ls=0,base='alphabetic'){g.font=font;g.fillStyle=color;g.textAlign=align;g.textBaseline=base;g.letterSpacing=ls+'px';g.fillText(s,x,y);g.letterSpacing='0px'}
 export function width(g,s,font,ls=0){g.font=font;g.letterSpacing=ls+'px';const w=g.measureText(s).width;g.letterSpacing='0px';return w}

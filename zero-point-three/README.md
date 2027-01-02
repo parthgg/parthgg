@@ -1,6 +1,6 @@
 # 0.3 Seconds
 
-A 28-second motion explainer for **Nodd**, an invented approvals tool. You press Approve; the film goes inside
+A 40-second motion explainer for **Nodd**, an invented approvals tool. You press Approve; the film goes inside
 the 0.3 seconds before your finger lifts. 1920×1080, 60 fps, 120 BPM.
 
 Colour runs from a cobalt night to daybreak. Every background is a slow mesh gradient, and the spark carries the hot
@@ -11,14 +11,18 @@ spectrum (amber, coral, pink, violet) into whatever it touches. The palette live
 | Time | Shot |
 |---|---|
 | 0.0 | 47 approvals waiting; the number shatters |
-| 2.5 | Press. Time stops, the card opens up in 3D, and the camera flies through the "o" in Approve |
-| 4.9 | The invoice is read line by line |
-| 8.5 | The $14,400 total becomes a block and drops into a city-sized budget |
-| 11.4 | 24 rules turn a lock until it is clear |
-| 14.0 | Paid. Filed. Told. Shipped. |
-| 17.5 | Back out through the "o"; the finger lifts at 0.300 s |
-| 19.7 | One approval becomes a wall of them, which draws a tick |
-| 22.3 | The spark writes the closing line and lands in the logo |
+| 3.0 | Press. Time stops, the card opens up in 3D, and the camera flies through the "o" in Approve |
+| 6.5 | The invoice is read line by line |
+| 10.0 | The $14,400 total becomes a block and drops into a city-sized budget |
+| 14.0 | 24 rules turn a lock until it is clear |
+| 17.0 | Paid. Filed. Told. |
+| 20.5 | Shipped: a truck drives the laptops across a 3D map, from the depot to the pin |
+| 25.0 | Back out through the "o"; the finger lifts at 0.300 s |
+| 29.5 | One approval becomes a wall of them, which draws a tick |
+| 33.5 | The closing line, as type that acts out its words; the camera goes through the "t" into the logo |
+
+Shots are written in story time; `src/timing.js` maps that to real seconds, so the pace is set in one place (the
+sound reads the same map). The map and truck are in `src/truck.js`.
 
 Everything is code: Canvas 2D and Three.js drawn frame by frame in headless Chromium, with motion blur built from
 several sub-frames. Music and effects are synthesised in `audio/sound.py`. The voice is Kokoro (`af_heart`), a synthetic voice.
@@ -32,7 +36,7 @@ node render.mjs --out build/frames            # add --draft --frames 75,312 for 
 KOKORO_DIR=/path/to/kokoro python3 audio/vo.py
 python3 audio/sound.py
 ffmpeg -i audio/mix.wav -af loudnorm=I=-14:TP=-1.2:LRA=7 -ar 48000 audio/master.wav
-ffmpeg -framerate 60 -i build/frames/%04d.jpg -i audio/master.wav -c:v libx264 -crf 19 -maxrate 13M -bufsize 24M -preset medium \
+ffmpeg -framerate 60 -i build/frames/%04d.jpg -i audio/master.wav -c:v libx264 -crf 20 -maxrate 11M -bufsize 22M -preset medium \
   -pix_fmt yuv420p -c:a aac -b:a 320k -movflags +faststart zero-point-three.mp4
 ```
 
