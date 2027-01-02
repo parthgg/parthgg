@@ -1,0 +1,6 @@
+// node render-stills.mjs knot product logo   -> stills/<name>.jpg
+import http from 'http';import fs from 'fs';import path from 'path';import {createRequire} from 'module';
+const pw=createRequire('/')('playwright'),root=path.dirname(new URL(import.meta.url).pathname);
+const S=http.createServer((r,s)=>fs.readFile(path.join(root,r.url.split('?')[0].replace(/\.\./g,'')),(e,d)=>{s.writeHead(e?404:200,{'content-type':r.url.endsWith('.js')?'text/javascript':r.url.endsWith('.html')?'text/html':'application/octet-stream'});s.end(d)})).listen(0);
+await Promise.all(process.argv.slice(2).map(async k=>{const b=await pw.chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>{if(!/GPU stall|GL Driver/.test(m.text()))console.log(m.text().slice(0,900))});
+  await p.goto(`http://localhost:${S.address().port}/stills.html`);await p.waitForFunction(()=>window.ready,null,{timeout:60000});try{fs.writeFileSync(`${root}/stills/${k}.jpg`,Buffer.from(await p.evaluate(k=>draw(k),k),'base64'))}catch(e){console.log(k,e.message.slice(0,500))}await b.close()}));S.close();

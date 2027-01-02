@@ -1,0 +1,1 @@
+{"name":"pull-the-thread","private":true,"type":"module","dependencies":{"@fontsource-variable/bricolage-grotesque":"^6.0.3","@fontsource/instrument-sans":"^6.0.1","d3-contour":"^4.0.3","esbuild":"^0.28.2","three":"^0.170.0"}}

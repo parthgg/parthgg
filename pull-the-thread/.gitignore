@@ -1,0 +1,5 @@
+node_modules/
+build/
+audio/sfx/
+audio/vo/
+audio/*.wav
