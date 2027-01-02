@@ -56,7 +56,7 @@ float edge(vec2 p,vec4 f){vec2 d=p-f.xy;float r=length(d),a=atan(d.y,d.x),R=f.z;
 vec3 pal(int i){return i==0?vc0:i==1?vc1:i==2?vc2:vc3;}`)
     .replace('#include <color_fragment>',`vec3 col=pal(base);if(base>0)wetG=base==1?wet.x:base==2?wet.y:wet.z;if(act>=0){int i=act;vec4 F=i==0?fl[0]:i==1?fl[1]:fl[2];float e=edge(sv,F);float m=smoothstep(0.,.05,e);col=mix(col*(1.-.45*smoothstep(-.5,0.,e)*(1.-m)),pal(i+1),m);float w=i==0?wet.x:i==1?wet.y:wet.z;rimG=mix(rimG,w*(smoothstep(0.,.22,e)-smoothstep(.22,1.1,e)*.75),m);wetG=mix(wetG,w,m);}
 float pp=texture2D(ppr,sv*.55).r;diffuseColor.rgb=col*(.84+.06*pp);`)
-    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,.13,wetG*.85);')
+    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,mix(.16,.6,smoothstep(14.,34.,length(vViewPosition))),wetG*.85);')
     .replace('#include <normal_fragment_maps>',`{vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float hgt=rimG*.34+wetG*.03*vn(sv*1.7)*smoothstep(34.,14.,length(vViewPosition))+.008*(1.-wetG)*pp;float hx=dFdx(hgt),hy=dFdy(hgt);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float det=dot(dx,r1);vec3 gr=sign(det)*(hx*r1+hy*r2);normal=normalize(abs(det)*normal-gr);}`)};
   const q=new T.Mesh(g,m);q.receiveShadow=true;q.frustumCulled=false;q.u=u;return q}
 // unfolded floor coordinate of a point on the floor
