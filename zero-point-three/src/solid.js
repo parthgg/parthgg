@@ -2,7 +2,7 @@
 import * as T from 'three';
 import opentype from 'opentype.js';
 import {W,H,C,cl,lerp,seg,outE,out3,in3,io,io5,glide,sway,dive,rng,canvas,sans,mono,txt,rr,CARD,CAM,NUM,fragAt,cardBase,cardText,cardAmount,money,ramp,rgb,mixAt,mesh,paint,hold,clock,HOT,BTN} from './core.js';
-import {initTruck} from './truck.js';
+import {initTruck} from './truck.js';import {initPanels} from './panels.js';
 let R,env;const FOV=30,TAN=Math.tan(FOV/2*Math.PI/180),D0=5.4/TAN;
 export const A={},B={};
 const tex=(w,h,f,sc=2)=>{const[c,g]=canvas(w*sc,h*sc);g.scale(sc,sc);g.translate(w/2,h/2);f(g);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.generateMipmaps=true;return t};
@@ -15,7 +15,7 @@ export async function init3D(){
   strip(0,9,2,14,4,0xe8ecff,7);strip(-10,2,5,2,9,0x8fa8ff,8);strip(10,1,3,1.6,9,0xff9ac0,7);strip(0,-9,4,12,2,0xff5a50,3);strip(3,4,10,3,1,0xffffff,8);
   env=new T.PMREMGenerator(R).fromScene(es,.02).texture;
   const font=opentype.parse(await(await fetch('fonts/Geist-SemiBold.ttf')).arrayBuffer());
-  initCard(font);initCity();initTruck(R,env);
+  initCard(font);initCity();initTruck(R,env);initPanels(R,env);
 }
 function initCard(font){
   const s=A.s=new T.Scene();s.environment=env;s.environmentIntensity=.75;A.c=new T.PerspectiveCamera(FOV,W/H,.004,200);

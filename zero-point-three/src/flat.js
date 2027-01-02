@@ -1,6 +1,6 @@
 // Flat scenes. Each draws one full 1920x1080 frame for time t (seconds in the film).
-import {W,H,C,cl,lerp,seg,outE,out3,in3,io,io5,glide,sway,dive,rng,canvas,sans,mono,serif,rr,money,hold,txt,width,spark,head,CARD,CAM,REQ,NUM,fragAt,fullCard,doneCard,cursor,tick,cardBase,ramp,rgb,mixAt,wheel,paint,mesh,rise,back,numFill,HOT,BTN,ICE,DEEP,clock} from './core.js';
-import {SHIP,MAP,film} from './timing.js';import {renderTruck,truckAt} from './truck.js';
+import {W,H,C,cl,lerp,seg,outE,out3,in3,io,io5,glide,sway,dive,newFrame,rng,canvas,sans,mono,serif,rr,money,hold,txt,width,spark,head,CARD,CAM,REQ,NUM,fragAt,fullCard,doneCard,cursor,tick,cardBase,ramp,rgb,mixAt,wheel,paint,mesh,rise,back,numFill,HOT,BTN,ICE,DEEP,clock} from './core.js';
+import {SHIP,MAP,film} from './timing.js';import {renderTruck,truckAt} from './truck.js';import {paid,filed,told,paidSpark,filedSpark,toldSpark,toldWindow,setClear,WIN} from './panels.js';
 const grow=(g,x,w,a=HOT)=>ramp(g,a,x,0,x+w,0);const DAY=['#8A35F0','#F0307A','#FF5A36'];let still;const hotStill=()=>still||(still=mesh('hot',8.5));
 const fill=(g,c)=>{g.fillStyle=c;g.fillRect(0,0,W,H)};
 const cam=(g,x,y,s)=>{g.translate(W/2,H/2);g.scale(s,s);g.translate(-x,-y)};
@@ -127,16 +127,12 @@ export function rules(g,t){
 // 7 ---- everything that used to take days
 const PX=2010,PY=1170;const at=(i,j)=>[i*PX,j*PY];
 const STOP=[[14.0,0,0],[14.5,1,0],[15.0,2,0],[15.5,2,1]];
-const CUE=[19,20,21,SHIP];const word=(g,s,t,t0,c,kc)=>{g.save();g.beginPath();g.rect(-200,640,W+400,400);g.clip();rise(g,s,92+PAR.x,965,sans(330,600),c==='ink'?ramp(g,['#0B0E2E','#1E2FB0','#7A35E0'],92,700,1500,965):c==='lite'?ramp(g,ICE,92,700,1100,965):c,-15,t,t0-.1,360,.022,.42);g.restore()};
+export const CUE=[19,20.5,22.5,SHIP];const word=(g,s,t,t0,c,kc)=>{g.save();g.beginPath();g.rect(-200,640,W+400,400);g.clip();rise(g,s,92+PAR.x,965,sans(330,600),c==='ink'?ramp(g,['#0B0E2E','#1E2FB0','#7A35E0'],92,700,1500,965):c==='lite'?ramp(g,ICE,92,700,1100,965):c,-15,t,t0-.1,360,.022,.42);g.restore()};
 const PAR={x:0};const person=(g,x,y,s,c,l)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,s,0,7);g.fill();txt(g,l,x,y+2,sans(s*.72,600),C.ink,'center',0,'middle')};
 const P={
- '-1,0'(g){rules(g,Math.min(film(clock.T),13.88))},
- '0,0'(g,t){paint(g,'dawn');const u=io(seg(t,14.04,14.32)),y=330;const ac=(x,a,b,v)=>{g.fillStyle=C.white;g.save();g.shadowColor='rgba(38,36,130,.18)';g.shadowBlur=50;g.shadowOffsetY=20;rr(g,x,y-150,620,300,36);g.fill();g.restore();txt(g,a,x+44,y-76,sans(32,600),C.ink);txt(g,b,x+44,y-36,mono(22),C.grey);txt(g,v,x+44,y+88,sans(84,600),C.ink,'left',-3)};
-   ac(110,'Your account','**** 4410',money(hold('a',lerp(50000,35600,u))));ac(1190,'Kestrel Supplies','**** 0927',money(hold('b',14400*u)));g.strokeStyle=C.line;g.lineWidth=6;g.setLineDash([2,18]);g.lineCap='round';g.beginPath();g.moveTo(760,y);g.lineTo(1160,y);g.stroke();g.setLineDash([]);word(g,'Paid.',t,14.02,'ink');g.save();g.translate(1700,870);tick(g,0,0,130,seg(t,14.2,14.36),ramp(g,HOT,-65,40,70,-50),24);g.restore()},
- '1,0'(g,t){paint(g,'night');for(let i=5;i>=0;i--){const x=1060+i*26,y=150+i*-16;g.fillStyle=i?ramp(g,[['#6E7CFF','#B04DFF'],['#5566F0','#9A3FE8'],['#4253D8','#8035CC'],['#3242B8','#642CAA'],['#263494','#4C2488']][i-1],x,y,x+700,y+470):C.paper;rr(g,x+30,y+(i?0:0)-44,240,90,18);g.fill();rr(g,x,y,700,470,24);g.fill()}
-   const u=outE(seg(t,14.52,14.88)),dy=lerp(-620,-52,u);g.save();g.beginPath();g.rect(900,-900,1100,1100+80);g.clip();g.translate(1410,300+dy);g.rotate(lerp(-.3,-.03,u));g.fillStyle=C.white;rr(g,-240,-190,480,560,14);g.fill();txt(g,'Kestrel Supplies',-196,-120,sans(34,600),C.ink);txt(g,'$14,400',-196,-60,sans(48,600),C.ink);g.restore();g.fillStyle=ramp(g,['#FFFFFF','#E6EAFF','#FFDDE6'],1060,250,1760,620);rr(g,1060,250,700,370,24);g.fill();txt(g,'PO 2041',1108,350,sans(56,600),C.ink,'left',-1.5);txt(g,'Engineering / 2027 / January',1108,400,mono(25),C.grey);txt(g,'kept 7 years',1712,574,mono(25),C.grey,'right');word(g,'Filed.',t,14.52,'lite')},
- '2,0'(g,t){paint(g,'hot');const b=(t0,x,y,w,s,me,who,c)=>{const u=back(out3(seg(t,t0,t0+.34)),1.5);if(u<=0)return;g.save();g.translate(me?x+w:x,y+84);g.scale(u,u);g.translate(-(me?w:0),-84);g.fillStyle=me?ramp(g,[C.ink,'#26229A'],0,0,w,112):C.white;rr(g,0,0,w,112,40);g.fill();txt(g,s,44,70,sans(42,500),me?C.paper:C.ink,'left',-1);g.restore();if(!me)person(g,x-62,y+58,42,c,who)};
-   b(15.04,760,110,800,'Priya, your laptops are approved.',1);b(15.42,300,258,420,'Already?!',0,'PN','#FFC79A');b(15.78,1030,406,530,'Finance has it too.',1);word(g,'Told.',t,15.02,C.ink)},
+ '0,0'(g){paid(g,clock.T-CUE[0])},
+ '1,0'(g){filed(g,clock.T-CUE[1],q=>{const s=clock.T-CUE[1],x=PAR.x;if(s>=3)PAR.x=0;word(q,'Filed.',s,.08,'lite');PAR.x=x})},
+ '2,0'(g){told(g,clock.T-CUE[2])},
  '2,1'(g,t){const s=clock.T-SHIP,q=renderTruck(s);g.drawImage(q.img,0,0,W,H);
    const pill=(x,y,a,b,u,w)=>{if(u<=0)return;g.save();g.translate(x,y);g.scale(u,u);g.shadowColor='rgba(30,30,140,.28)';g.shadowBlur=36;g.shadowOffsetY=12;g.fillStyle=ramp(g,[C.ink,'#26229A'],-w/2,0,w/2,0);rr(g,-w/2,-84,w,84,42);g.fill();g.shadowColor='transparent';txt(g,a,b?-22:0,-30,sans(38,500),'#fff','center',-.8);if(b){g.strokeStyle='rgba(255,255,255,.25)';tick(g,w/2-50,-42,34,b,'#FF9A55',7)}g.restore()};
    const pop=(a,b)=>back(out3(seg(s,a,b)),1.4);pill(cl(q.from[0],210,W-210),Math.max(120,q.from[1]-14),'Kestrel Supplies',0,pop(2.7,3.1),370);pill(cl(q.pin[0],220,W-240),Math.max(120,q.pin[1]-10),'Arrives Thursday',seg(s,4.05,4.35),pop(2.5,2.9),430);
@@ -148,13 +144,21 @@ const P={
  '2,2'(g,t){paint(g,'night');txt(g,'Waiting on you',110,170,sans(64,600),C.paper,'left',-2);const u=io(seg(t,16.5,16.9));g.save();g.beginPath();g.rect(0,260,W,720);g.clip();txt(g,'47',W/2,860-u*760,sans(700,700),'#3A4596','center',-30);txt(g,'46',W/2,860+(1-u)*760,sans(700,700),ramp(g,['#FFFFFF','#A9B8FF','#FF6A9A','#FFB347'],0,340,0,900),'center',-30);g.restore()}
 };
 const renderTruckHead=sh=>renderTruck(sh).head;
-export function done(g,t){
+const TRUCK_IN=SHIP-CUE[2]>0?CUE[2]+WIN[1]:0;
+function trio(g,t){const T=clock.T;let p,ring=0,sk=1;
+  if(T<CUE[1]){setClear(q=>{const t0=clock.t;newFrame(18.5);clock.T=18.5;rules(q,film(18.5));newFrame(t0);clock.T=T});P['0,0'](g);p=paidSpark(T-CUE[0])}
+  else if(T<CUE[2]){PAR.x=0;P['1,0'](g);p=filedSpark(T-CUE[1])}
+  else{const s=T-CUE[2],w=toldWindow(s),sh=T-SHIP;P['2,0'](g);p=toldSpark(s);ring=1;
+    if(w){const z=w.w/W,X=w.x,Y=w.y+(w.h-H*z)/2;g.save();rr(g,w.x,w.y,w.w,w.h,w.r);g.clip();const[c,q]=canvas(W,H);PAR.x=0;P['2,1'](q,STOP[3][0]+T-CUE[3]);g.globalAlpha=sway(seg(w.u,.05,.3));g.imageSmoothingQuality='high';g.drawImage(c,X,Y,W*z,H*z);g.restore();
+      const e=truckAt(Math.max(0,sh)).box,u=glide(seg(sh,-.45,.22));p=[lerp(p[0],X+e[0]*z,u),lerp(p[1],Y+e[1]*z,u),lerp(p[2],1,u)];ring=1-sway(seg(sh,-.5,-.25));sk=1-sway(seg(sh,.08,.32))}}
+  if(ring>0){g.fillStyle=C.white;g.beginPath();g.arc(p[0],p[1],Math.max(0,44*ring*p[2]),0,7);g.fill()}if(sk*p[2]>.01)spark(g,p[0],p[1],lerp(34,28,ring)*sk*p[2],.5*(1-ring))}
+export function done(g,t){if(clock.T<TRUCK_IN){trio(g,t);return}
   fill(g,'#050717');const T=clock.T,mv=i=>seg(T,CUE[i]-.5,CUE[i]+.32);let x=lerp(-PX,0,glide(mv(0))),y=0,z=1;for(let i=1;i<4;i++){const u=glide(mv(i));x=lerp(x,STOP[i][1]*PX,u);y=lerp(y,STOP[i][2]*PY,u)}
-  const o=glide(seg(T,26.85,28.15));x=lerp(x,PX,o);y=lerp(y,PY,o);z=lerp(1,.302,o)*(1+.045*seg(t,16.6,17.7));for(let i=0;i<4;i++)z*=1-.075*Math.sin(Math.PI*mv(i))**2;
-  g.save();cam(g,x+W/2,y+H/2,z);for(const k in P){const[i,j]=k.split(',').map(Number),[X,Y]=at(i,j);if(i<0&&T>19.6)continue;if(Math.abs(X-x)*z>W*1.02+2||Math.abs(Y-y)*z>H*1.05+2)continue;g.save();PAR.x=(X-x)*.16*(1-o);g.translate(X,Y);rr(g,0,0,W,H,lerp(lerp(0,46,cl((1-z)*14)),70,cl(o*3)));g.clip();const own=STOP.find(q=>q[1]===i&&q[2]===j);P[k](g,own?own[0]+clock.T-CUE[STOP.indexOf(own)]:t);g.restore()}
+  const o=glide(seg(T,28.85,30.15));x=lerp(x,PX,o);y=lerp(y,PY,o);z=lerp(1,.302,o)*(1+.045*seg(t,16.6,17.7));for(let i=0;i<4;i++)z*=1-.075*Math.sin(Math.PI*mv(i))**2;
+  g.save();cam(g,x+W/2,y+H/2,z);for(const k in P){const[i,j]=k.split(',').map(Number),[X,Y]=at(i,j);if(Math.abs(X-x)*z>W*1.02+2||Math.abs(Y-y)*z>H*1.05+2)continue;g.save();PAR.x=(X-x)*.16*(1-o);g.translate(X,Y);rr(g,0,0,W,H,lerp(lerp(0,46,cl((1-z)*14)),70,cl(o*3)));g.clip();const own=STOP.find(q=>q[1]===i&&q[2]===j);P[k](g,own?own[0]+clock.T-CUE[STOP.indexOf(own)]:t);g.restore()}
   // the spark is the payment, the seal, the ping and the parcel
-  const K=[[13.9,760,330],[14.04,760,330],[14.3,1160,330],[14.38,1160,330],[14.58,PX+1690,330],[14.84,PX+1690,330],[15.06,2*PX+1560,112],[15.38,2*PX+1560,112]];let s,sk=1;if(t<15.38){let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const u=io(seg(t,K[i][0],K[i+1][0]));s=[lerp(K[i][1],K[i+1][1],u),lerp(K[i][2],K[i+1][2],u)]}else{const sh=clock.T-SHIP,u=io(seg(t,15.38,15.66)),q=sh<4.05?(sh<.6?truckAt(Math.max(0,sh)).box:[0,0]):renderTruckHead(sh);s=[lerp(2*PX+1560,2*PX+q[0],u),lerp(112,PY+q[1],u)];sk=sh<4.05?1-seg(sh,.16,.34):back(out3(seg(sh,4.05,4.5)),1.5)*1.25}
-  const onOr=Math.abs(s[0]-2*PX-1560)<330&&s[1]<200;if(onOr){g.fillStyle=C.white;g.beginPath();g.arc(s[0],s[1],44,0,7);g.fill()}if(sk>0)spark(g,s[0],s[1],(onOr?28:34)*sk,onOr?0:.5);g.restore();
+  // the spark comes back as the pin at the end of the road
+  const sh=T-SHIP;if(sh>4.05){const e=renderTruckHead(sh);spark(g,2*PX+e[0],PY+e[1],34*back(out3(seg(sh,4.05,4.5)),1.5)*1.25,.5)}g.restore();
 }
 export const timer=t=>hold('t',(.3*(t<=2.5?0:t>=18.96?1:t<8.5?lerp(0,.3,seg(t,3.2,8.5)):lerp(.3,1,seg(t,8.5,18.96)))).toFixed(3));
 // 8 ---- the button comes back up

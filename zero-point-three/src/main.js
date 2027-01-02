@@ -30,10 +30,10 @@ function draw(t){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
   timerUI(g,t);
 }
 const is3D=t=>(t>=2.5&&t<4.86)||(t>=8.5&&t<11.4)||(t>=17.5&&t<18.96);
-const whip=t=>[19,20,21,22.5].some(a=>clock.T>a-.35&&clock.T<a+.2)||(clock.T>27.1&&clock.T<27.9);
+const whip=t=>[[20.1,20.95],[22.15,22.95],[23.95,24.85],[29.1,29.9]].some(([a,b])=>clock.T>a&&clock.T<b);
 const fast=t=>(t>=4.9&&t<8.5)||(t>14.3&&t<15.7)||(t>15.95&&t<16.8)||(t>19.7&&t<22.3)||(t>1.45&&t<1.8)||(t>22.3&&t<24.82);
 const HX=Array.from({length:W},(_,x)=>mixAt(HOT,x/W));const acc=new Float32Array(W*H*4);
-window.frame=(f,q=1,raw=0)=>{const T0=f/FPS,t=film(T0),n=q?(is3D(t)?(t>4.2&&t<5?12:t<2.9||(t>9.3&&t<10)||t>10.7&&t<11?4:7):t>19.9&&t<21?24:whip(t)?28:t>15.63&&t<15.95?5:fast(t)?12:6):1;acc.fill(0);newFrame(T0);
+window.frame=(f,q=1,raw=0)=>{const T0=f/FPS,t=film(T0),n=q?(is3D(t)?(t>4.2&&t<5?12:t<2.9||(t>9.3&&t<10)||t>10.7&&t<11?4:7):t>19.9&&t<21?24:whip(t)?28:clock.T>24.7&&clock.T<28.9?5:clock.T>18.4&&clock.T<24.7?10:fast(t)?12:6):1;acc.fill(0);newFrame(T0);
   // 180 degree shutter that never crosses a cut made on the frame boundary
   for(let k=0;k<n;k++){clock.T=Math.min(T0+k/n*.5/FPS,DUR);draw(film(clock.T));const d=g.getImageData(0,0,W,H).data;if(n>1)for(let i=0;i<d.length;i++)acc[i]+=d[i];else acc.set(d)}
   const im=g.createImageData(W,H),d=im.data,nz=noise[(f>>1)%noise.length],sm=(a,b)=>{const u=seg(t,a,b);return u*u*(3-2*u)},dk=Math.max(sm(2.6,3.1)*(1-sm(8.0,8.45)),sm(8.55,9.1)*(1-sm(13.25,13.75)),sm(24.7,25.1)),vg=lerp(.07,.3,dk),gn=lerp(1,1.25,dk);
