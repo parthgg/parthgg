@@ -1,7 +1,7 @@
 // The two real 3D scenes: the exploded card (into and out of the "o") and the budget city.
 import * as T from 'three';
 import opentype from 'opentype.js';
-import {W,H,C,cl,lerp,seg,outE,out3,in3,io,io5,rng,canvas,sans,mono,txt,rr,CARD,CAM,NUM,fragAt,cardBase,cardText,cardAmount,money,ramp,rgb,mixAt,mesh,paint,hold,clock,HOT,BTN} from './core.js';
+import {W,H,C,cl,lerp,seg,outE,out3,in3,io,io5,glide,sway,dive,rng,canvas,sans,mono,txt,rr,CARD,CAM,NUM,fragAt,cardBase,cardText,cardAmount,money,ramp,rgb,mixAt,mesh,paint,hold,clock,HOT,BTN} from './core.js';
 import {initTruck} from './truck.js';
 let R,env;const FOV=30,TAN=Math.tan(FOV/2*Math.PI/180),D0=5.4/TAN;
 export const A={},B={};
@@ -59,9 +59,9 @@ export const grid=g=>{paint(g,'dawn');g.strokeStyle='rgba(40,48,160,.055)';g.lin
 export function renderCard(t,portal){
   const back=t>12,b=CARD.btn;let ex,az,el,dist,foc,px,py,rip,inv=0;const oz=[];
   if(!back){const u=io(seg(t,2.52,3.4)),v=seg(t,3.35,4.86),w=io(cl(v*1.25));ex=outE(seg(t,2.52,3.5));
-    az=lerp(-.56*u-.05*seg(t,2.5,4),0,w);el=lerp(.24*u,0,w);const d1=lerp(D0/CAM.s,12.6,u);dist=d1*Math.pow(.07/d1,Math.pow(v,1.35));foc=lerp(u*.5,1,io(seg(t,3.0,3.9)));rip=outE(seg(t,2.5,3.35))*2.3+seg(t,2.5,2.56)*.05;
+    az=lerp(-.56*u-.05*seg(t,2.5,4),0,w);el=lerp(.24*u,0,w);const d1=lerp(D0/CAM.s,12.6,u);dist=d1*Math.pow(.07/d1,Math.pow(v,1.35));foc=lerp(u*.5,1,io(seg(t,3.0,3.9)));rip=glide(seg(t,2.46,3.5))*2.35;
   }else{const v=seg(t,17.5,18.96),e=1-Math.pow(1-v,2.1);ex=1-io(seg(t,18.15,18.93));const d1=D0/CAM.s;dist=.07*Math.pow(d1/.07,e);az=.62*Math.sin(Math.PI*seg(t,17.9,18.96))*1;el=.26*Math.sin(Math.PI*seg(t,17.9,18.96));foc=1-io(seg(t,18.0,18.95));rip=2.4}
-  const press=back?1:outE(seg(t,2.5,2.56));
+  const press=back?1:glide(seg(t,2.46,2.62));
   A.base.position.z=-.85*ex;A.text.position.z=.012-.75*ex;A.amt.position.z=.03+.95*ex;A.chip.position.set(1.66,.3,.02+.93*ex);A.chip.material.opacity=ex;A.p1.position.z=.35*ex;A.p2.position.z=1.7*ex;A.p1.material.opacity=.05*ex;A.p2.visible=false;
   // type flips from ink to paper once its card falls away behind it
   A.text.visible=A.amt.visible=true;
@@ -102,16 +102,16 @@ const M=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),S=new T.Vector3()
 export function renderCity(t){
   const dt=t-HIT,y0=12,fall=seg(t,HIT-.42,HIT),by=dt>=0?BH/2+.0:lerp(y0+Math.sin((t-8.5)*1.2)*.3*seg(t,8.7,9.3),BH/2,fall*fall*fall);
   B.k.position.set(0,by,B.zc);B.k.rotation.set(0,0,0);
-  B.cells.forEach((c,i)=>{let y=0,g=0;const arr=dt-c.d/17;if(dt>0&&arr>0){const e=Math.exp(-arr*5.5);y=Math.sin(arr*15)*e*(c.plot?.14:.75);g=Math.exp(-arr*6)*1.1}
+  B.cells.forEach((c,i)=>{let y=0,g=0;const arr=dt-c.d/17;if(dt>0&&arr>0){const e=Math.exp(-arr*5.5);y=Math.sin(arr*15)*e*(c.plot?.14:.75);g=Math.exp(-arr*6)*1.25*(1-Math.exp(-arr*22))}
     const rise=outE(seg(t,8.55+c.d*.018,9.5+c.d*.018));const h=Math.max(.02,c.h*rise+(c.street?0:y));M.compose(V.set(c.x,h/2,c.z),Q.identity(),S.set(1,h,1));B.m.setMatrixAt(i,M);
     const px=cl(c.x/P/10+.5),pz=cl((c.z/P+5)/7);if(c.plot)col.setRGB(...mixAt(['#CFE0FF','#DCD2FF','#FFC9DA'],px*.6+pz*.4).map(v=>v/255),T.SRGBColorSpace).multiplyScalar(1.3);else col.setRGB(...mixAt(['#2B49D8','#4A35D0','#8A32C8'],cl(c.x/P/34+.5+(c.r-.5)*.3)).map(v=>v/255),T.SRGBColorSpace).multiplyScalar(.42+c.r*.55);col.lerp(c3.setRGB(...mixAt(HOT,cl(c.d/20)).map(v=>v/255),T.SRGBColorSpace),cl(g));B.m.setColorAt(i,col)});B.m.instanceMatrix.needsUpdate=B.m.instanceColor.needsUpdate=true;
   B.out.material.opacity=(dt<0?seg(t,9.2,9.5)*(.55+.45*Math.cos((t-9)*Math.PI*4)):0);
-  B.pl.position.set(0,by+(dt>0?2.6:-2),B.zc+2.4);B.pl.intensity=dt>0?60+260*Math.exp(-dt*5):70*seg(t,8.7,9.4);
+  B.pl.position.set(0,by+lerp(-2,2.6,glide(seg(dt,0,.16))),B.zc+2.4);B.pl.intensity=dt>0?60+10*Math.exp(-dt*20)+300*Math.exp(-dt*5)*(1-Math.exp(-dt*22)):70*seg(t,8.7,9.4);
   B.db.forEach((d,i)=>{const k=dt>0?dt:0;const r=2+d.v*k,y=.3+d.u*k-13*k*k;M.compose(V.set(Math.cos(d.a)*r,Math.max(y,-2),B.zc+Math.sin(d.a)*r*.8),Q.setFromEuler(EU.set(d.r*k*3,d.r*k*2,0)),S.setScalar(dt>0&&y>-.1?d.s:.0001));B.dm.setMatrixAt(i,M)});B.dm.instanceMatrix.needsUpdate=true;
   // camera: starts flat on the block's face, pulls back, follows the drop, tilts up
-  const u=io(seg(t,8.5,9.55)),f=io(seg(t,9.75,10.42)),up=in3(seg(t,10.95,11.4));
+  const u=io(seg(t,8.5,9.55)),f=io(seg(t,9.75,10.42)),up=glide(seg(t,10.8,11.5));
   const az=.62*u-.30*f+.05*(t-8.5),el=.46*u+.02*f,d0=.94/TAN+0.0,dist=lerp(lerp(d0,31,u),16.5-.5*Math.max(0,dt),f);
-  let ty=lerp(lerp(by,6.0,u),1.5,f)+up*26,tz=lerp(B.zc+B.bd/2,B.zc,u),tx=0;const sh=dt>0?Math.exp(-dt*9)*.32:0;tx+=Math.sin(t*95)*sh;ty+=Math.cos(t*81)*sh;
+  let ty=lerp(lerp(by,6.0,u),1.5,f)+up*26,tz=lerp(B.zc+B.bd/2,B.zc,u),tx=0;const sh=dt>0?Math.exp(-dt*7)*.10*(1-Math.exp(-dt*60)):0;tx+=Math.sin(dt*46)*sh;ty+=Math.sin(dt*38)*sh;
   B.c.position.set(tx+Math.sin(az)*Math.cos(el)*dist,lerp(lerp(by,6.0,u),1.5,f)+Math.sin(el)*dist+up*2,tz+Math.cos(az)*Math.cos(el)*dist);B.c.setViewOffset(W,H,-(190*u+90*f)*(1-up),0,W,H);B.c.up.set(0,1,0);B.c.lookAt(tx,ty,tz);
   if(B.at!==clock.t){B.at=clock.t;B.bgT.image=mesh('night',clock.t);B.bgT.needsUpdate=true;B.s.background=B.bgT;B.s.backgroundIntensity=1}R.render(B.s,B.c);const v=new T.Vector3(0,by+BH/2+.5,B.zc).project(B.c);B.top=[(v.x+1)*W/2,(1-v.y)*H/2];return R.domElement;
 }

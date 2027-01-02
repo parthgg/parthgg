@@ -4,10 +4,12 @@ export const C={paper:'#F5F3FC',ink:'#0B0E2E',or:'#FF5660',white:'#FFFFFF',grey:
 export const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 export const lerp=(a,b,u)=>a+(b-a)*u;
 export const seg=(t,a,b)=>cl((t-a)/(b-a));
-export const outE=u=>u>=1?1:1-Math.pow(2,-10*u);
-export const out3=u=>1-Math.pow(1-u,3);
+// cubic-bezier timing, as in any motion tool. No move in the film starts or stops at speed.
+const bz=(a,b,c,d)=>{const N=400,t=new Float64Array(N+1);let j=0;const X=s=>3*(1-s)*(1-s)*s*a+3*(1-s)*s*s*c+s**3,Y=s=>3*(1-s)*(1-s)*s*b+3*(1-s)*s*s*d+s**3;for(let i=0;i<=N;i++){const x=i/N;let lo=0,hi=1;for(let k=0;k<30;k++){const m=(lo+hi)/2;X(m)<x?lo=m:hi=m}t[i]=Y((lo+hi)/2)}return u=>{if(u<=0)return 0;if(u>=1)return 1;const v=u*N,i=Math.floor(v);return t[i]+(t[i+1]-t[i])*(v-i)}};
+export const outE=bz(.26,0,.1,1),glide=bz(.45,0,.3,1),sway=bz(.42,0,.5,1),dive=bz(.6,0,.24,1);
+export const out3=bz(.28,0,.36,1);
 export const in3=u=>u*u*u;
-export const io=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+export const io=bz(.5,0,.28,1);
 export const io5=u=>u<.5?16*u**5:1-Math.pow(-2*u+2,5)/2;
 export const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 export const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
@@ -82,6 +84,6 @@ export function initNum(){const[c,g]=canvas(NUM.w,NUM.h);txt(g,'47',NUM.w/2,NUM.
   for(let y=0;y<NUM.h/s;y++)for(let x=0;x<NUM.w/s;x++){let n=0;for(let j=5;j<s;j+=10)for(let i=5;i<s;i+=10)if(d[((y*s+j)*NUM.w+x*s+i)*4+3]>128)n++;if(n<6)continue;
     const px=(x+.5)*s-NUM.w/2,py=(y+.5)*s-NUM.h/2,a=Math.atan2(py,px*.8)+(r()-.5)*.7,R=1+r()*.55;
     NUM.fr.push({x:x*s,y:y*s,px,py,tx:Math.cos(a)*760*R,ty:Math.sin(a)*470*R,rot:(r()-.5)*5,z:r()*2-1.35,g:r()})}}
-export const fragAt=(f,t)=>{const u=t<NUM.t0?0:1-Math.exp(-(t-NUM.t0)*4.6);return[lerp(f.px,f.tx,u),lerp(f.py,f.ty,u)-20,f.rot*u]};
+export const fragAt=(f,t)=>{const q=Math.max(0,t-NUM.t0),u=(1-Math.exp(-q*4.6))*(1-Math.exp(-q*q*160));return[lerp(f.px,f.tx,u),lerp(f.py,f.ty,u)-20,f.rot*u]};
 // camera used by the 2D card shots; the 3D shots start and end on exactly this framing
 export const CAM={s:1.15,x:40,y:30};
