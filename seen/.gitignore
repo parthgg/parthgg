@@ -1,0 +1,7 @@
+node_modules/
+build/
+audio/sfx/
+audio/vo/
+audio/*.wav
+audio/*.mp3
+*.npy
