@@ -3,3 +3,4 @@ build/
 audio/sfx/
 audio/vo/
 audio/*.wav
+audio/*.mp3
