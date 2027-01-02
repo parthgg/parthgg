@@ -1,0 +1,177 @@
+// Flat scenes. Each draws one full 1920x1080 frame for time t (seconds in the film).
+import {W,H,C,cl,lerp,seg,outE,out3,in3,io,io5,rng,canvas,sans,mono,serif,rr,money,hold,txt,width,spark,head,CARD,CAM,REQ,NUM,fragAt,fullCard,doneCard,cursor,tick,cardBase} from './core.js';
+const fill=(g,c)=>{g.fillStyle=c;g.fillRect(0,0,W,H)};
+const cam=(g,x,y,s)=>{g.translate(W/2,H/2);g.scale(s,s);g.translate(-x,-y)};
+const bez=(a,b,c,d,u)=>{const v=1-u;return[0,1].map(i=>v*v*v*a[i]+3*v*v*u*b[i]+3*v*u*u*c[i]+u*u*u*d[i])};
+const lod=[];// pre-drawn cards: [open, done] x people x size
+export function initFlat(){for(const q of[1,.5,.22,.11]){const set=[];for(let d=0;d<2;d++)for(let i=0;i<REQ.length;i++){const[c,g]=canvas(Math.ceil(900*q),Math.ceil(640*q));g.scale(q,q);g.translate(450,300);if(d){doneCard(g,i)}else fullCard(g,i,.6);set.push(c)}lod.push({q,set})}}
+const mini=(g,i,done,s)=>{const L=lod.find((l,k)=>k===lod.length-1||lod[k+1].q<s*1.05);g.drawImage(L.set[(done?REQ.length:0)+i%REQ.length],-450,-300,900,640)};
+function paperGrid(g,a=1){fill(g,C.paper);g.strokeStyle=`rgba(14,15,18,${.045*a})`;g.lineWidth=1.5;g.beginPath();for(let x=0;x<=W;x+=96){g.moveTo(x,0);g.lineTo(x,H)}for(let y=12;y<=H;y+=96){g.moveTo(0,y);g.lineTo(W,y)}g.stroke()}
+export function frags(g,t,drop=0){for(const f of NUM.fr){const[x,y,r]=fragAt(f,t);const d=drop,vx=(x>0?1:-1)*(300+f.g*700),yy=y-d*(260+f.g*500)+d*d*3800;if(yy>900)continue;g.save();g.translate(x+vx*d,yy);g.rotate(r+d*(f.g-.5)*9);const c=NUM.c;g.drawImage(NUM.cv,f.x,f.y,c,c,-c/2,-c/2,c+.6,c+.6);g.restore()}}
+// 1 ---- the queue
+const fly=(()=>{const r=rng(11);return Array.from({length:46},(_,i)=>{const a=i*2.399+r()*.5;return{i,t0:-.55+i*.047,x:Math.cos(a)*(620+r()*520),y:Math.sin(a)*(330+r()*330),rot:(r()-.5)*.5,v:1+r()*.35}}).map(f=>Math.abs(f.x)<640&&f.y>0?{...f,y:-f.y}:f)})();
+export function queue(g,t){
+  paperGrid(g);const s=lerp(1,CAM.s,io(seg(t,1.75,2.5)));g.save();cam(g,CAM.x*seg(s,1,CAM.s),CAM.y*seg(s,1,CAM.s),s);
+  const shot=NUM.t0,cards=(front)=>{for(const f of[...fly].sort((a,b)=>b.t0-a.t0)){const z=5.2-(t-f.t0)*5.6*f.v;if(z<.16||z>5.2)continue;if((z<1.25)!==front)continue;const k=1/z;g.save();g.globalAlpha=seg(z,5.2,4.2)*seg(z,.16,.3);g.translate(f.x*k,f.y*k);g.rotate(f.rot*(1+.3*k));const q=.34*k;g.scale(q,q);mini(g,f.i+1,0,q);g.restore()}};
+  cards(false);
+  const n=hold('n',Math.round(lerp(4,47,out3(seg(t,-.1,1.1))))),beat=Math.exp(-((t*14)%1)*3)*.018*(1-seg(t,1,1.2)),bs=lerp(.94,1.02,seg(t,0,shot))+beat-.07*seg(t,1.36,1.5);
+  const bx=560,by=-330;let sp=[bx,by],sr=46;
+  if(t<shot){g.save();g.scale(bs,bs);txt(g,String(n),0,270-20,sans(780,700),C.ink,'center',-40);g.restore();
+    const pop=1+.35*Math.exp(-((t*14)%1)*4)*(1-seg(t,1,1.2));sr=46*pop;const w=width(g,String(n),sans(780,700),-40);sp=[w/2*bs+54,by*bs+6];}
+  else frags(g,t);
+  // the unread badge drops and opens into the Approve button
+  const u=seg(t,shot,1.92),c0=outE(seg(t,1.62,2.1)),b=CARD.btn;
+  if(t>1.6){g.save();g.translate(0,(1-c0)*620);g.scale(lerp(.8,1,c0),lerp(.8,1,c0));cardBase(g,1);g.restore();g.save();g.translate(0,(1-c0)*620);g.globalAlpha=seg(c0,.4,.9);fullCardNoBtn(g);g.restore()}
+  if(u>0){const p=bez([580,-320],[700,-560],[330,-420],[b.x,b.y],io(u)*1);const o=outE(seg(t,1.88,2.2));if(o<=0){sp=p;sr=lerp(46,34,u)}else{const ww=lerp(68,b.w,o),hh=lerp(68,b.h,o);g.fillStyle=C.or;rr(g,b.x-ww/2,b.y-hh/2,ww,hh,lerp(34,b.r,o));g.fill();g.save();rr(g,b.x-ww/2,b.y-hh/2,ww,hh,30);g.clip();g.globalAlpha=seg(o,.5,.95);txt(g,'Approve',b.x,b.y+15,sans(CARD.label,600),C.white,'center');g.restore();sp=null}}
+  if(sp)spark(g,sp[0],sp[1],sr,t<shot?.35:.8);
+  cards(true);
+  const cu=io(seg(t,1.9,2.42));if(t>1.9){const p=bez([1060,760],[800,420],[420,420],[b.x+132,b.y+8],cu);cursor(g,p[0],p[1],1.15-.1*seg(t,2.44,2.5))}
+  g.restore();
+  head(g,[{t:'approvals',at:.12},{t:'waiting',at:.3},{t:'on',at:1.06},{t:'you.',k:1,at:1.16}],W/2,1000,76,C.ink,t,'center',1.5);
+}
+import {cardText,cardAmount} from './core.js';
+function fullCardNoBtn(g){cardText(g,0);cardAmount(g,0)}
+// 3 ---- inside the o: a tunnel made of the invoice itself
+const tun=(()=>{const r=rng(3),s=['KESTREL SUPPLIES','12 x LAPTOP 14-INCH','$12,960.00','SETUP AND IMAGING','$960.00','DELIVERY','$480.00','PO 2041','TOTAL $14,400.00','NET 30','ENGINEERING','COST CENTRE 114','PRIYA NAIR','APPROVER: YOU'];return Array.from({length:170},(_,i)=>({s:s[i%s.length],a:i*2.39996+r()*.2,z:r()*9,o:r()<.13,r:.72+r()*.5}))})();
+export function tunnel(g,t){
+  fill(g,C.ink);const p=seg(t,3.2,5.05),tr=p*p*11+(t-3)*1.3;g.save();g.translate(W/2,H/2);g.rotate((t-3.2)*.16);
+  for(const q of tun){let z=((q.z-tr)%9+9)%9+.12;const k=1/z,R=430*q.r*k;if(R>1900)continue;const a=seg(z,9,6)*seg(z,.12,.5);g.save();g.rotate(q.a);g.globalAlpha=a*(q.o?1:.62);txt(g,q.s,R,0,mono(34*k,500),q.o?C.or:C.paper,'left',0,'middle');g.restore()}
+  for(let i=0;i<7;i++){const z=((i*1.3-tr)%9.1+9.1)%9.1+.15,k=1/z;g.strokeStyle=C.or;g.globalAlpha=seg(z,9,5)*.55*seg(z,.15,.6);g.lineWidth=5*k;g.beginPath();g.ellipse(0,0,330*k,390*k,0,0,7);g.stroke()}
+  g.restore();const e=seg(t,3.2,4.9);spark(g,W/2+Math.sin(t*5)*26*(1-e),H/2+Math.cos(t*4)*20*(1-e),lerp(7,20,e)+2*Math.sin(t*30),1.3);
+}
+// 4 ---- read every line
+const ROW=[[130,200,'Kestrel Supplies',52,600,620,'VENDOR','Kestrel Supplies'],[130,388,'Purchase order 2041',34,500,520,'ORDER','PO 2041'],[130,640,'12 x Laptop, 14-inch',36,500,940,'ITEMS','$12,960'],[130,736,'Setup and imaging',36,500,940,'SETUP','$960'],[130,832,'Delivery',36,500,940,'DELIVERY','$480'],[130,1010,'Total',52,600,940,'TOTAL','$14,400']];
+const RA=[,,'$12,960','$960','$480','$14,400'];const T0=5.12,TS=.37;
+const SCR='ABCDEFGHKLMNPRSTUVXYZ0123456789#%&/';
+const scr=(s,t,seed)=>[...s].map((c,i)=>c===' '?c:SCR[(i*7+seed*13+hold('s',Math.floor(t*22))*(i%5+1))%SCR.length]).join('');
+export function read(g,t){
+  fill(g,C.ink);const q=g.createRadialGradient(1300,500,100,1300,500,1100);q.addColorStop(0,'#1d1a1a');q.addColorStop(1,'rgba(14,15,18,0)');g.fillStyle=q;g.fillRect(0,0,W,H);
+  const rowT=i=>T0+i*TS,k=cl((t-T0)/TS,0,5.999),ri=Math.floor(k),ru=io(cl((k-ri)*1.18));
+  const yOf=i=>ROW[i][1],cy=lerp(yOf(ri),yOf(Math.min(5,ri+1)),io(seg(k-ri,.72,1)));
+  const out=io(seg(t,7.42,7.72)),z=lerp(lerp(.2,1.22,outE(seg(t,4.84,5.45))),.84,out*0);
+  const big=io5(seg(t,7.72,8.46));
+  g.save();const px=1405,py=540;g.translate(px,py);g.transform(1,.035*(1-seg(t,4.9,7.6)),-.06*(1-seg(t,4.9,7.6)),1,0,0);g.scale(z,z);g.translate(-545,-lerp(620,cy+40,outE(seg(t,4.9,5.5))));
+  g.globalAlpha=1-seg(t,7.72,7.98);
+  // page
+  g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=90;g.fillStyle=C.paper;rr(g,0,0,1070,1240,18);g.fill();g.restore();
+  txt(g,'INVOICE',940,196,mono(26),C.grey,'right');txt(g,'No. 88-1407',940,232,mono(22),C.grey,'right');txt(g,'Bill to  Engineering, Priya Nair',130,270,sans(26,500),C.grey);txt(g,'Net 30 days',940,388,mono(26),C.grey,'right');
+  g.fillStyle=C.ink;g.fillRect(130,470,810,3);txt(g,'DESCRIPTION',130,540,mono(21),C.grey);txt(g,'AMOUNT',940,540,mono(21),C.grey,'right');g.fillStyle=C.line;for(const y of[570,676,772,868])g.fillRect(130,y,810,2);g.fillStyle=C.ink;g.fillRect(130,922,810,3);
+  for(let i=0;i<7;i++){g.fillStyle='#d9d3c6';g.fillRect(130,1090+i*18,[520,470,560,300,0,0,0][i],8)}
+  ROW.forEach((r,i)=>{const[x,y,s,fs,fw,xe]=r,u=i<ri?1:i===ri&&t>T0?ru:0,X=lerp(x-22,xe+22,u);const f=sans(fs,fw);
+    if(u>0){g.fillStyle=`rgba(255,90,31,${i===5?.0:.16})`;rr(g,x-22,y-fs*1.02,X-x+22,fs*1.5,10);g.fill();if(i===5){g.fillStyle=C.or;rr(g,x-22,y-fs*1.08,X-x+22,fs*1.6,12);g.fill()}}
+    const dr=(str,al,ax)=>{g.save();g.beginPath();g.rect(0,y-fs*1.3,X,fs*2);g.clip();txt(g,str,ax,y,f,C.ink,al,-.5);g.restore();g.save();g.beginPath();g.rect(X,y-fs*1.3,1100,fs*2);g.clip();txt(g,scr(str,t,i),ax,y,mono(fs*.86,500),'#a9a396',al,-.5);g.restore()};
+    dr(s,'left',x);if(RA[i])dr(RA[i],'right',940);
+    if(i===ri&&t>T0&&u<1){const b=g.createLinearGradient(X-130,0,X,0);b.addColorStop(0,'rgba(255,90,31,0)');b.addColorStop(1,'rgba(255,90,31,.55)');g.fillStyle=b;g.fillRect(X-130,y-fs*1.1,130,fs*1.55)}});
+  if(t<7.7){const r=ROW[ri],nx=ROW[Math.min(5,ri+1)],b=io(seg(k-ri,.85,1)),sx=lerp(lerp(r[0]-22,r[5]+22,ru),nx[0]-22,ri<5?b:0),sy=lerp(r[1],nx[1],ri<5?b:0)-r[3]*.3,ent=outE(seg(t,4.88,T0));g.globalAlpha=1;spark(g,lerp(545,sx,ent),lerp(620,sy,ent),17,1.2)}
+  g.restore();
+  // facts leave the page as data
+  g.save();ROW.forEach((r,i)=>{const at=rowT(i)+TS*.8,u=outE(seg(t,at,at+.4)),o=in3(seg(t,7.66+i*.02,7.9+i*.02));if(u<=0||o>=1)return;const y=548+i*74,x=110-(1-u)*-420-o*900;g.globalAlpha=u;txt(g,r[6],x,y,mono(22),'#8d897f');txt(g,r[7],x+168,y,sans(34,600),C.paper,'left',-.6);g.fillStyle=C.ink3;g.fillRect(x,y+24,520*u,2);tick(g,x+500,y-10,26,seg(t,at+.1,at+.3),C.or,5)});g.restore();
+  head(g,[{t:'It’s',at:5.72},{t:'been',at:5.82}],104,250,118,C.paper,t,'left',6.7);head(g,[{t:'read.',k:1,at:5.98}],104,388,150,C.paper,t,'left',6.7);
+  head(g,[{t:'Every',at:6.82},{t:'line.',k:1,at:6.95}],104,320,118,C.paper,t,'left',7.55);
+  // the total lifts off and becomes the block
+  if(t>7.5){const l=outE(seg(t,7.5,7.72)),rowY=540+(1010-(cy+40))*z,rx=lerp(px,W/2,big),ry=lerp(rowY-14,H/2,big),w=lerp(854*z,2100,big),h=lerp(83*z,1240,big)*(1+.12*l*(1-big));g.save();g.translate(rx,ry);g.fillStyle=C.or;rr(g,-w/2,-h/2,w,h,lerp(14,0,big));g.fill();const fs=lerp(52*z,436,big);
+    if(big<.35){g.globalAlpha=1-seg(big,.05,.3);txt(g,'Total',lerp(-405*z,-700,big),fs*.34,sans(52*z,600),C.ink)}g.globalAlpha=1;const tw=width(g,'$14,400',sans(fs,600),-fs*.04);txt(g,'$14,400',lerp(405*z-tw/2,0,io(seg(big,0,.7))),10*big,sans(fs,600),C.ink,'center',-fs*.04,'middle');g.restore()}
+}
+// 5 ---- type over the city
+export function cityType(g,t,hit,top){
+  const s=g.createLinearGradient(0,0,W*.62,0);s.addColorStop(0,`rgba(14,15,18,${.72*seg(t,8.9,9.3)})`);s.addColorStop(1,'rgba(14,15,18,0)');g.fillStyle=s;g.fillRect(0,0,W,H);
+  const swap=t>=hit+.066;if(!swap)head(g,[{t:'Is',at:8.98},{t:'there',at:9.08}],104,220,128,C.paper,t,'left');if(!swap)head(g,[{t:'budget?',k:1,at:9.3}],104,362,156,C.paper,t,'left');
+  if(swap)head(g,[{t:'It',at:hit-.1},{t:'fits.',k:1,at:hit-.04}],104,300,210,C.paper,t,'left',11.02);
+  const u=seg(t,9.0,9.3)*(1-seg(t,11.0,11.15));if(u>0){g.save();g.globalAlpha=u;const v=lerp(50000,35600,outE(seg(t,hit,hit+.5)));txt(g,'IT EQUIPMENT, Q1',108,452,mono(23),'#9a968c');txt(g,money(hold('v',v))+(t>hit?' left':''),104,520,sans(58,600),C.paper,'left',-1.5);g.fillStyle=C.ink3;rr(g,108,552,520,10,5);g.fill();g.fillStyle=C.paper;rr(g,108,552,520*v/50000,10,5);g.fill();if(t>hit){g.fillStyle=C.or;rr(g,108+520*v/50000+4,552,520*(1-v/50000)-4,10,5);g.fill()}g.restore()}
+  if(t>10.9&&top){const a=seg(t,10.92,11.4),p=io(a);spark(g,lerp(top[0]>0&&top[0]<W?top[0]:W/2,W/2,cl(p*1.3)),lerp(cl(top[1],300,1000),H/2,p),lerp(6,30,out3(a)),1.4)}
+}
+// 6 ---- 24 checks
+const CK=['Vendor is approved','Bank details match','No duplicate invoice','Order exists','Quantity matches','Price matches quote','Tax is correct','Total adds up','Right currency','Within budget','Right cost centre','Under your limit','Contract is active','Requester verified','No conflict found','Delivery address ok','Terms match','Not on hold','Policy 4.2','Policy 4.3','Policy 7.1','Two-person rule','Receipt required','Ready to pay'];
+const CT=i=>11.52+i*.0675;
+export function rules(g,t){
+  fill(g,C.ink);const cn=CK.filter((_,i)=>t>=CT(i)).length,op=outE(seg(t,11.36,11.85)),cz=1+.05*(t-11.4)+.22*in3(seg(t,13.05,13.5));
+  const ho=1-seg(t,13.25,13.42);
+  CK.forEach((s,i)=>{const L=i<12,j=i%12,ap=outE(seg(t,11.38+j*.016,11.7+j*.016)),on=outE(seg(t,CT(i),CT(i)+.16)),y=170+j*67.5,x=L?96:W-96,d=(1-ap)*(L?-380:380);if(ap<=0)return;g.save();g.globalAlpha=ap*ho;g.translate(d,0);
+    if(on>0&&on<1){g.fillStyle=`rgba(255,90,31,${.30*(1-on)})`;rr(g,L?x-20:x-390,y-34,410,52,10);g.fill()}
+    txt(g,s,x+(L?44:-44),y,sans(27,500),on>0?C.paper:'#5b5d64',L?'left':'right',-.3);if(on>0)tick(g,x+(L?12:-12),y-9,26,on,C.or,5);else{g.fillStyle='#3a3d45';g.beginPath();g.arc(x+(L?12:-12),y-9,5,0,7);g.fill()}g.restore()});
+  g.save();g.translate(W/2,H/2);g.scale(cz,cz);const rel=seg(t,13.1,13.34);
+  for(let r=0;r<6;r++){const R=(146+r*54)*op,th=38,done=cl((t-CT(r*4))/(.0675*4)),dir=r%2?1:-1,st=dir*(2.1+r*.5);const e=done>=1?0:st*(1-outE(done))*1+(done<=0?dir*(t-11.4)*1.1:0);const all=t>CT(r*4+3),gap=lerp(.0,.15,1)*(150/R)*1.15+.02;
+    g.save();g.rotate(e-Math.PI/2);const pulse=Math.exp(-Math.max(0,t-CT(r*4+3))*7)*(all?1:0);
+    for(let k=0;k<4;k++){const lit=t>=CT(r*4+k),a0=gap+k*(Math.PI*2-gap*2)/4,a1=gap+(k+1)*(Math.PI*2-gap*2)/4-.035;g.strokeStyle=all?C.paper:lit?C.or:'#2b2e36';if(pulse>.02&&all)g.strokeStyle=`rgb(${Math.round(lerp(244,255,pulse))},${Math.round(lerp(241,90,pulse))},${Math.round(lerp(234,31,pulse))})`;g.lineWidth=th*(1-.0*rel);g.lineCap='butt';g.beginPath();g.arc(0,0,R+(all?pulse*10:0)+rel*rel*r*40,a0,a1);g.stroke();
+      if(!all){g.strokeStyle='rgba(244,241,234,.16)';g.lineWidth=2;g.beginPath();for(let m=0;m<9;m++){const a=lerp(a0,a1,(m+.5)/9);g.moveTo(Math.cos(a)*(R-th/2+4),Math.sin(a)*(R-th/2+4));g.lineTo(Math.cos(a)*(R-th/2+12),Math.sin(a)*(R-th/2+12))}g.stroke()}}
+    g.restore()}
+  const beat=Math.exp(-((t-11.52)%.0675)*30)*.05*(cn<24?1:0),fl=seg(t,13.3,13.72),R0=lerp(lerp(26,104,op),1500,in3(fl));
+  spark(g,0,0,R0*(1+beat),fl>0?0:.35);if(fl<.2){g.globalAlpha=op*(1-seg(fl,0,.15));txt(g,String(hold('cn',cn)),0,10,mono(104,600),C.ink,'center',-6,'middle')}g.restore();
+  if(t>13.28){g.save();g.beginPath();g.arc(W/2,H/2,R0*cz,0,7);g.clip();head(g,[{t:'Clear.',k:1,c:C.ink,at:13.3}],W/2,660,440,C.ink,t,'center',13.9);g.restore()}
+}
+// 7 ---- everything that used to take days
+const PX=2010,PY=1170;const at=(i,j)=>[i*PX,j*PY];
+const STOP=[[14.0,0,0],[14.5,1,0],[15.0,2,0],[15.5,2,1]];
+const word=(g,s,t,t0,c,kc)=>{const u=outE(seg(t,t0-.04,t0+.32));g.save();g.beginPath();g.rect(0,640,W,400);g.clip();txt(g,s,92,965+(1-u)*330,sans(330,600),c,'left',-15);g.restore()};
+const person=(g,x,y,s,c,l)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,s,0,7);g.fill();txt(g,l,x,y+2,sans(s*.72,600),C.ink,'center',0,'middle')};
+const P={
+ '0,0'(g,t){fill(g,C.paper);const u=io(seg(t,14.04,14.32)),y=330;const ac=(x,a,b,v)=>{g.fillStyle=C.white;g.save();g.shadowColor='rgba(40,30,10,.16)';g.shadowBlur=50;g.shadowOffsetY=20;rr(g,x,y-150,620,300,36);g.fill();g.restore();txt(g,a,x+44,y-76,sans(32,600),C.ink);txt(g,b,x+44,y-36,mono(22),C.grey);txt(g,v,x+44,y+88,sans(84,600),C.ink,'left',-3)};
+   ac(110,'Your account','**** 4410',money(hold('a',lerp(50000,35600,u))));ac(1190,'Kestrel Supplies','**** 0927',money(hold('b',14400*u)));g.strokeStyle=C.line;g.lineWidth=6;g.setLineDash([2,18]);g.lineCap='round';g.beginPath();g.moveTo(760,y);g.lineTo(1160,y);g.stroke();g.setLineDash([]);word(g,'Paid.',t,14.02,C.ink);g.save();g.translate(1700,870);tick(g,0,0,130,seg(t,14.2,14.36),C.or,24);g.restore()},
+ '1,0'(g,t){fill(g,C.ink);for(let i=5;i>=0;i--){const x=1060+i*26,y=150+i*-16;g.fillStyle=i?['#3c3f48','#33363f','#2c2f37','#262930','#212329'][i-1]:C.paper;rr(g,x+30,y+(i?0:0)-44,240,90,18);g.fill();rr(g,x,y,700,470,24);g.fill()}
+   const u=outE(seg(t,14.52,14.88)),dy=lerp(-620,-52,u);g.save();g.beginPath();g.rect(900,-900,1100,1100+80);g.clip();g.translate(1410,300+dy);g.rotate(lerp(-.3,-.03,u));g.fillStyle=C.white;rr(g,-240,-190,480,560,14);g.fill();txt(g,'Kestrel Supplies',-196,-120,sans(34,600),C.ink);txt(g,'$14,400',-196,-60,sans(48,600),C.ink);g.restore();g.fillStyle=C.paper;rr(g,1060,250,700,370,24);g.fill();txt(g,'PO 2041',1108,350,sans(56,600),C.ink,'left',-1.5);txt(g,'Engineering / 2027 / January',1108,400,mono(25),C.grey);txt(g,'kept 7 years',1712,574,mono(25),C.grey,'right');word(g,'Filed.',t,14.52,C.paper)},
+ '2,0'(g,t){fill(g,C.or);const b=(t0,x,y,w,s,me,who,c)=>{const u=outE(seg(t,t0,t0+.25));if(u<=0)return;g.save();g.translate(me?x+w:x,y+84);g.scale(u,u);g.translate(-(me?w:0),-84);g.fillStyle=me?C.ink:C.white;rr(g,0,0,w,112,40);g.fill();txt(g,s,44,70,sans(42,500),me?C.paper:C.ink,'left',-1);g.restore();if(!me)person(g,x-62,y+58,42,c,who)};
+   b(15.04,760,110,800,'Priya, your laptops are approved.',1);b(15.2,300,258,420,'Already?!',0,'PN','#E8C9A8');b(15.34,1030,406,530,'Finance has it too.',1);word(g,'Told.',t,15.02,C.ink)},
+ '2,1'(g,t){fill(g,'#E6E1D5');g.strokeStyle=C.white;g.lineWidth=26;g.beginPath();for(let i=-3;i<14;i++){g.moveTo(i*190,-50);g.lineTo(i*190+320,1130)}for(let i=0;i<7;i++){g.moveTo(-50,i*190-20);g.lineTo(1980,i*190-170)}g.stroke();g.strokeStyle='#c9d2cf';g.lineWidth=90;g.beginPath();g.moveTo(-60,420);g.bezierCurveTo(500,160,900,760,2000,330);g.stroke();
+   const pa=[[300,470],[560,180],[1100,620],[1600,250]],u=io(seg(t,15.5,16.3));g.strokeStyle=C.ink;g.lineWidth=16;g.lineCap='round';g.beginPath();for(let i=0;i<=60*u;i++){const q=bez(...pa,i/60);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke();g.fillStyle=C.ink;g.beginPath();g.arc(300,470,22,0,7);g.fill();g.beginPath();g.arc(1600,250,34,0,7);g.fill();g.fillStyle=C.white;g.beginPath();g.arc(1600,250,14,0,7);g.fill();
+   g.fillStyle=C.ink;rr(g,1390,96,420,84,42);g.fill();txt(g,'Arrives Thursday',1600,151,sans(38,500),C.paper,'center',-.8);word(g,'Shipped.',t,15.52,C.ink)},
+ '0,1'(g,t){fill(g,C.ink);txt(g,'Budget updated',110,170,sans(64,600),C.paper,'left',-2);const u=outE(seg(t,16.1,16.8));for(let i=0;i<12;i++){const h=[300,420,360,500,460,560,520,600,640,610,690,760][i];g.fillStyle=i===11?C.or:C.ink3;const k=outE(seg(t,16.0+i*.03,16.5+i*.03));rr(g,110+i*144,960-h*k*.9,112,h*k*.9,16);g.fill()}txt(g,money(hold('c',lerp(50000,35600,u))),1810,170,sans(64,600),C.or,'right',-2)},
+ '1,1'(g,t){fill(g,C.ink);const T=timer(t);txt(g,T,W/2,640,mono(330,600),C.paper,'center',-22);txt(g,'seconds so far',W/2,780,sans(64,500),'#8d897f','center',-1)},
+ '0,2'(g,t){fill(g,C.white);txt(g,'Audit trail',110,170,sans(64,600),C.ink,'left',-2);[['0.041','Invoice read'],['0.098','Budget checked'],['0.160','24 rules passed'],['0.187','Payment sent'],['0.203','Order filed'],['0.219','Team told']].forEach((r,i)=>{const u=outE(seg(t,16.0+i*.07,16.4+i*.07)),y=330+i*122;g.globalAlpha=u;txt(g,r[0],110,y,mono(50),C.or);txt(g,r[1],360,y,sans(56,500),C.ink,'left',-1.4);g.fillStyle=C.line;g.fillRect(110,y+42,1700*u,3);g.globalAlpha=1})},
+ '1,2'(g,t){fill(g,C.or);txt(g,'January',110,170,sans(64,600),C.ink,'left',-2);for(let i=0;i<28;i++){const x=110+(i%7)*246,y=250+Math.floor(i/7)*196,u=outE(seg(t,15.95+i*.012,16.3+i*.012)),d=i===17;g.fillStyle=d?C.ink:'rgba(255,253,248,.28)';g.save();g.translate(x+112,y+84);g.scale(u,u);rr(g,-112,-84,224,168,26);g.fill();txt(g,String(i+1),-84,-30,sans(40,600),d?C.paper:C.ink);if(d)txt(g,'Laptops',-84,46,sans(38,600),C.or);g.restore()}},
+ '2,2'(g,t){fill(g,C.ink);txt(g,'Waiting on you',110,170,sans(64,600),C.paper,'left',-2);const u=io(seg(t,16.5,16.9));g.save();g.beginPath();g.rect(0,260,W,720);g.clip();txt(g,'47',W/2,860-u*760,sans(700,700),'#3a3d45','center',-30);txt(g,'46',W/2,860+(1-u)*760,sans(700,700),C.paper,'center',-30);g.restore()}
+};
+export function done(g,t){
+  fill(g,'#08090b');let x=0,y=0,z=1;for(let i=1;i<4;i++){const u=io5(seg(t,STOP[i][0]-.17,STOP[i][0]+.13));x=lerp(x,STOP[i][1]*PX,u);y=lerp(y,STOP[i][2]*PY,u)}
+  const o=io5(seg(t,15.98,16.75));x=lerp(x,PX,o);y=lerp(y,PY,o);z=lerp(1,.302,o)*(1+.045*seg(t,16.6,17.7));const wh=seg(t,14.3,15.7);z*=1-.07*Math.sin(Math.PI*cl(((t-14.33)%.5)/.3))*(t>14.33&&t<15.7?1:0);
+  g.save();cam(g,x+W/2,y+H/2,z);for(const k in P){const[i,j]=k.split(',').map(Number),[X,Y]=at(i,j);if(Math.abs(X-x)*z>W*1.02+2||Math.abs(Y-y)*z>H*1.05+2)continue;g.save();g.translate(X,Y);rr(g,0,0,W,H,lerp(0,70,cl(o*3)));g.clip();P[k](g,t);g.restore()}
+  // the spark is the payment, the seal, the ping and the parcel
+  const K=[[13.9,760,330],[14.04,760,330],[14.3,1160,330],[14.38,1160,330],[14.58,PX+1690,330],[14.84,PX+1690,330],[15.06,2*PX+1560,112],[15.38,2*PX+1560,112]];let s;if(t<15.38){let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const u=io(seg(t,K[i][0],K[i+1][0]));s=[lerp(K[i][1],K[i+1][1],u),lerp(K[i][2],K[i+1][2],u)]}else{const q=bez([300,470],[560,180],[1100,620],[1600,250],io(seg(t,15.5,16.3))),u=io(seg(t,15.38,15.56));s=[lerp(2*PX+1560,2*PX+q[0],u),lerp(112,PY+q[1],u)]}
+  const onOr=Math.abs(s[0]-2*PX-1560)<330&&s[1]<200;if(onOr){g.fillStyle=C.white;g.beginPath();g.arc(s[0],s[1],44,0,7);g.fill()}spark(g,s[0],s[1],onOr?28:34,onOr?0:.5);g.restore();
+}
+export const timer=t=>hold('t',(.3*(t<=2.5?0:t>=18.96?1:t<8.5?lerp(0,.3,seg(t,3.2,8.5)):lerp(.3,1,seg(t,8.5,18.96)))).toFixed(3));
+// 8 ---- the button comes back up
+export function approved(g,t){
+  const b=CARD.btn,z=CAM.s,rip=outE(seg(t,19,19.75));fill(g,C.ink);
+  const ox=W/2+(b.x-CAM.x)*z,oy=H/2+(b.y-CAM.y)*z;if(rip>0){g.save();g.beginPath();g.arc(ox,oy,rip*1900,0,7);g.clip();paperGrid(g,1);g.restore();g.strokeStyle=C.or;g.globalAlpha=1-seg(t,19.1,19.5);g.lineWidth=26;g.beginPath();g.arc(ox,oy,rip*1900,0,7);g.stroke();g.globalAlpha=1}
+  g.save();cam(g,CAM.x,CAM.y,z*(1+.012*Math.exp(-Math.max(0,t-19)*8)*(t>=19?1:0)));frags(g,2.5,Math.max(0,t-19)*.85);
+  if(t<19)fullCard(g,0,1,1);else{const e=doneCard(g,0,outE(seg(t,19.02,19.42)));if(t<19.34)spark(g,e[0],e[1],11,1.3);
+    for(let i=0;i<14;i++){const a=i/14*6.283,u=outE(seg(t,19,19.45)),r0=lerp(60,210,u),r1=lerp(60,250,u);if(u<1){g.strokeStyle=C.or;g.globalAlpha=1-u;g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(b.x+Math.cos(a)*r0*1.35,b.y+Math.sin(a)*r0*.7);g.lineTo(b.x+Math.cos(a)*r1*1.35,b.y+Math.sin(a)*r1*.7);g.stroke();g.globalAlpha=1}}}
+  const lift=t>=19?0:0;cursor(g,b.x+132,b.y+8+lift,1.05+(t>=19?.1*outE(seg(t,19,19.2)):0));g.restore();
+}
+// 9 ---- now for everyone
+const TW=840,TH=560,sd=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],u=cl(((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy));return Math.hypot(p[0]-a[0]-dx*u,p[1]-a[1]-dy*u)};
+const TK=[[-6.5,.3],[-2,5],[7.5,-5.2]];
+export function wall(g,t){
+  const z=CAM.s*Math.pow(.082/CAM.s,io(seg(t,19.72,20.95)))*(1-.06*seg(t,20.9,21.9)),u=seg(z,CAM.s,.1),cx=CAM.x*(1-u),cy=CAM.y*(1-u);paperGrid(g,1);
+  const suck=t>21.55,cols=Math.ceil(W/TW/z/2)+1,rows=Math.ceil(H/TH/z/2)+1;g.save();cam(g,cx,cy,z);
+  for(let j=-Math.min(rows,14);j<=Math.min(rows,14);j++)for(let i=-Math.min(cols,17);i<=Math.min(cols,17);i++){const me=i===0&&j===0,X=i*TW,Y=j*TH,d=Math.hypot(i,j*1.1);const f=me?1:outE(seg(t,20.45+d*.042,20.72+d*.042)),on=f>.5,inT=Math.min(sd([i*.82,j*.82],TK[0],TK[1]),sd([i*.82,j*.82],TK[1],TK[2]))<1.05;
+    const q=seg(t,21.5+d*.018,22.02+d*.018);if(q>=1)continue;const e=in3(q),sh=1-outE(seg(q,0,.45))*.9,ang=e*1.6;let x=X*(1-e),y=Y*(1-e);[x,y]=[x*Math.cos(ang)-y*Math.sin(ang),x*Math.sin(ang)+y*Math.cos(ang)];
+    const sx=me?1:Math.abs(Math.cos(Math.PI*f));g.save();g.translate(x,y);g.scale(Math.max(.02,sx)*sh,sh);
+    if(q>.02||(on&&!me)||(me&&z<.16&&t>20.5)){const c=inT?C.or:C.ink;g.fillStyle=q>.3?C.or:c;rr(g,-380,-240,760,480,lerp(60,240,seg(q,0,.4)));g.fill();if(q<.25&&z>.05){tick(g,0,0,210,1,inT?C.ink:'#3b3e47',46)}}else{const id=me?0:Math.abs(i*3+j*5+i*j)%REQ.length;mini(g,id,me,z)}g.restore()}
+  if(t<20.15&&z>.5){const b=CARD.btn;g.save();g.globalAlpha=1-seg(t,19.9,20.1);cursor(g,b.x+132+300*in3(seg(t,19.75,20.1)),b.y+8+200*in3(seg(t,19.75,20.1)),1.15);g.restore()}
+  g.restore();if(t>21.5){const q=seg(t,21.55,22.3);spark(g,W/2,H/2,lerp(0,46,outE(q))+6*Math.exp(-((t*16)%1)*3)*(1-seg(t,22.2,22.35)),.9*q)}
+}
+// 10 ---- the line, written by the spark
+const LN=(()=>{let m;return g=>m||(m=(()=>{const a='You clicked once.',b='Nodd did the ',c='rest.';const f=sans(168,600),wa=width(g,a,f,-6),wb=width(g,b,f,-6),wc=width(g,c,serif(192),-2);return{f,wa,wb,wc,x1:W/2-wa/2,x2:W/2-(wb+wc)/2,a,b,c}})())})();
+export function line(g,t){
+  paperGrid(g,1);const L=LN(g),y1=500,y2=705,u1=io(seg(t,22.55,23.3)),u2=io(seg(t,23.5,24.25)),un=io(seg(t,24.25,24.45)),bye=io(seg(t,24.55,24.82));
+  const X1=lerp(L.x1-20,L.x1+L.wa+14,u1),X2=lerp(L.x2-20,L.x2+L.wb+L.wc+14,u2);
+  const cX=lerp(0,W/2+40,bye);g.save();g.beginPath();g.rect(cX,0,W-2*cX<0?0:W-2*cX,H);g.clip();
+  g.save();g.beginPath();g.rect(0,y1-190,X1,260);g.clip();txt(g,L.a,L.x1,y1,L.f,C.ink,'left',-6);g.restore();g.save();g.beginPath();g.rect(0,y2-180,X2,270);g.clip();txt(g,L.b,L.x2,y2,L.f,C.ink,'left',-6);txt(g,L.c,L.x2+L.wb,y2,serif(192),C.or,'left',-2);g.restore();
+  const ux=L.x2+L.wb+L.wc;if(un>0){g.strokeStyle=C.or;g.lineWidth=11;g.lineCap='round';g.beginPath();g.moveTo(ux-4,y2+40);g.lineTo(ux-4-(L.wc-10)*un,y2+40+6*Math.sin(un*3));g.stroke()}g.restore();
+  let s;const w=Math.sin(t*34)*26;if(t<22.55){const u=io(seg(t,22.25,22.55));s=[lerp(W/2,L.x1-20,u),lerp(H/2,y1-56,u)]}else if(t<23.3)s=[X1,y1-56+w*Math.sin(u1*Math.PI)];else if(t<23.5){const u=io(seg(t,23.3,23.5));s=[lerp(X1,L.x2-20,u),lerp(y1-56,y2-56,u)]}else if(t<24.25)s=[X2,y2-56+w*Math.sin(u2*Math.PI)];else if(t<24.47)s=[ux-4-(L.wc-10)*un+lerp(18,0,un),y2+lerp(-56,40,cl(un*4))];else{const u=io(seg(t,24.5,24.82));s=[lerp(ux-L.wc,W/2,u),lerp(y2+40,H/2,u)]}
+  spark(g,s[0],s[1],lerp(lerp(46,20,seg(t,22.25,22.5)),40,seg(t,24.5,24.8)),.8);
+}
+// 11 ---- Nodd
+export function logo(g,t){
+  const fl=outE(seg(t,24.82,25.35));fill(g,C.paper);g.fillStyle=C.ink;g.beginPath();g.arc(W/2,H/2,fl*1250,0,7);g.fill();
+  const q=g.createRadialGradient(W/2,480,50,W/2,480,1000);q.addColorStop(0,`rgba(90,40,20,${.38*fl})`);q.addColorStop(1,'rgba(14,15,18,0)');g.fillStyle=q;g.fillRect(0,0,W,H);
+  const S=360,f=sans(S,600),ls=-14,x=['N','o','d','d'],w=x.map(c=>width(g,c,f,0)+ls),tot=w.reduce((a,b)=>a+b,0)-ls,y=590,z=1+.02*seg(t,25,28);
+  g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-W/2,-H/2);
+  // one nod: down, up, settle
+  const nod=.0+(t>25.02?Math.sin(seg(t,25.2,25.72)*Math.PI)*1+Math.sin(seg(t,26.55,26.9)*Math.PI)*.45:0);let cx=W/2-tot/2;
+  x.forEach((c,i)=>{const u=outE(seg(t,24.9+i*.055,25.35+i*.055));if(i===1){const ox=cx+w[1]/2-ls/2,oy=y-S*.262;g.save();g.translate(0,nod*34);g.globalAlpha=seg(u,0,.4);g.translate(ox,oy);g.scale(1,1-.10*nod);g.rotate(nod*.16);g.scale(lerp(.3,1,u),lerp(.3,1,u));txt(g,'o',0,S*.262,f,C.paper,'center',0);g.restore();const r=lerp(40,S*.083,outE(seg(t,24.82,25.2)));spark(g,lerp(W/2,ox,outE(seg(t,24.85,25.2))),lerp(H/2,oy,outE(seg(t,24.85,25.2)))+nod*58,r,.5)}
+    else{g.save();g.beginPath();g.rect(cx-40,y-S*.85,w[i]+80,S*.95);g.clip();txt(g,c,cx,y+(1-u)*S,f,C.paper);g.restore()}cx+=w[i]});
+  head(g,[{t:'Work',at:25.72},{t:'moves',at:25.9},{t:'when',at:26.25},{t:'you',at:26.38},{t:'nod.',k:1,at:26.55}],W/2,770,74,C.paper,t,'center');g.restore();
+  const e=seg(t,26.6,27.0);g.globalAlpha=e;txt(g,'0.300 s',W/2,980,mono(28),'#8d897f','center');g.globalAlpha=1;
+}
