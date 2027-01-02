@@ -5,7 +5,7 @@ A 44-second motion explainer for **Purl**, a fictional AI tool that reads all yo
 | Time | What happens | Voice |
 |---|---|---|
 | 0:00 | A needle sews one message. More arrive. | One customer has a problem. Then another. |
-| 0:04 | Every message winds into one knot: 12,480 and counting | Soon, it's just noise. |
+| 0:04 | Every message winds into one knot: 12,480 and counting | Soon, it is all just noise. |
 | 0:09 | The needle finds the loose end | Purl finds the thread. |
 | 0:13 | Pull. The knot unravels into six sorted themes | It reads every message, and groups what belongs together. |
 | 0:19 | The thread draws the chart; the cause is sewn in | Three thousand people. One cause. Your pay button is hiding. |
