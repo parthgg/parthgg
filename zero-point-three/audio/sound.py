@@ -74,9 +74,11 @@ fx(2356,R(1.12),.6);fx(759,2.0,.95,wet=.25);fx(2299,2.0,.7)
 # the press; time stops
 fx(2582,2.99,1.0);fx(1143,3.0,.95,d=1.5,out=.6,wet=.3);fx(490,3.75,.8);fx(490,4.65,.9)
 fx(1493,5.95,.7,at='peak',wet=.2)
-# reading: a marker over each line
-for i in range(6): fx(2998,R(5.12+i*.37),.60,-.25+.1*i,rate=1+.05*(i%3),d=.38,out=.1);fx(1125,R(5.42+i*.37),.5,-.45)
-fx(2608,R(7.9),.65,at='peak');fx(2299,R(8.44),.75);fx(2604,R(8.5),.5,d=1.5,out=.6)
+# the eye opens, darts along six lines, blinks, and we fall into it
+fx(3220,6.1,.42,d=1.0,out=.5,wet=.25);fx(490,6.2,.7)
+for i in range(6): q=6.66+i*.365;fx(166,q+.14,.30,-.35+.05*i,at='peak',rate=1.12+.03*(i%3),lp=5000);fx(1125,q+.02,.34,-.3);fx(1125,q+.27,.42,.3,rate=1.15)
+fx(1104,7.86,.55,rate=.9);fx(2356,8.0,.28)
+fx(1493,9.72,.65,at='peak',wet=.2);fx(2604,9.1,.6,d=1.0,out=.4);fx(563,9.84,.9,d=.8,out=.5,wet=.2);fx(2299,9.84,.7)
 # the block falls and hits
 fx(2625,12.40,.45,at='peak');fx(563,12.5,1.5,d=1.3,out=.7,wet=.3);fx(2299,12.5,1.0);fx(2908,12.5,1.35,d=1.9,out=.9,wet=.3);fx(756,12.52,.75,wet=.25);fx(759,12.52,.22,lp=3500)
 # 24 rules, like a dial

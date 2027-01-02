@@ -12,7 +12,7 @@ spectrum (amber, coral, pink, violet) into whatever it touches. The palette live
 |---|---|
 | 0.0 | 47 approvals waiting; the number shatters |
 | 3.0 | Press. Time stops, the card opens up in 3D, and the camera flies through the "o" in Approve |
-| 6.5 | The invoice is read line by line |
+| 6.0 | An eye drawn from the invoice's own words opens, reads every line and blinks; the camera falls into its pupil |
 | 10.0 | The $14,400 total becomes a block and drops into a city-sized budget |
 | 14.0 | 24 rules turn a lock until it is clear |
 | 17.0 | Paid. Filed. Told. |

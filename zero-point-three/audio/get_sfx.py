@@ -8,8 +8,8 @@ SFX={166:'Fast small sweep transition',174:'Fast sweep transition',490:'Human si
 1530:'Paper slide',1564:'Car door slam',1617:'Truck accelerating',1621:'Truck driving steady',1626:'Stopping truck',
 1993:'Clinking coins',2182:'Wood hard hit',2299:'Short bass hit',2354:'Message pop alert',2356:'Dry pop up notification',
 2358:'Long pop',2364:'Hard pop click',2380:'Paper quick movement',2582:'Quick switch click',2585:'Light switch tap',
-2604:'Deep air woosh',2608:'Air zoom vacuum',2625:'Fast air zoom',2858:'Gear metallic lock',2908:'Movie trailer epic impact',
-2995:'Stapling paper',2998:'Pen marker line',3005:'Explainer video light pop',3115:'Fast transitions swoosh',3220:'Powerful air whooshes'}
+2604:'Deep air woosh',2625:'Fast air zoom',2858:'Gear metallic lock',2908:'Movie trailer epic impact',
+2995:'Stapling paper',3005:'Explainer video light pop',3115:'Fast transitions swoosh',3220:'Powerful air whooshes'}
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'sfx'); os.makedirs(D,exist_ok=True)
 def get(i):
     if os.path.exists(f'{D}/{i}.wav'): return

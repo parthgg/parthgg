@@ -41,38 +41,54 @@ export function tunnel(g,t){
   for(let i=0;i<7;i++){const z=((i*1.3-tr)%9.1+9.1)%9.1+.15,k=1/z;g.strokeStyle=wheel(g,HOT,t*1.5+i);g.globalAlpha=seg(z,9,5)*.75*seg(z,.15,.6);g.lineWidth=5*k;g.beginPath();g.ellipse(0,0,330*k,390*k,0,0,7);g.stroke()}
   g.restore();const e=seg(t,3.2,4.9);spark(g,W/2+Math.sin(t*5)*26*(1-e),H/2+Math.cos(t*4)*20*(1-e),lerp(7,20,e)+2*Math.sin(t*30),1.3);
 }
-// 4 ---- read every line
-const ROW=[[130,200,'Kestrel Supplies',52,600,620,'VENDOR','Kestrel Supplies'],[130,388,'Purchase order 2041',34,500,520,'ORDER','PO 2041'],[130,640,'12 x Laptop, 14-inch',36,500,940,'ITEMS','$12,960'],[130,736,'Setup and imaging',36,500,940,'SETUP','$960'],[130,832,'Delivery',36,500,940,'DELIVERY','$480'],[130,1010,'Total',52,600,940,'TOTAL','$14,400']];
-const RA=[,,'$12,960','$960','$480','$14,400'];const T0=5.12,TS=.37;
-const SCR='ABCDEFGHKLMNPRSTUVXYZ0123456789#%&/';
-const scr=(s,t,seed)=>[...s].map((c,i)=>c===' '?c:SCR[(i*7+seed*13+hold('s',Math.floor(t*22))*(i%5+1))%SCR.length]).join('');
+// 4 ---- read every line: an eye drawn with the words it is reading. Runs on real seconds.
+const WORDS='KESTREL SUPPLIES   PO 2041   12 X LAPTOP 14-INCH   $12,960   SETUP AND IMAGING   $960   DELIVERY   $480   TOTAL $14,400   NET 30 DAYS   ENGINEERING   PRIYA NAIR   ';
+const EA=900,EU=430,EL=400,IR=392,NR=22,LN=6,E0=6.66,ES=.365,BL=7.86;
+const lidC=x=>Math.pow(Math.max(0,1-(x/EA)**2),.82);
+let eyeK;const eyeArt=()=>{if(eyeK)return eyeK;
+  // the white of the eye: every line twice, unread and read
+  const page=f=>{const[c,g]=canvas(EA*2,900);for(let j=0;j<NR;j++){const y=60+j*38,str=(WORDS+WORDS+WORDS).slice((j*31)%120);txt(g,str,20,y,mono(22,500),f(j),'left',1)}return c};
+  const faint=page(()=>'rgba(58,65,184,.17)'),lit=(()=>{const c=page(()=>'#000'),g=c.getContext('2d');g.globalCompositeOperation='source-in';g.fillStyle=ramp(g,['#FF8A2A','#FF4A5E','#E0348F','#8A3BF0'],200,100,EA*2-200,800);g.fillRect(0,0,EA*2,900);return c})();
+  // the iris: rings of whole words
+  const it=WORDS.trim().split(/ {3}/),rings=[];for(let r=IR-20,j=0;r>172;j++){const fs=14+(r-170)*.085,n=Math.floor(Math.PI*2*r/(fs*.64));let q='';for(let k=j*3;q.length+it[k%it.length].length+3<=n;k++)q+=it[k%it.length]+'   ';
+    const[c,g]=canvas(IR*4,IR*4);g.scale(2,2);g.translate(IR,IR);[...q].forEach((ch,i)=>{const A=i/q.length*Math.PI*2;g.save();g.rotate(A);txt(g,ch,0,-r,mono(fs,600),rgb(mixAt(['#FFC465','#FF8A4A','#FF4F86','#C26BFF','#FF4F86','#FF8A4A','#FFC465'],((A+1)/(Math.PI*2))%1)),'center');g.restore()});rings.push(c);r-=fs*1.16}
+  return eyeK={faint,lit,rings}};
 export function read(g,t){
-  paint(g,'night');
-  const rowT=i=>T0+i*TS,k=cl((t-T0)/TS,0,5.999),ri=Math.floor(k),ru=io(cl((k-ri)*1.18));
-  const yOf=i=>ROW[i][1],cy=lerp(yOf(ri),yOf(Math.min(5,ri+1)),io(seg(k-ri,.72,1)));
-  const out=io(seg(t,7.42,7.72)),z=lerp(lerp(.2,1.22,outE(seg(t,4.84,5.45))),.84,out*0);
-  const big=io5(seg(t,7.72,8.46));
-  g.save();const px=1405,py=540;g.translate(px,py);g.transform(1,.035*(1-seg(t,4.9,7.6)),-.06*(1-seg(t,4.9,7.6)),1,0,0);g.scale(z,z);g.translate(-545,-lerp(620,cy+40,outE(seg(t,4.9,5.5))));
-  g.globalAlpha=1-seg(t,7.72,7.98);
-  // page
-  g.save();g.shadowColor='rgba(2,4,30,.75)';g.shadowBlur=90;g.fillStyle=ramp(g,['#FFFFFF','#EEF0FF','#FFE6E4'],0,0,1070,1240);rr(g,0,0,1070,1240,18);g.fill();g.restore();
-  txt(g,'INVOICE',940,196,mono(26),C.grey,'right');txt(g,'No. 88-1407',940,232,mono(22),C.grey,'right');txt(g,'Bill to  Engineering, Priya Nair',130,270,sans(26,500),C.grey);txt(g,'Net 30 days',940,388,mono(26),C.grey,'right');
-  g.fillStyle=C.ink;g.fillRect(130,470,810,3);txt(g,'DESCRIPTION',130,540,mono(21),C.grey);txt(g,'AMOUNT',940,540,mono(21),C.grey,'right');g.fillStyle=C.line;for(const y of[570,676,772,868])g.fillRect(130,y,810,2);g.fillStyle=C.ink;g.fillRect(130,922,810,3);
-  for(let i=0;i<7;i++){g.fillStyle='#D5D8F0';g.fillRect(130,1090+i*18,[520,470,560,300,0,0,0][i],8)}
-  ROW.forEach((r,i)=>{const[x,y,s,fs,fw,xe]=r,u=i<ri?1:i===ri&&t>T0?ru:0,X=lerp(x-22,xe+22,u);const f=sans(fs,fw);
-    if(u>0){g.fillStyle=i===5?'rgba(0,0,0,0)':ramp(g,['#FFC76B','#FF8A8F','#D79BFF'],x-22,0,xe+22,0,.42);rr(g,x-22,y-fs*1.02,X-x+22,fs*1.5,10);g.fill();if(i===5){g.save();rr(g,x-22,y-fs*1.08,X-x+22,fs*1.6,12);g.clip();g.drawImage(hotStill(),x-22,y-fs*1.08,xe-x+44,fs*1.6);g.restore()}}
-    const dr=(str,al,ax)=>{g.save();g.beginPath();g.rect(0,y-fs*1.3,X,fs*2);g.clip();txt(g,str,ax,y,f,C.ink,al,-.5);g.restore();g.save();g.beginPath();g.rect(X,y-fs*1.3,1100,fs*2);g.clip();txt(g,scr(str,t,i),ax,y,mono(fs*.86,500),'#A3A8D0',al,-.5);g.restore()};
-    dr(s,'left',x);if(RA[i])dr(RA[i],'right',940);
-    if(i===ri&&t>T0&&u<1){const b=g.createLinearGradient(X-130,0,X,0);b.addColorStop(0,'rgba(190,60,255,0)');b.addColorStop(.5,'rgba(255,70,130,.28)');b.addColorStop(1,'rgba(255,150,70,.75)');g.fillStyle=b;g.fillRect(X-130,y-fs*1.1,130,fs*1.55)}});
-  if(t<7.7){const r=ROW[ri],nx=ROW[Math.min(5,ri+1)],b=io(seg(k-ri,.85,1)),sx=lerp(lerp(r[0]-22,r[5]+22,ru),nx[0]-22,ri<5?b:0),sy=lerp(r[1],nx[1],ri<5?b:0)-r[3]*.3,ent=outE(seg(t,4.88,T0));g.globalAlpha=1;spark(g,lerp(545,sx,ent),lerp(620,sy,ent),17,1.2)}
+  const T=clock.T,K=eyeArt(),cx=W/2,cy=H/2;paint(g,'night');
+  // how open the lids are: a slow wake with a little overshoot, one blink
+  const wake=.07*seg(T,6.02,6.14)+.93*back(io(seg(T,6.12,6.74)),1.2),bl=T<BL?0:T<BL+.09?io(seg(T,BL,BL+.09)):1-out3(seg(T,BL+.11,BL+.34)),op=Math.max(0,wake*(1-bl));
+  // the gaze: left to right along each line, a snap back to the next
+  const k=(T-E0)/ES,ri=Math.floor(cl(k,0,LN-.001)),u=cl(k-ri),done=seg(T,E0+LN*ES,E0+LN*ES+.28),go=u<.76?io(u/.76):1-io((u-.76)/.24),start=io(seg(T,E0-.24,E0));
+  const last=ri===LN-1&&u>.76,gx=(T<E0?-250*start:lerp(-250,250,last?1:go))*(1-io(done)),row=T<E0?0:ri+(u>.76&&!last?io((u-.76)/.24):0),gy=(lerp(-34,40,row/(LN-1))*start)*(1-io(done));
+  // dive into the pupil
+  const dv=seg(T,9.12,9.86),antic=Math.sin(Math.PI*seg(T,8.92,9.2))*.05,Z=lerp(1.16,.93,outE(seg(T,6,6.9)))*(1+.05*seg(T,6.9,9.1)-antic)*Math.pow(30,in3(dv)*.55+dv*.45);
+  const X=x=>cx+(x-cx)*Z;
+  g.save();g.translate(cx,cy);g.scale(Z,Z);
+  const almond=()=>{g.beginPath();for(let x=-EA;x<=EA;x+=15)g.lineTo(x,-lidC(x)*EU*op);for(let x=EA;x>=-EA;x-=15)g.lineTo(x,lidC(x)*EL*op);g.closePath()};
+  // lids: rows of type on the curve, sliding along it
+  if(Z<2.6){const A=1-seg(Z,1.4,2.6),show=seg(T,6.0,6.3);
+    const along=(f,fs,cf,al,sh,slide)=>{const ft=mono(fs,500),w=fs*.6+1,n=WORDS.length;g.font=ft;g.textAlign='left';g.textBaseline='alphabetic';let i0=Math.floor(slide/w),x=-EA+sh-(slide-i0*w);for(let i=i0;x<EA-sh;i++){const y=f(x),y2=f(x+4),a=Math.atan2(y2-y,4);if(x>-EA+sh&&!(y+cy>1120||y+cy<-60)){g.save();g.translate(x,y);g.rotate(a);g.globalAlpha=al*Math.min(1,(x+EA-sh)/90,(EA-sh-x)/90);g.fillStyle=cf(x);g.fillText(WORDS[((i%n)+n)%n],0,0);g.restore()}x+=Math.max(3,w*Math.cos(a))}g.globalAlpha=1};
+    const cc=x=>rgb(mixAt(['#4D63FF','#C9D8FF','#FF8FB4'],(x+EA)/(EA*2)));
+    for(let j=0;j<8;j++){const al=.8*Math.pow(.74,j)*A*show,d=lerp(40,126,cl(op))+j*42*lerp(.62,1,cl(op));along(x=>-lidC(x)*(EU*op+d)-j*3,24,cc,al,j*6,(T-6)*(j%2?-46:58)+j*300);along(x=>lidC(x)*(EL*op+d+14)+j*3,24,cc,al,j*6,(T-6)*(j%2?52:-44)+j*410)}
+    // what the eye says, on the lids themselves
+    const say=(str,at,up)=>{const ft=sans(84,600),ls=-2.5,tw=width(g,str,ft,ls);[...str].forEach((ch,i)=>{const e=back(out3(seg(T,at+i*.028,at+i*.028+.34)),1.5);if(e<=0||ch===' ')return;const w=width(g,ch,ft),x=-tw/2+width(g,str.slice(0,i+1),ft,ls)-w/2,f=q=>up?-lidC(q)*(EU*op+24):lidC(q)*(EL*op+24)+62,y=f(x),a=Math.atan2(f(x+4)-y,4);g.save();g.translate(x,y);g.rotate(a);g.globalAlpha=A*cl(e*2);g.scale(1,Math.max(.01,e));txt(g,ch,-w/2,0,ft,'#FFFFFF');g.restore()})};
+    say('It’s been read.',6.92,true);say('Every line.',8.24,false)}
+  // the eye itself
+  g.save();almond();g.clip();const wh=g.createRadialGradient(0,0,200,0,0,900);wh.addColorStop(0,'#FFFFFF');wh.addColorStop(.55,'#E8E9FF');wh.addColorStop(1,'#A9A6F2');g.fillStyle=wh;g.fillRect(-EA,-500,EA*2,1000);
+  g.drawImage(K.faint,-EA,-450);const rows=NR/LN,y0=-450+60-26,full=done>0?NR:(ri+(u>.76?1:0))*rows;
+  if(T>E0){g.save();g.beginPath();g.rect(-EA,y0,EA*2,full*38);if(u<=.76&&!done)g.rect(-EA,y0+full*38,EA+lerp(-EA,EA,u/.76),rows*38);g.clip();g.drawImage(K.lit,-EA,-450);g.restore()}
+  const wob=Math.sin(T*9)*1.5;g.translate(gx,gy+wob);g.scale(1-.10*(gx/250)**2,1);const sh0=g.createRadialGradient(0,0,IR*.9,0,0,IR*1.16);sh0.addColorStop(0,'rgba(60,40,170,.42)');sh0.addColorStop(1,'rgba(60,40,170,0)');g.fillStyle=sh0;g.beginPath();g.arc(0,0,IR*1.16,0,7);g.fill();
+  g.fillStyle=ramp(g,['#120C40','#2A0B4E'],0,-IR,0,IR);g.beginPath();g.arc(0,0,IR,0,7);g.fill();
+  const spin=(T-6)*.34+1.5*in3(dv)+.9*(1-out3(seg(T,6,7)));K.rings.forEach((c,j)=>{g.save();g.rotate(spin*(j%2?-1:1)*(1+j*.13));g.drawImage(c,-IR,-IR,IR*2,IR*2);g.restore()});
+  const pu=164*(1+.05*Math.sin(T*7)-.10*seg(T,E0-.2,E0)+.16*done+.12*bl);g.fillStyle='#070920';g.beginPath();g.arc(0,0,pu,0,7);g.fill();
+  spark(g,0,0,58,1);g.restore();
+  // shadow of the upper lid
+  if(Z<6){g.save();almond();g.clip();const q=g.createLinearGradient(0,-EU*op,0,-EU*op+290);q.addColorStop(0,'rgba(20,14,80,.72)');q.addColorStop(1,'rgba(20,14,80,0)');g.fillStyle=q;g.fillRect(-EA,-500,EA*2,1000);g.restore()}
+  // while the lids are shut the light still shows
+  if(op<.25)spark(g,0,0,lerp(58/.93*.36,58,cl(op*4)),1.1*(1-op*4)+.01);
   g.restore();
-  // facts leave the page as data
-  g.save();ROW.forEach((r,i)=>{const at=rowT(i)+TS*.8,u=outE(seg(t,at,at+.4)),o=in3(seg(t,7.66+i*.02,7.9+i*.02));if(u<=0||o>=1)return;const y=548+i*74,x=110-(1-u)*-420-o*900;g.globalAlpha=u;txt(g,r[6],x,y,mono(22),'#8F97D0');txt(g,r[7],x+168,y,sans(34,600),C.paper,'left',-.6);g.fillStyle=ramp(g,['#4A5BE8','#8A4BE0','#FF4B7C'],x,0,x+520,0,.65);g.fillRect(x,y+24,520*u,2);tick(g,x+500,y-10,26,seg(t,at+.1,at+.3),'#FF8A55',5)});g.restore();
-  head(g,[{t:'It’s',at:5.72},{t:'been',at:5.82}],104,250,118,C.paper,t,'left',6.7);head(g,[{t:'read.',k:1,at:5.98}],104,388,150,C.paper,t,'left',6.7);
-  head(g,[{t:'Every',at:6.82},{t:'line.',k:1,at:6.95}],104,320,118,C.paper,t,'left',7.55);
-  // the total lifts off and becomes the block
-  if(t>7.5){const l=outE(seg(t,7.5,7.72)),rowY=540+(1010-(cy+40))*z,rx=lerp(px,W/2,big),ry=lerp(rowY-14,H/2,big),w=lerp(854*z,2585,big),h=lerp(83*z,1321,big)*(1+.12*l*(1-big));g.save();g.translate(rx,ry);g.save();rr(g,-w/2,-h/2,w,h,lerp(14,0,big));g.clip();g.drawImage(hotStill(),-w/2,-h/2,w,h);g.restore();const fs=lerp(52*z,436,big);
-    if(big<.35){g.globalAlpha=1-seg(big,.05,.3);txt(g,'Total',lerp(-405*z,-700,big),fs*.34,sans(52*z,600),C.ink)}g.globalAlpha=1;const tw=width(g,'$14,400',sans(fs,600),-fs*.04);txt(g,'$14,400',lerp(405*z-tw/2,0,io(seg(big,0,.7))),10*big,sans(fs,600),C.ink,'center',-fs*.04,'middle');g.restore()}
+  // the pupil fills the frame and turns out to be the total
+  if(dv>0){const r=58*Z*1.0,a=seg(dv,.12,.5);g.save();g.beginPath();g.arc(cx,cy,r,0,7);g.clip();g.globalAlpha=a;g.drawImage(hotStill(),0,0,W,H);g.globalAlpha=1;const z=Math.min(1,r/1000),fs=436*lerp(z,1,out3(seg(dv,.8,1)));if(a>.1){g.globalAlpha=seg(a,.1,.7);txt(g,'$14,400',cx,cy+10*(fs/436),sans(fs,600),C.ink,'center',-fs*.04,'middle')}g.restore()}
 }
 // 5 ---- type over the city
 export function cityType(g,t,hit,top){
