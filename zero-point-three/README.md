@@ -1,7 +1,10 @@
 # 0.3 Seconds
 
 A 28-second motion explainer for **Nodd**, an invented approvals tool. You press Approve; the film goes inside
-the 0.3 seconds before your finger lifts. 1920×1080, 30 fps, 120 BPM.
+the 0.3 seconds before your finger lifts. 1920×1080, 60 fps, 120 BPM.
+
+Colour runs from a cobalt night to daybreak. Every background is a slow mesh gradient, and the spark carries the hot
+spectrum (amber, coral, pink, violet) into whatever it touches. The palette lives at the top of `src/core.js`.
 
 **Watch:** [`zero-point-three.mp4`](zero-point-three.mp4)
 
@@ -29,7 +32,7 @@ node render.mjs --out build/frames            # add --draft --frames 75,312 for 
 KOKORO_DIR=/path/to/kokoro python3 audio/vo.py
 python3 audio/sound.py
 ffmpeg -i audio/mix.wav -af loudnorm=I=-14:TP=-1.2:LRA=7 -ar 48000 audio/master.wav
-ffmpeg -framerate 30 -i build/frames/%04d.jpg -i audio/master.wav -c:v libx264 -crf 20 -maxrate 13M -bufsize 20M -preset slow \
+ffmpeg -framerate 60 -i build/frames/%04d.jpg -i audio/master.wav -c:v libx264 -crf 19 -maxrate 13M -bufsize 24M -preset medium \
   -pix_fmt yuv420p -c:a aac -b:a 320k -movflags +faststart zero-point-three.mp4
 ```
 
