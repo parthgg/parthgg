@@ -8,7 +8,7 @@ const list=o('frames')?o('frames').split(',').map(Number):Array.from({length:+o(
 const todo=list.filter(f=>o('frames')||!fs.existsSync(`${dir}/${String(f).padStart(4,'0')}.jpg`));const t0=Date.now();
 await Promise.all(Array.from({length:Math.min(W,todo.length)},async()=>{const b=await pw.chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage();
   p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>{if(!/GPU stall|GL Driver/.test(m.text()))console.log(m.text().slice(0,400))});
-  await p.goto(`http://localhost:${S.address().port}/index.html`);await p.waitForFunction(()=>window.ready,null,{timeout:60000});
+  await p.goto(`http://localhost:${S.address().port}/index.html`);await p.waitForFunction(()=>window.ready,null,{timeout:180000});
   while(todo.length){const f=todo.shift();try{const d=await p.evaluate(([f,q])=>frame(f,q),[f,q]);const n=`${dir}/${String(f).padStart(4,'0')}.jpg`;fs.writeFileSync(n+'.tmp',Buffer.from(d,'base64'));fs.renameSync(n+'.tmp',n)}catch(e){console.log('frame',f,e.message.slice(0,500))}}
   await b.close()}));
 S.close();console.log(`${list.length} frames, ${((Date.now()-t0)/1000).toFixed(1)}s`);

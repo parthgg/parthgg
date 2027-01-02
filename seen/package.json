@@ -1,1 +1,1 @@
-{"name":"seen","private":true,"type":"module","dependencies":{"@fontsource-variable/schibsted-grotesk":"^5.0.0","esbuild":"^0.28.2"}}
+{"name":"seen","private":true,"type":"module","dependencies":{"@fontsource-variable/schibsted-grotesk":"^5.0.0","esbuild":"^0.28.2","opentype.js":"^1.3.4","three":"^0.170.0"}}

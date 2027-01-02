@@ -55,7 +55,7 @@ fx('drop_003',11.3,.3,rate=.5)
 fx(2182,11.56,1.0,rate=.5,d=.35,wet=.35); fx(563,11.56,.6,d=.8,out=.5,wet=.25); fx('glass_001',12.06,.6,.15,rate=1.3,wet=.55)
 for i in range(4): fx(POP[i],K(25)+.04+i*.06,.45,.1+.15*i,rate=.9+.09*i)
 fx('confirmation_001',K(25),.35,wet=.3); fx('select_002',13.07,.3); fx('glass_001',13.76,.3,rate=1.5,wet=.4)
-fx(2582,14.5,.7); whoosh(14.82,.5,.5); fx('bookPlace1',15.1,.5,.7)
+fx(2582,14.5,.7); whoosh(14.82,.5,.5); fx('bookPlace1',14.86,.4,.3); fx(2182,15.42,.5,.6,rate=.75,d=.25)
 # 05 the cards
 for k in (30,33.5,37): whoosh(K(k)-.03,.5,0,166,.95); fx('bookPlace1',K(k)+.27,.5,rate=.8)
 type_(15.5,16.15,16,.24,-.3); type_(K(33.5)+.53,K(33.5)+1.2,14,.24,-.3)
@@ -63,7 +63,7 @@ for i in range(4): fx('footstep02',K(33.5)+.1+i*.24,.22,-.3+.1*i,rate=1.5)
 for i in range(5): fx(2354,K(37)+.30+i*.19,.45,-.2+.1*i,rate=.9+.09*i)
 for i in range(14): fx('tick_002',K(37)+.4+1.4*(i/14)**.8,.24,.4,rate=.9+.03*i)
 # 06 the steps and the app
-whoosh(20.15,.5,0,1490,.9)
+whoosh(20.15,.5,0,1490,.9); fx(2354,19.98,.3,.5,rate=.9); fx(2182,20.42,.45,-.6,rate=.8,d=.25); fx(2354,24.72,.3,-.6,rate=.9); fx(2356,25.24,.4,-.6,rate=1.4)
 for i,t in enumerate((20.25,21.42,22.5,23.5)): fx('bookPlace1',t+.22,.5,(-.3,.4,-.4,.4)[i],rate=.9+.06*i); i and whoosh(t,.35,(0,.4,-.4,.4)[i],166,1.1)
 for i in range(4): fx('pluck_002',20.72+i*.28,.42,-.3+.2*i,rate=(1,1.26,1.5,2)[i]*.8,wet=.25)
 for i in range(3): fx('scratch_001',21.88+i*.42,.34,.4,rate=.8); fx(POP[i],22.2+i*.42,.32,.5,rate=1+.1*i)
@@ -74,8 +74,8 @@ whoosh(25.3,.6,0,1490,.85); fx('open_002',25.45,.4); fx(563,25.62,.4,d=.7,out=.4
 for i,t in enumerate((25.27,25.64,25.97)): fx(2358,t+.08,.42,(.2,-.2,.2)[i],rate=1+.1*i)
 fx('confirmation_002',26.25,.4,wet=.3); whoosh(26.5,.35,.3,2604,1.2); flood(K(54),.4)
 # 07 the end
-whoosh(K(56)-.35,.45,-.1,1490,.95); fx(2182,K(56)+.02,.7,-.2,rate=.55,d=.3,wet=.3)
-for i in range(4): fx(POP[i],K(56)-.25+i*.055,.34,.1+.15*i,rate=.9+.09*i)
+whoosh(27.15,.45,-.1,1490,.95); fx(2182,27.5,.7,-.2,rate=.55,d=.3,wet=.3)
+for i in range(4): fx(POP[i],27.55+i*.06,.34,.1+.15*i,rate=.9+.09*i)
 fx(2582,28.78,.95); fx(563,K(58),.8,d=1.3,out=.8,wet=.3); fx('glass_001',K(58)+.02,.55,-.1,rate=1.25,wet=.6); fx('confirmation_002',K(58)+.05,.4,wet=.4); fx('glass_001',30.15,.28,-.1,rate=1.5,wet=.5)
 # --- music: beats 12-36 (its own stop is the silence the mark lands in), 37-45, 9-17, then 37 to its own last hit
 m=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',D+'/music.mp3','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).reshape(-1,2).astype(float)
